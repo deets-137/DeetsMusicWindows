@@ -2,7 +2,7 @@
 status: sop
 desk_test: none
 sources: [src/toast.ts, src/player.ts, scripts/shots.mjs, scripts/sign.mjs, src/perf.ts, src/room.ts, src/dropdown.ts]
-updated: 2026-11-16
+updated: 2026-11-21
 ---
 # DeetsMusic — Handoff
 
@@ -116,13 +116,18 @@ item closes, delete it here and write the day in WORKLOG.md.
 
 - **1.5.0 is live (2026-11-16): what is left.** Restricted songs, Play/Pause on Space, Apple
   Music in the Compass, the Claude Desktop extension fix; the update card opens after the update
-  (`### Show after update`). The hand install test was skipped, his call. Open: (1) the
-  DeetsSupport deploy for `9ebbc33` (`spacePlayPause` on the usage list; until it is deployed the
-  worker drops that key from reports; his call); (2) his hand tests: restricted songs on a real
+  (`### Show after update`). The hand install test was skipped, his call. The DeetsSupport
+  deploy for `9ebbc33` (`spacePlayPause` on the usage list) is LIVE: version `9f52a2b5`,
+  2026-11-21, his word (WORKLOG). Open: his hand tests: restricted songs on a real
   restricted Apple ID (QUEUE.md), Apple Music in the Compass while signed out (COMPASS.md §2e).
   The forum: reply to `no37Szdt3ow1vnuE` (Ctrl+Space) now that 1.5.0 is out;
   `hGjdjlE2I7PE1C5-` (explicit songs) and `Ifdw99vR5TYBOeLY` (Space) have his replies. `862C39EuDByKyvaY` (lyrics) waits on a status reply: no lyric text in Apple's API, the
   Donate panel's first goal pays for a source.
+- **Health reports per version (2026-11-23, his call: one report per version).** Built and
+  committed, not released. The dashboard's "1.5.1 freezes on 100%" for W47 was 1 report of 1,
+  for a week that ran on 1.5.0: a report carried the version that sent it. Now one report goes out
+  for each version that ran the week ([USAGE-COUNTS.md](features/USAGE-COUNTS.md) §3.3a). No
+  worker change. Open: the live check in §3.3a after the next release.
 - **Where Add to Queue puts songs (2026-11-09).** Shipped in 1.4.2; passed by script on the
   dev app ([QUEUE.md](features/QUEUE.md) § Where Add to Queue puts songs). The 1.4.2 note has its
   line.
@@ -255,15 +260,12 @@ ranges; the Partner Center check (the 10-minute fetch is the Store's); the site'
   features/friends-shelf.md §5.
 - **`DEETS_USAGE_OWNER` on his other PCs, if any.** This PC is done (closed 2026-11-02): the
   user variable is `1`, and the live log reads `usage: health sent (owner)`.
-- **The Microsoft Store test (failed 2026-11-04, at Apple's sign-in window).** *Demo login*
-  (WEB-DEMO.md §17) is in the app since 1.4, and its worker side (`signin.js`, `41dc442`) is
-  LIVE: it went out with the 2026-11-06 deploy (`f2b7028b`, WORKLOG 2026-11-05). Corrected
-  2026-11-16: this line said "live is still `3cb23124`". Left, in order: his hand test of Demo
-  login on a release build; Apple's rule on a badge over artwork (§17.3, not read); the Notes for
-  certification (a draft: "A tester without an Apple Account can use the demo: press Sign in,
-  then Demo login on the page that opens"); resubmit, with 1.5.0 (§17.1 named 1.4). He drives
-  Partner Center from a session on his PC; a cloud session has no browser of his. The forum
-  post is `sqgnRSFjN2X-DJdj`.
+- **The Microsoft Store: LIVE (his word, 2026-11-19).** The listing is a Win32 app whose
+  *Package URL* is the 1.5.0 Setup.exe on R2. Updates reach Store users through the app's own
+  updater; the rules are [RELEASE.md](ops/RELEASE.md) §4c. Every release now ends with a Store
+  resubmission (RELEASE.md §0 step 6, his call 2026-11-19). He drives Partner
+  Center from a session on his PC; a cloud session has no browser of his. The forum post is
+  `sqgnRSFjN2X-DJdj`.
 - **The admin page's *Needs a look* thresholds** (`FLAG` in DeetsSolutions `admin.js`) are
   drafts for his edit (support.md, "The Health tab").
 - **The Rewind card:** keep it or let the Rewind button replace it (listening-time.md §9.4, his

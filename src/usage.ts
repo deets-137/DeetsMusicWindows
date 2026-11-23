@@ -248,10 +248,10 @@ async function send(kind: UsageKind): Promise<void> {
   // What the health report carries, read before the send takes it from the file.
   // The library size is Rust's to add (§19): the applied report's record takes it from the same read.
   const h = kind === "health" || kind === "applied"
-    ? await invoke<{ pending: object | null; library?: number | null }>("usage_health").catch(() => ({ pending: null, library: null }))
+    ? await invoke<{ pending: HealthWeek | null; library?: number | null }>("usage_health").catch(() => ({ pending: null, library: null }))
     : null;
   const shown = kind === "health"
-    ? { ...(h?.pending ?? {}), day: body.day, key: KEY_SHOWN }
+    ? healthShown(h?.pending ?? null, body.day as string)
     : { ...body, ...(kind === "applied" ? libraryField(h?.library) : {}), key: KEY_SHOWN };
   busy = true;
   lastSent = performance.now();
@@ -325,18 +325,28 @@ type Sent = { kind: UsageKind; title: string; last?: { day: string; body: unknow
 const libraryField = (n: number | null | undefined): { library?: number } => (typeof n === "number" ? { library: n } : {});
 const LIBRARY_NOTE = " library: the songs in your library, rounded up to the next 100.";
 
+/** A week of health counts from Rust (usage.rs `usage_health`): one report per version that ran
+ *  in it, the version that ran last at the end (USAGE-COUNTS.md §3.3a). */
+type HealthWeek = { week: string; reports: Record<string, unknown>[] };
+
+/** The health reports as they leave: each with the day and its own key (Rust makes one per
+ *  version from the week's key). */
+const healthShown = (w: HealthWeek | null, day: string) =>
+  ({ week: w?.week, reports: (w?.reports ?? []).map((r) => ({ ...r, day, key: KEY_SHOWN })) });
+
 /** Settings › About › *Show what is sent*: each kind's last report and the next one, as JSON. */
 export async function whatIsSent(): Promise<Sent[]> {
   const last = read<Last>(LAST_KEY, {});
   const now = new Date();
   const day = utcDay(now);
-  let health: { pending: unknown; current: unknown; channel: string; sends: boolean; library?: number | null } = { pending: null, current: null, channel: "", sends: false };
+  let health: { pending: HealthWeek | null; current: HealthWeek | null; channel: string; sends: boolean; library?: number | null } = { pending: null, current: null, channel: "", sends: false };
   try {
     health = await invoke("usage_health");
   } catch (e) {
     diag.warn("usage:fail", { kind: "preview", err: String(e) });
   }
-  const v = version || ((health.current as { v?: string } | null)?.v ?? "");
+  const runs = health.current?.reports ?? [];
+  const v = version || ((runs[runs.length - 1]?.v as string | undefined) ?? "");
   const flags = dayCount(state, now) ?? { week: false, month: false, new: false };
   const out: Sent[] = [
     {
@@ -356,8 +366,10 @@ export async function whatIsSent(): Promise<Sent[]> {
       kind: "health",
       title: "Once a week: errors and Apple calls",
       last: last.health,
-      next: { ...((health.pending ?? health.current) as object | null ?? {}), day, key: KEY_SHOWN },
-      note: (health.pending ? "Last week, sent next." : "This week so far. It is sent next week.") + LIBRARY_NOTE,
+      next: healthShown(health.pending ?? health.current, day),
+      note: (health.pending ? "Last week, sent next." : "This week so far. It is sent next week.")
+        + " One report for each version of the app that ran that week, so each version's numbers are its own. Only the last report has library."
+        + LIBRARY_NOTE,
     },
   ];
   // The update reports show only when one is waiting or one was sent.

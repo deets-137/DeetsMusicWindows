@@ -2,9 +2,42 @@
 status: sop
 desk_test: none
 sources: []
-updated: 2026-11-16
+updated: 2026-11-21
 ---
 # DeetsMusic — Work log
+
+## 2026-11-23 — "1.5.1 freezes on 100%": a mislabeled week; health reports per version
+
+- **Read, not guessed.** The support D1, `usage_counts`, W47 live: 1.5.1 had 1 health report,
+  with 1 freeze (`Stuck@none`, back in 5–15 s). 1.5.0 had 3 of 31, 1.4.2 had 0 of 6. W46 1.4.2
+  had 12 of 50. 1.5.1 went live at 01:43 UTC on 2026-11-23 (W48), so no W47 minute ran on it.
+  The report's `v` was the version that sent it.
+- **His call: one report per version.** Built in `usage.rs` and `usage.ts` (USAGE-COUNTS.md
+  §3.3a). `npm run check` passes (559 + 130 tests). Committed, not released.
+
+## 2026-11-21 — The spacePlayPause deploy; two old worktrees removed
+
+- **Deployed (his word: "go ahead with the deploy").** DeetsSupport `9ebbc33`, `spacePlayPause`
+  on the usage allow-list, version `9f52a2b5` (rollback `2111d1e0`, which matched `111a315`, so
+  only this one line went out). The worker holds no sockets. After it: `/health` 200,
+  `/config?app=deetsmusic` 200, the 1.5.0 Setup.exe (the Store's Package URL) `HEAD` 200.
+- **Removed (his ask).** The worktrees `../DeetsMusic-030` (detached at 0.30.0; its two edited
+  check scripts were byte for byte the same as `main`) and `../DeetsMusic-identity` (an untracked
+  `spike/` of 81 MB: a Beta app copy and the 2026-10-16 identity test package, no source). The
+  `identity-spike` branch is kept; it is in `main`.
+
+## 2026-11-19 — Live on the Microsoft Store: how updates work
+
+- **His word.** DeetsMusic is live on the Microsoft Store; the Package URL is the 1.5.0 Setup.exe.
+- **Read.** The listing is a Win32 app (USAGE-COUNTS.md §12.1), so the Store installs once and
+  the app's own updater does the rest. `updater.ts`: the first check 30 s after every launch,
+  the first included, not gated on sign-in; Automatic by default. `publish-update.mjs` deletes
+  nothing on R2.
+- **Docs.** RELEASE.md §4c (the listing, updates, four rules, the open first-start question);
+  the HANDOFF Store line now says live.
+- **His call.** A new Store user gets the latest version because we resubmit the Store with every
+  release ("Resubmitting works"). Added as RELEASE.md §0 step 6; §4c rule 2 and its Decided
+  paragraph say why. The update at the first start was not chosen.
 
 ## 2026-11-16 (late) — 1.5.0 published
 

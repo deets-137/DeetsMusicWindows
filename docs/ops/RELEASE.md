@@ -2,7 +2,7 @@
 status: sop
 desk_test: none
 sources: [scripts/version.mjs, scripts/sign.mjs, scripts/release.mjs, scripts/release-check.mjs, scripts/publish-update.mjs, scripts/cli-dist.mjs, src-tauri/src/velo.rs, src-tauri/src/update.rs, src/updater.ts, src/update-rules.ts]
-updated: 2026-11-02
+updated: 2026-11-19
 ---
 # Release, install, uninstall
 
@@ -47,6 +47,7 @@ updated: 2026-11-02
 | 3 | install + test | `installers/DeetsMusic_<version>_x64-setup.exe`, by hand. **From Claude's shell, start it through WMI** (§4) | — |
 | 4 | `npm run release:publish` | uploads the packages, Setup.exe, the version's rollback feed and then the feed to R2 `<channel>/vp/`, each feed signed; adds the row to the channel index; installs start to update (§6.7). Then builds the web demo and commits + pushes it to `../DeetsSolutions` master, which deploys the site (WEB-DEMO.md §9.8) | `../DeetsSupport` checkout, wrangler login; the updater key; `../DeetsSolutions` on master |
 | 5 | check the publish | the routes in §0b, *Check a publish* | — |
+| 6 | resubmit the Microsoft Store | **Every release (his call, 2026-11-19).** After step 5 passed: Partner Center › DeetsMusic › a new submission. Set the *Package URL* to `https://music-api.deets.solutions/update/deetsmusic/vp/DeetsMusic-<version>-Setup.exe` (the new version's file; the `HEAD` in step 5 answered 200). Keep the Demo login line in *Notes for certification*. Submit. Certification takes hours to days; until it passes, new Store users install the old version and the updater moves them on. Record the submission in the release log's Notes (§0a). The rules: §4c | his browser on his PC (Partner Center); a cloud session cannot do it |
 | 0 | `npm run release -- --beta` then `npm run release:publish -- --beta` | DeetsMusic Beta on `deetsmusic-test`, before step 1 ([BETA.md](BETA.md) §4.1) | the same as step 2 |
 
 **The secrets and keys:**
@@ -474,6 +475,49 @@ The library, settings and pins stay: they are in `%APPDATA%\com.deetsmusic.app`,
 install folder. The exe moves from the install root to `current\`, so a few things that hold
 the old path need one hand step (VELOPACK.md §3): run *Set up the DeetsMusic MCP* again (the
 CLI path changed), pin the taskbar button again, and fix a hand-added `…\DeetsMusic\cli` on the user PATH.
+
+### 4c. The Microsoft Store (live 2026-11-19)
+
+**How it is listed.** DeetsMusic is in the Store as a **Win32 app**, not an MSIX. Its Partner
+Center *Package URL* is one versioned Setup.exe on R2: today
+`deetsmusic/vp/DeetsMusic-1.5.0-Setup.exe`. The Store downloads that file (through Windows'
+Delivery Optimization) and runs it. The result is a normal Velopack install, the same as one
+from the website.
+
+**How a Store user gets updates.** The Store does not update a Win32 app. The app's own
+updater does (§6). A Store install reads the same signed feed as every other install:
+`npm run release:publish` updates Store users too. Nothing in the release pipeline changes.
+- The first check runs 30 s after every launch, the first launch included, and does not wait
+  for sign-in; then every 6 h (`src/updater.ts`, `FIRST_CHECK_MS`, `CHECK_EVERY_MS`). The
+  default mode is Automatic: download in the background, then the restart toast.
+- So a new Store user starts on the submitted version (1.5.0). When a newer version is live,
+  they get the restart toast about 30 s into the first launch, maybe while the startup screen
+  (GRAND-OPENING.md) is still open.
+
+**Rules.**
+1. **Never change, replace or delete the file at the Package URL.** Microsoft requires the
+   binary at that URL to stay the same after submission. A fixed client fetches it about every
+   10 minutes, most likely the Store's watch on it (USAGE-COUNTS.md §12.1). A changed or
+   missing file can fail the listing. Keep every versioned Setup.exe on R2.
+   `publish-update.mjs` deletes nothing; `--replace` on the submitted version would break this
+   rule, so never use it on that version.
+2. **Resubmit with every release (his call, 2026-11-19): §0 step 6.** In Partner Center, a new
+   submission with the new versioned Setup.exe URL. It goes through certification again. Keep
+   the Demo login line in the *Notes for certification* (WEB-DEMO.md §17): every submission is
+   tested again. The old version's file stays on R2 (rule 1).
+3. **If the submitted version is withdrawn** (`--withdraw`), submit a newer one. The file stays
+   on R2, so the Store still installs it, and the updater then moves the user on.
+4. **Counting.** A Store download shows as `store` in the Setup.exe counts on the admin page
+   (USAGE-COUNTS.md §12.3).
+
+**Decided (his call, 2026-11-19): the latest version at the first start comes from resubmitting
+the Store with every release (rule 2).** Setup.exe opens the app as soon as it has installed, so
+"before the first launch" can only mean the Store's file or the first start itself. Not chosen:
+- An update at the first start (check the feed before the main window, download and apply,
+  then open). It would make the user wait for the download (~5 MB delta or ~16 MB full for
+  1.5.0). Kept here in case the gap between a publish and its certification starts to matter.
+- A Setup.exe that downloads the latest version: the Store wants a full installer at the
+  Package URL.
 
 ## 5. Uninstall
 

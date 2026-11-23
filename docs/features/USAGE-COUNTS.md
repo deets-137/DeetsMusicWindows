@@ -3,7 +3,7 @@ status: shipped
 shipped_in: 0.27.0
 desk_test: passed 2026-10-13
 sources: [src/usage.ts, src/usage-rules.ts, src/usage-keys.ts, src-tauri/src/usage.rs, scripts/usage-keys.mjs, scripts/usage-r2.mjs, docs/ops/checks/usage-worker.mjs, src/settings-store.ts, src/agent-settings.ts, src/settings-card.ts, src/updater.ts, src-tauri/src/apple_calls.rs, src-tauri/src/log.rs, src-tauri/src/watchdog.rs, src-tauri/src/dbhealth.rs, src-tauri/src/apple.rs, README.md, src/error-fp.ts, src/diag.ts, src-tauri/src/gpu.rs, src/license-watch.ts, scripts/errors-where.mjs, vite.config.ts, src/report-draft.ts, src/stats.ts, src/rewind.ts]
-updated: 2026-11-02
+updated: 2026-11-23
 ---
 # DeetsMusic — Usage counts: how many people use the app, and how
 
@@ -198,6 +198,39 @@ a song.
   counter per `(week, v, metric, bucket)`. A bucket is a range (0, 1–9, 10–99, 100–999,
   1,000+). So the owner sees "12 installs on 0.26.0 had 1–9 Apple errors this week", and the
   spread, with no row per install at all.
+
+### 3.3a One health report per version that ran the week
+
+> **Part:** built · 2026-11-23 (his call: one report per version). Desk test open (§3.3a below).
+
+**The fault.** The dashboard showed 1.5.1 freezing on 100% of reports for week 2026-W47 (Nov 16–22).
+That was 1 report out of 1. 1.5.1 went live on 2026-11-23 at 01:43 UTC, in W48. So that install
+ran W47 on 1.5.0, updated, and sent its W47 report as 1.5.1. The report's `v` was the version
+that SENT it (`CARGO_PKG_VERSION` at send time), not the version that RAN the week. Each release
+filed the last week of the old version under the new one.
+
+**The rule now (`usage.rs`).** The week file keeps one set of counts per version that ran in the
+week (`runs`, in the order they ran). A process counts only under its own version. A week with an
+update sends one health report per version, each with its own `v`. So each version's share is
+exact. An install that updated in the week counts once under each version: a total that adds
+the versions together counts it twice.
+- **The library size goes on the last report only.** It is one install's size, not an event.
+  The syncs, freezes and other counts are events, so each stays with its own version.
+- **Each report has its own key.** The worker refuses a second report with the same key (§12.9 A4).
+  Rust makes each key from the front end's week key and the version: the first 16 bytes of
+  SHA-256 of `<key>|<v>`, base64url (`run_key`). A retry has the same week key, so it sends the
+  same report keys again.
+- **A run leaves the file when the worker has its report.** After a failure, the retry sends
+  only the runs that are still waiting.
+- **An older week file** (one `counts` and one `pending`, no version) is filed under the running
+  version once. That is the label the older build gave it. The old fields are never written again.
+- *Show what is sent* shows `{ week, reports: [...] }`, one report for each version.
+- No worker change: the worker takes each report as it did before.
+
+**Desk test.** The unit tests in `usage.rs` (`…_2026_11_23`) cover the split, the order, the
+library rule, the old file and the keys. The live check: after the next release, the first week of
+reports under the new version must hold only installs that ran it. Read `usage_counts` for that
+week. An install that updated mid-week shows under both versions.
 
 ### 3.4 When the reports leave
 

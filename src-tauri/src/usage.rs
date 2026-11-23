@@ -235,8 +235,9 @@ impl Counts {
         }
     }
 
-    /// The report as the worker takes it (USAGE-COUNTS.md §3.3), without `channel`.
-    fn report(&self, week: &str) -> serde_json::Value {
+    /// The report as the worker takes it (USAGE-COUNTS.md §3.3), without `channel`. `v` is the
+    /// version these counts ran under, never the version that sends them (§3.3a).
+    fn report(&self, week: &str, v: &str) -> serde_json::Value {
         let mut apple = serde_json::Map::new();
         for (g, row) in self.apple.iter().enumerate().take(GROUPS.len()) {
             let mut classes = serde_json::Map::new();
@@ -250,7 +251,7 @@ impl Counts {
             }
         }
         let mut out = serde_json::json!({
-            "v": env!("CARGO_PKG_VERSION"),
+            "v": v,
             "week": week,
             "log": { "error": self.error, "warn": self.warn },
             "panics": self.panics,
@@ -270,15 +271,90 @@ impl Counts {
     }
 }
 
+/// A week's counts, one entry per version that ran in it (§3.3a, his call 2026-11-23): an event
+/// counts under the version that was running when it happened. The version that ran last is
+/// the last entry.
+type Runs = Vec<(String, Counts)>;
+
+/// Add `fresh` to `v`'s entry and make it the last: it is the version running now.
+fn add_run(runs: &mut Runs, v: &str, fresh: &Counts) {
+    let mut c = match runs.iter().position(|(rv, _)| rv == v) {
+        Some(i) => runs.remove(i).1,
+        None => Counts::default(),
+    };
+    c.add(fresh);
+    runs.push((v.to_string(), c));
+}
+
 /// The week file.
 #[derive(Default, Serialize, Deserialize)]
 #[serde(default)]
 struct WeekFile {
-    /// The ISO week `counts` belongs to, "2026-W42".
+    /// The ISO week `runs` belongs to, "2026-W42".
     week: String,
-    counts: Counts,
-    /// The last finished week and its counts, until it is sent.
+    runs: Runs,
+    /// The last finished week and its runs, until each is sent. A run leaves once the worker
+    /// has its report.
+    waiting: Option<(String, Runs)>,
+    /// A file from before 2026-11-23: one stretch with no version. Read once, then filed under
+    /// the running version (that build's own label for it), and never written again.
+    #[serde(skip_serializing)]
+    counts: Option<Counts>,
+    #[serde(skip_serializing)]
     pending: Option<(String, Counts)>,
+}
+
+impl WeekFile {
+    /// File an old file's stretches under `running` (see `counts`).
+    fn upgrade(&mut self, running: &str) {
+        if let Some(c) = self.counts.take() {
+            if !self.week.is_empty() {
+                add_run(&mut self.runs, running, &c);
+            }
+        }
+        if let Some((week, c)) = self.pending.take() {
+            if self.waiting.is_none() {
+                self.waiting = Some((week, vec![(running.to_string(), c)]));
+            }
+        }
+    }
+
+    /// Fold `fresh` (counted by `running`) in at `week`, rolling a finished week into `waiting`
+    /// (a week still waiting from before is dropped: never queued past its own week). `running`
+    /// gets an entry even with nothing counted, so the week shows it ran.
+    fn fold_in(&mut self, week: String, running: &str, fresh: &Counts) {
+        if self.week != week {
+            if !self.week.is_empty() {
+                self.waiting = Some((std::mem::take(&mut self.week), std::mem::take(&mut self.runs)));
+            }
+            self.week = week;
+            self.runs.clear();
+        }
+        add_run(&mut self.runs, running, fresh);
+    }
+}
+
+/// One report per run of a week, in run order. Only the last carries the library size: it is
+/// one install's size, and a second report would count it twice (§19).
+fn week_reports(week: &str, runs: &Runs, library: Option<u64>) -> Vec<(String, serde_json::Value)> {
+    let last = runs.len().saturating_sub(1);
+    runs.iter()
+        .enumerate()
+        .map(|(i, (v, c))| {
+            let mut r = c.report(week, v);
+            with_library(&mut r, if i == last { library } else { None });
+            (v.clone(), r)
+        })
+        .collect()
+}
+
+/// The key of one version's report: the front end's random key for the week (§12.9 A4), hashed
+/// with the version, so each report has its own key and a retry sends the same one again.
+fn run_key(key: &str, v: &str) -> String {
+    use base64::Engine;
+    use sha2::{Digest, Sha256};
+    let digest = Sha256::digest(format!("{key}|{v}").as_bytes());
+    base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(&digest[..16])
 }
 
 /// Counts since the last fold into the file.
@@ -426,12 +502,17 @@ fn path() -> Option<PathBuf> {
 }
 
 fn read(path: &PathBuf) -> WeekFile {
-    std::fs::read_to_string(path).map(|t| crate::safe_file::parse_lenient::<WeekFile>(&t).value).unwrap_or_default()
+    let mut file: WeekFile =
+        std::fs::read_to_string(path).map(|t| crate::safe_file::parse_lenient::<WeekFile>(&t).value).unwrap_or_default();
+    file.upgrade(RUNNING);
+    file
 }
 
-/// Fold the counts since the last fold into the week file, rolling a finished week into
-/// `pending` (a pending week from before is dropped: never queued past its own week).
-/// Blocking file work: call it from a background thread or `spawn_blocking`.
+/// The version this process runs: every count it makes is this version's.
+const RUNNING: &str = env!("CARGO_PKG_VERSION");
+
+/// Fold the counts since the last fold into the week file, under the running version
+/// (`WeekFile::fold_in`). Blocking file work: call it from a background thread or `spawn_blocking`.
 pub fn fold() {
     let _one = FOLD.lock_or_recover();
     let Some(path) = path() else { return };
@@ -443,15 +524,7 @@ pub fn fold() {
         g.take().unwrap_or_default()
     };
     let mut file = read(&path);
-    let week = iso_week(chrono::Utc::now());
-    if file.week != week {
-        if !file.week.is_empty() {
-            file.pending = Some((std::mem::take(&mut file.week), std::mem::take(&mut file.counts)));
-        }
-        file.week = week;
-        file.counts = Counts::default();
-    }
-    file.counts.add(&fresh);
+    file.fold_in(iso_week(chrono::Utc::now()), RUNNING, &fresh);
     if let Ok(bytes) = serde_json::to_vec(&file) {
         if let Err(e) = crate::safe_file::write_atomic(&path, &bytes) {
             crate::log::info(&format!("usage week file not written: {e}"));
@@ -487,22 +560,28 @@ fn base() -> Option<String> {
     Some(BASE.to_string())
 }
 
-/// What the health report holds: the last finished week (sent next), and this week so far.
-/// Settings › About › *Show what is sent* shows both.
+/// What the health reports hold: the last finished week (sent next), and this week so far, each
+/// as `{ week, reports }` with one report per version that ran (§3.3a). Settings › About ›
+/// *Show what is sent* shows both.
 #[tauri::command]
 pub async fn usage_health(app: tauri::AppHandle) -> Result<serde_json::Value, String> {
     tauri::async_runtime::spawn_blocking(move || {
         fold();
         let file = path().map(|p| read(&p)).unwrap_or_default();
         let library = library_now(&app);
-        let with_channel = |mut v: serde_json::Value| {
-            v["channel"] = channel().into();
-            with_library(&mut v, library);
-            v
+        let week = |w: &str, runs: &Runs| {
+            let reports: Vec<serde_json::Value> = week_reports(w, runs, library)
+                .into_iter()
+                .map(|(_, mut r)| {
+                    r["channel"] = channel().into();
+                    r
+                })
+                .collect();
+            serde_json::json!({ "week": w, "reports": reports })
         };
         serde_json::json!({
-            "pending": file.pending.as_ref().map(|(w, c)| with_channel(c.report(w))),
-            "current": with_channel(file.counts.report(&file.week)),
+            "pending": file.waiting.as_ref().map(|(w, runs)| week(w, runs)),
+            "current": week(&file.week, &file.runs),
             "channel": channel(),
             "sends": base().is_some(),
             "library": library,
@@ -514,8 +593,9 @@ pub async fn usage_health(app: tauri::AppHandle) -> Result<serde_json::Value, St
 
 /// Send one report. `day`, `settings`, `downloaded` and `applied` come from the front end
 /// (Rust sets `channel`, `v` on the day count, `from` on a download and `to` on an applied
-/// update: the running version is Rust's to say); `health` is the pending week from the file,
-/// with the front end's `day` and `key` added, and leaves the file once the worker has it. The
+/// update: the running version is Rust's to say); `health` is the waiting week from the file,
+/// one report per version that ran in it, each with the front end's `day` and its own key made
+/// from the front end's `key`; each run leaves the file once the worker has its report. The
 /// two update kinds go to `/usage/update` (USAGE-COUNTS.md §12.2). `Ok(false)`: nothing to
 /// send, or no worker for this build.
 #[tauri::command]
@@ -524,18 +604,19 @@ pub async fn usage_send(kind: String, body: Option<serde_json::Value>, app: taur
         crate::log::info(&format!("usage: {kind} not sent: a dev build sends only to DEETS_USAGE_BASE"));
         return Ok(false);
     };
-    let running = env!("CARGO_PKG_VERSION");
+    let running = RUNNING;
     let object = |body: Option<serde_json::Value>| match body {
         Some(serde_json::Value::Object(map)) => Ok(serde_json::Value::Object(map)),
         _ => Err(String::from("usage: the report is not an object")),
     };
-    let (mut body, health_week, route) = match kind.as_str() {
+    // The reports to send, each with the version of its health run (None for the other kinds).
+    let (bodies, health_week, route): (Vec<(serde_json::Value, Option<String>)>, Option<String>, &str) = match kind.as_str() {
         "day" | "settings" => {
             let mut v = object(body)?;
             if kind == "day" {
                 v["v"] = running.into();
             }
-            (v, None, kind.as_str())
+            (vec![(v, None)], None, kind.as_str())
         }
         "downloaded" | "applied" => {
             let mut v = object(body)?;
@@ -549,66 +630,88 @@ pub async fn usage_send(kind: String, body: Option<serde_json::Value>, app: taur
                 None
             };
             with_library(&mut v, library);
-            (v, None, "update")
+            (vec![(v, None)], None, "update")
         }
         "health" => {
             let app = app.clone();
-            let (pending, library) = tauri::async_runtime::spawn_blocking(move || {
+            let (waiting, library) = tauri::async_runtime::spawn_blocking(move || {
                 fold();
-                (path().map(|p| read(&p)).and_then(|f| f.pending), library_now(&app))
+                (path().map(|p| read(&p)).and_then(|f| f.waiting), library_now(&app))
             })
             .await
             .map_err(|e| e.to_string())?;
-            let Some((week, counts)) = pending else { return Ok(false) };
-            let mut report = counts.report(&week);
-            with_library(&mut report, library);
+            let Some((week, runs)) = waiting.filter(|(_, runs)| !runs.is_empty()) else { return Ok(false) };
             // The front end's day and key (§12.9 A3, A4); nothing else of its body is taken.
-            if let Some(serde_json::Value::Object(extra)) = body {
-                for name in ["day", "key"] {
-                    if let Some(v) = extra.get(name).filter(|v| v.is_string()) {
-                        report[name] = v.clone();
+            // Each version's report gets its own key, made from the front end's (`run_key`).
+            let extra = match body {
+                Some(serde_json::Value::Object(m)) => m,
+                _ => serde_json::Map::new(),
+            };
+            let day = extra.get("day").filter(|v| v.is_string()).cloned();
+            let key = extra.get("key").and_then(|v| v.as_str()).map(str::to_string);
+            let reports = week_reports(&week, &runs, library)
+                .into_iter()
+                .map(|(v, mut r)| {
+                    if let Some(day) = &day {
+                        r["day"] = day.clone();
                     }
-                }
-            }
-            (report, Some(week), "health")
+                    if let Some(key) = &key {
+                        r["key"] = run_key(key, &v).into();
+                    }
+                    (r, Some(v))
+                })
+                .collect();
+            (reports, Some(week), "health")
         }
         _ => return Err(format!("usage: no report kind {kind:?}")),
     };
-    body["channel"] = channel().into();
-    let text = body.to_string();
-    if text.len() > BODY_MAX {
-        return Err(format!("usage: the {kind} report is too large ({} bytes)", text.len()));
-    }
 
     let client = reqwest::Client::builder()
         .timeout(SEND_TIMEOUT)
         .user_agent(format!("DeetsMusic/{}", env!("CARGO_PKG_VERSION")))
         .build()
         .map_err(|e| e.to_string())?;
-    let mut req = client.post(format!("{base}/usage/{route}")).header("Content-Type", "application/json");
-    if let Some(key) = crate::apple::build_key() {
-        req = req.header(crate::apple::BUILD_HEADER, key);
-    }
-    let status = req.body(text).send().await.map_err(|e| format!("usage: {kind} not sent: {e}"))?.status();
-    if !status.is_success() {
-        return Err(format!("usage: {kind} not sent: the worker answered {}", status.as_u16()));
-    }
-    if let Some(week) = health_week {
-        tauri::async_runtime::spawn_blocking(move || {
-            let _one = FOLD.lock_or_recover();
-            let Some(path) = path() else { return };
-            let mut file = read(&path);
-            if file.pending.as_ref().is_some_and(|(w, _)| *w == week) {
-                file.pending = None;
+    // One report at a time. A health run leaves the file once the worker has it, so a retry
+    // after a failure sends only the runs still waiting, each with the same key as before.
+    for (mut body, run) in bodies {
+        body["channel"] = channel().into();
+        let text = body.to_string();
+        if text.len() > BODY_MAX {
+            return Err(format!("usage: the {kind} report is too large ({} bytes)", text.len()));
+        }
+        let mut req = client.post(format!("{base}/usage/{route}")).header("Content-Type", "application/json");
+        if let Some(key) = crate::apple::build_key() {
+            req = req.header(crate::apple::BUILD_HEADER, key);
+        }
+        let status = req.body(text).send().await.map_err(|e| format!("usage: {kind} not sent: {e}"))?.status();
+        if !status.is_success() {
+            return Err(format!("usage: {kind} not sent: the worker answered {}", status.as_u16()));
+        }
+        if let (Some(week), Some(v)) = (health_week.clone(), run.clone()) {
+            tauri::async_runtime::spawn_blocking(move || {
+                let _one = FOLD.lock_or_recover();
+                let Some(path) = path() else { return };
+                let mut file = read(&path);
+                let Some((w, runs)) = file.waiting.as_mut() else { return };
+                if *w != week {
+                    return;
+                }
+                runs.retain(|(rv, _)| *rv != v);
+                if runs.is_empty() {
+                    file.waiting = None;
+                }
                 if let Ok(bytes) = serde_json::to_vec(&file) {
                     let _ = crate::safe_file::write_atomic(&path, &bytes);
                 }
-            }
-        })
-        .await
-        .map_err(|e| e.to_string())?;
+            })
+            .await
+            .map_err(|e| e.to_string())?;
+        }
+        match &run {
+            Some(v) => crate::log::info(&format!("usage: {kind} sent for {v} ({})", channel())),
+            None => crate::log::info(&format!("usage: {kind} sent ({})", channel())),
+        }
     }
-    crate::log::info(&format!("usage: {kind} sent ({})", channel()));
     Ok(true)
 }
 
@@ -630,7 +733,7 @@ mod tests {
         c.apple[0][0] = 820;
         c.error.insert("lastfm".into(), 3);
         c.freezes = 1;
-        let r = c.report("2026-W41");
+        let r = c.report("2026-W41", "1.5.1");
         assert_eq!(r["apple"]["library"]["2xx"], 820);
         assert!(r["apple"].get("catalog").is_none(), "a group with no call is left out");
         assert_eq!(r["log"]["error"]["lastfm"], 3);
@@ -679,7 +782,7 @@ mod tests {
         assert_eq!(m["other"], 5);
         let mut c = Counts::default();
         c.errors.insert("window.Error@main.js:1:1".into(), 2);
-        assert_eq!(c.report("2026-W44")["errors"]["window.Error@main.js:1:1"], 2);
+        assert_eq!(c.report("2026-W44", "1.5.1")["errors"]["window.Error@main.js:1:1"], 2);
     }
 
     #[test]
@@ -721,9 +824,9 @@ mod tests {
         let mut b = Counts::default();
         b.add(&a);
         b.add(&a);
-        let r = b.report("2026-W45");
+        let r = b.report("2026-W45", "1.5.1");
         assert_eq!(r["agent"], serde_json::json!({ "queue-edit": 4 }));
-        assert!(Counts::default().report("2026-W45").get("agent").is_none(), "no call, no field");
+        assert!(Counts::default().report("2026-W45", "1.5.1").get("agent").is_none(), "no call, no field");
         assert!(AGENT_NAMES.iter().all(|n| n.len() <= 16 && n.chars().all(|c| c.is_ascii_lowercase() || c == '-')), "the worker's word shape");
     }
 
@@ -743,10 +846,69 @@ mod tests {
     #[test]
     fn an_old_file_with_a_short_table_still_reads() {
         let f: WeekFile = crate::safe_file::parse_lenient(r#"{"week":"2026-W41","counts":{"apple":[[1]]}}"#).value;
-        let mut c = f.counts.clone();
+        let mut c = f.counts.clone().unwrap();
         c.apple_table();
         assert_eq!(c.apple.len(), GROUPS.len());
         assert_eq!(c.apple[0].len(), CLASSES.len());
         assert_eq!(c.apple[0][0], 1);
+    }
+
+    fn freezes(n: u64) -> Counts {
+        Counts { freezes: n, ..Default::default() }
+    }
+
+    /// The dashboard showed 1.5.1 freezing on 1 report of 1 for 2026-W47, a week that ran on
+    /// 1.5.0: the report carried the version that sent it, not the one that ran.
+    #[test]
+    fn a_week_reports_under_the_versions_that_ran_it_2026_11_23() {
+        let mut f = WeekFile::default();
+        f.fold_in("2026-W47".into(), "1.5.0", &freezes(1));
+        f.fold_in("2026-W47".into(), "1.5.0", &freezes(1));
+        f.fold_in("2026-W47".into(), "1.5.1", &Counts::default());
+        // The next week starts on 1.5.1: W47 waits, one run per version.
+        f.fold_in("2026-W48".into(), "1.5.1", &freezes(1));
+        let (week, runs) = f.waiting.clone().unwrap();
+        assert_eq!(week, "2026-W47");
+        let r = week_reports(&week, &runs, Some(3900));
+        assert_eq!(r.len(), 2);
+        assert_eq!((r[0].0.as_str(), &r[0].1["v"], &r[0].1["freezes"]), ("1.5.0", &"1.5.0".into(), &2.into()));
+        assert_eq!((r[1].0.as_str(), &r[1].1["v"], &r[1].1["freezes"]), ("1.5.1", &"1.5.1".into(), &0.into()));
+        assert!(r[0].1.get("library").is_none(), "one size per install: only the last run");
+        assert_eq!(r[1].1["library"], 3900);
+        assert_eq!(f.runs.len(), 1);
+        assert_eq!(f.runs[0].1.freezes, 1, "the new week counts apart");
+    }
+
+    #[test]
+    fn a_version_that_runs_again_is_the_last_run_2026_11_23() {
+        let mut f = WeekFile::default();
+        f.fold_in("2026-W47".into(), "1.5.0", &freezes(1));
+        f.fold_in("2026-W47".into(), "1.5.1", &freezes(1));
+        f.fold_in("2026-W47".into(), "1.5.0", &freezes(1)); // a rollback
+        let vs: Vec<_> = f.runs.iter().map(|(v, c)| (v.as_str(), c.freezes)).collect();
+        assert_eq!(vs, [("1.5.1", 1), ("1.5.0", 2)]);
+    }
+
+    #[test]
+    fn an_old_file_files_under_the_running_version_2026_11_23() {
+        let text = r#"{"week":"2026-W48","counts":{"freezes":2},"pending":["2026-W47",{"freezes":1}]}"#;
+        let mut f: WeekFile = crate::safe_file::parse_lenient(text).value;
+        f.upgrade("1.5.2");
+        assert_eq!(f.runs.len(), 1);
+        assert_eq!((f.runs[0].0.as_str(), f.runs[0].1.freezes), ("1.5.2", 2));
+        let (w, runs) = f.waiting.clone().unwrap();
+        assert_eq!((w.as_str(), runs[0].0.as_str(), runs[0].1.freezes), ("2026-W47", "1.5.2", 1));
+        let out = serde_json::to_value(&f).unwrap();
+        assert!(out.get("counts").is_none() && out.get("pending").is_none(), "the old fields are never written");
+    }
+
+    #[test]
+    fn each_run_has_its_own_key_the_same_on_a_retry_2026_11_23() {
+        let k = "AAAAAAAAAAAAAAAAAAAAAA";
+        let a = run_key(k, "1.5.0");
+        assert_eq!(a, run_key(k, "1.5.0"), "a retry sends the same key");
+        assert_ne!(a, run_key(k, "1.5.1"));
+        assert_eq!(a.len(), 22, "16 bytes, base64url, the worker's key shape");
+        assert!(a.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'));
     }
 }
