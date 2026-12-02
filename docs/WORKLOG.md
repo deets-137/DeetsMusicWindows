@@ -16,7 +16,12 @@ updated: 2026-11-21
   `explicit-sign-in` tests `false`. QUEUE.md § Explicit songs lifted.
 - **Decided inside his call (for his review):** keep the "Your Apple ID doesn't allow explicit
   songs" notice for a refusal from Apple's server; keep saving `itre`, logged only
-  (`appleSaid`); keep the audience mechanism. Not released; desk test open.
+  (`appleSaid`); keep the audience mechanism.
+- **Desk test passed** on the dev app: a hosted sign-in with `itre=1`, then HUMBLE. (explicit)
+  played (QUEUE.md § Explicit songs lifted, *As run*).
+- **1.5.2 published** (`b7893d7`), his calls: the card opens only for `explicit-storefronts`
+  (a new group: the cached storefront is one of the 14); no Screen Time sentence in the notes;
+  the hand test waived. Every publish check passed (RELEASE.md §0a).
 
 ## 2026-11-23 — "1.5.1 freezes on 100%": a mislabeled week; health reports per version
 
