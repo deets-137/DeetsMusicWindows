@@ -479,6 +479,8 @@ CLI path changed), pin the taskbar button again, and fix a hand-added `…\Deets
 
 ### 4c. The Microsoft Store (live 2026-11-19)
 
+The listing, its numbers, the `msstore` CLI and the change log are [STORE.md](STORE.md).
+
 **How it is listed.** DeetsMusic is in the Store as a **Win32 app**, not an MSIX. Its Partner
 Center *Package URL* is one versioned Setup.exe on R2: today
 `deetsmusic/vp/DeetsMusic-1.5.0-Setup.exe`. The Store downloads that file (through Windows'

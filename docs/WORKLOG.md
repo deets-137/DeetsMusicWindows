@@ -6,6 +6,22 @@ updated: 2026-11-21
 ---
 # DeetsMusic — Work log
 
+## 2026-12-02 — The Microsoft Store page: Claude runs it
+
+- **His ask.** Claude manages the Store page: updates, marketing, optimizing. Rules (his): never
+  spend money, his yes before each submit, listing text in his own words (no `[ph]`).
+- **Tools.** Chrome reads Insights, certification reports and the public page. The `msstore`
+  CLI (0.4.4.3, in his terminal) signs in through a new Entra tenant
+  (`DeetsSolutions.onmicrosoft.com`, he made it) and an Entra app, *DeetsMusic Store CLI*.
+  Developer was refused ("Insufficient Privileges"); Manager (his yes) reads every part of the
+  submission. He pasted the key; Claude never read it. STORE.md §2–§3.
+- **Found.** 5 page views and 2 installs in the month to ~27 Nov; 1.5.1 never submitted; the
+  October 10.2.4.2 "drivers" failures most likely passed on the no-drivers notes; the API has no
+  minimum Windows version for an EXE app. STORE.md §4–§6, §8.6.
+- **Drafts.** Short description, description, 12 features and 7 search terms from his Reddit post
+  and site lines; "kinda stinks" cut. His call: the Windows 11 *Requirements* line. They go in
+  with 1.5.2 (STORE.md §8).
+
 ## 2026-12-02 — Explicit songs lifted
 
 - **The ticket.** `s1cMz4u2FjoUhSFr` (1.5.1, Switzerland): explicit songs still blocked. The user

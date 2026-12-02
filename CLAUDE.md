@@ -209,6 +209,9 @@ RELEASE.md's section numbers · `HOP-IN.md` the Cruisin / Pro welcome screen, ne
 - `NET-CALLS.md` — one counter for every outside call (not built; §1 what talks to the network).
 - `LIVE-MCP.md` — a remote MCP in its own worker on the support D1, behind Cloudflare Access, that
   reads the live support D1 with fixed queries; no tool returns a post's `code`, `uid` or `meta`.
+- `STORE.md` — the Microsoft Store page: the IDs, the `msstore` CLI and Chrome, the listing, the
+  numbers, the change log. Every submit is his yes; never spend money; listing text is his own
+  words (no `[ph]`).
 - `APPLE-CALLS.md` — the Apple call counter and the 429 back-off (`apple_calls.rs`); which
   commands are background jobs.
 - `FONTPACK.md` — a font from sheets drawn in Krita (`scripts/fontpack.py`): sheets, build,
