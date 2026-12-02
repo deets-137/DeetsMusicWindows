@@ -2,7 +2,7 @@
 status: foundation
 desk_test: passed 2026-10-30
 sources: [src/player.ts, src/idle-skip.ts, src/idle-release.ts, src/queue.ts, src/context-menu.ts, src/qcard.ts, src/perf.ts, src/queue-persist.ts, src/queue-sync.ts, src/track-store.ts, src-tauri/src/heal.rs, src/web.ts, src/pause-rules.ts, src/license-watch.ts, src/license-reply.ts, docs/ops/checks/license-fail.mjs]
-updated: 2026-11-22
+updated: 2026-12-02
 ---
 # DeetsMusic — Queue model & playback windowing
 
@@ -1191,6 +1191,60 @@ one hosted sign-in was finished by the `deetsmusic-dev://auth?…&itre=0` deep l
 - The deep link: `itre=0` saved from the link (`handle_link`).
 Not covered: MusicKit's storefront guess itself (read in musickit.js v3, not driven), and a real
 restricted Apple ID (step 4, his hand).
+
+> **Superseded 2026-12-02** by § Explicit songs lifted: the saved flag no longer reaches MusicKit.
+
+### Explicit songs lifted (2026-12-02)
+
+> **Part:** built · 2026-12-02 (his call: "Let's lift everything") · desk test open · not released
+
+A third live ticket (`s1cMz4u2FjoUhSFr`, 1.5.1, app report): a user in Switzerland (`ch`, one of
+the 14) still could not play explicit songs after the update. The user replied that they signed in
+again and it still failed. The live hosted page does send `itre` (DeetsSupport `dc4fd73`), and
+`authorize()` always resolves a real `restricted` boolean, so Apple's sign-in said 1 for this
+account, or something else blocks it. The report's log tail (79 lines) had no flag line.
+
+**His call:** lift every block the app controls. A parent's limit no longer holds in DeetsMusic
+through MusicKit (this reverses call 1 of 2026-11-22).
+
+- `applyRestrictFlag` (player.ts) sets `music.restrictedEnabled = false` with every token. The
+  setter locks it (`overrideRestrictEnabled`), so neither the storefront guess nor a saved flag of
+  1 makes `setQueue` drop explicit songs.
+- Rust still saves `itre` at sign-in (`restrict-flag.txt`). It is only logged:
+  `player:restrictFlag {applied: false, appleSaid, storefront, guessed}`.
+- If Apple's server refuses a song itself, the load still fails with `CONTENT_RESTRICTED`, and
+  the restricted notice (the first text, § Restricted songs) says so. The skip-past on an
+  auto-advance stays.
+- Gone: the sign-in notice and its **Sign in** button, the 1.5 page's *Explicit songs* block
+  (UPDATE-CARD.md §3.23), and `needsSignIn`. The `explicit-sign-in` group tests `false`, so the
+  1.5.1 mark opens the card for no one. `restrict-rules.ts` keeps the 14 for the log
+  (`isGuessedRestricted`).
+- Not known: whether Apple's server blocks a really restricted account (code 3082). If it does
+  not, a child account plays explicit songs in DeetsMusic.
+
+*Desk test.* Dev app, signed in:
+1. Set `meta.storefront` to `ch`, write `1` to `restrict-flag.txt`, restart. The log has
+   `player:restrictFlag {applied: false, appleSaid: true, storefront: "ch", guessed: true}`.
+   In DevTools, `MusicKit.getInstance().restrictedEnabled` is `false`.
+2. Play HUMBLE. (`song:1440881684`, explicit): it plays. No notice.
+3. Put `meta.storefront` back to `us` and delete `restrict-flag.txt`.
+4. His Apple ID with explicit content off (Screen Time), signed in again: does the explicit song
+   play, or does Apple's server refuse it? Either way, write the answer here.
+
+*As run 2026-12-02 (Claude, the dev app on bridge 47825, `webview-eval`).* The Swiss user's case
+(Apple's sign-in said 1) was driven through a real hosted sign-in, not a file edit:
+`apple_begin_auth`, then the `deetsmusic-dev://auth?n=…&mut=…&itre=1` link. Passed:
+- Before the sign-in, no flag, `us`: MusicKit's `restrictedEnabled` is `false` (1.5.1 left it
+  `undefined`), `player:restrictFlag {applied: false, appleSaid: null, guessed: false}`.
+- After `itre=1`: `apple:restrictFlag saved=true value=1`; `apple_restrict_state` reads
+  `flag: true`; MusicKit's flag stays `false`; `player:restrictFlag {appleSaid: true}`.
+- HUMBLE. (`song:1440881684`, `contentRating: explicit`) played: state playing at 9 s,
+  `queue.isRestricted` `false`, no `player:restricted` line, no notice.
+- Put back: a sign-in link with no `itre` gave `saved=false value=unknown`, no
+  `restrict-flag.txt`, `flag: null`.
+Not driven: the storefront guess with `ch` (MusicKit's storekit object is not reachable from the
+page, as on 2026-11-22). By the getter in musickit.js v3, it guesses only while its flag is not a
+boolean, and the locked `false` is a boolean. Step 4 stays his.
 
 ## Shuffle and unshuffle (2026-10-12)
 

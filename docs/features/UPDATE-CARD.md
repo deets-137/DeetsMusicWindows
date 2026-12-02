@@ -471,6 +471,11 @@ the underline, and it clears the paragraph under it, on a lead that wraps too.
 ### 3.23 A release for one group of users (built 2026-11-22)
 > **Part:** built · 2026-11-22 (his "yes, build it") · desk test open · "As built" below is the code
 
+> **2026-12-02:** the *Explicit songs* block (`explicitSignIn`) is removed, and the
+> `explicit-sign-in` group tests `false`: MusicKit's block is off for everyone, so no one needs
+> to sign in again ([QUEUE.md](QUEUE.md) § Explicit songs lifted). The audience mechanism stays
+> for a later group.
+
 His ask: show the card for 1.5.1 only to the users the explicit-song fix needs, with a Sign in
 button in the right column and one new intro line. The cause and the sign-in flag are
 [QUEUE.md](QUEUE.md) § The real restriction flag.

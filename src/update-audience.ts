@@ -3,17 +3,12 @@
 // group. Each group is one test here; the names are `AUDIENCES` (release-leads.ts), and the
 // Record type makes tsc fail a name with no test.
 
-import { invoke } from "@tauri-apps/api/core";
 import type { Audience } from "./release-leads";
-import { needsSignIn, type RestrictState } from "./restrict-rules";
-
-/** Rust's saved restriction flag and cached storefront (no Apple call). */
-export const restrictState = (): Promise<RestrictState> => invoke<RestrictState>("apple_restrict_state");
 
 const TESTS: Record<Audience, () => Promise<boolean>> = {
-  // 1.5.1: MusicKit guessed "restricted" from the storefront, and only a new sign-in gives
-  // Apple's real flag (QUEUE.md § The real restriction flag).
-  "explicit-sign-in": async () => needsSignIn(await restrictState()),
+  // 1.5.1 asked users in MusicKit's 14 guessed storefronts to sign in again. Since 2026-12-02
+  // MusicKit's block is off for everyone (QUEUE.md § Explicit songs lifted), so no one is in it.
+  "explicit-sign-in": async () => false,
 };
 
 /** Is this user in the group? An unknown name or a failed test counts as not in it. */

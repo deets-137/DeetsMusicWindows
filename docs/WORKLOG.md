@@ -6,6 +6,18 @@ updated: 2026-11-21
 ---
 # DeetsMusic — Work log
 
+## 2026-12-02 — Explicit songs lifted
+
+- **The ticket.** `s1cMz4u2FjoUhSFr` (1.5.1, Switzerland): explicit songs still blocked. The user
+  replied that a new sign-in did not help. The live hosted page sends `itre`; MusicKit's
+  `authorize()` always gives a real boolean.
+- **His call: "Let's lift everything."** `applyRestrictFlag` sets `restrictedEnabled = false`
+  always. The sign-in notice, the update card's *Explicit songs* block and `needsSignIn` are gone;
+  `explicit-sign-in` tests `false`. QUEUE.md § Explicit songs lifted.
+- **Decided inside his call (for his review):** keep the "Your Apple ID doesn't allow explicit
+  songs" notice for a refusal from Apple's server; keep saving `itre`, logged only
+  (`appleSaid`); keep the audience mechanism. Not released; desk test open.
+
 ## 2026-11-23 — "1.5.1 freezes on 100%": a mislabeled week; health reports per version
 
 - **Read, not guessed.** The support D1, `usage_counts`, W47 live: 1.5.1 had 1 health report,

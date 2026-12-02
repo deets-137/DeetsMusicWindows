@@ -1,9 +1,11 @@
-// Apple's restriction flag (QUEUE.md § The real restriction flag, 2026-11-22). Pure, with a test.
+// Apple's restriction flag (QUEUE.md § The real restriction flag, 2026-11-22; § Explicit songs
+// lifted, 2026-12-02). Pure, with a test.
 //
 // MusicKit gets the account's explicit-content flag (`itre`) only from Apple's sign-in window.
-// Our app hands MusicKit a bare token, so before 1.5.1 MusicKit never had the flag and guessed
-// from the storefront: these 14 storefronts read as restricted, every other one as not
-// restricted. The list is MusicKit's own (musickit.js v3, the `restrictedEnabled` getter).
+// Our app hands MusicKit a bare token, so with no flag MusicKit guesses from the storefront:
+// these 14 storefronts read as restricted, every other one as not restricted. The list is
+// MusicKit's own (musickit.js v3, the `restrictedEnabled` getter). Since 2026-12-02 the app sets
+// MusicKit's flag off, so neither the guess nor the saved flag blocks a song; both are only logged.
 
 /** The storefronts MusicKit takes as restricted when it has no flag. */
 export const GUESSED_RESTRICTED = ["br", "ch", "gt", "hu", "id", "in", "it", "kr", "la", "lt", "my", "ru", "sg", "tr"] as const;
@@ -14,10 +16,8 @@ export interface RestrictState {
   storefront: string | null;
 }
 
-/** MusicKit's guess blocks this user's explicit songs, and only a new sign-in gives the real
- *  flag: no flag is saved, and the storefront is one of the 14. */
-export function needsSignIn(s: RestrictState): boolean {
-  if (s.flag !== null) return false;
-  const sf = (s.storefront ?? "").trim().toLowerCase();
+/** Is this one of the storefronts MusicKit would guess as restricted? (For the log line.) */
+export function isGuessedRestricted(storefront: string | null): boolean {
+  const sf = (storefront ?? "").trim().toLowerCase();
   return (GUESSED_RESTRICTED as readonly string[]).includes(sf);
 }

@@ -114,6 +114,10 @@ extension's icons are LANCZOS resizes of the same file.
 closed test went out (the WORKLOG has each day). Each item names where the detail is. When an
 item closes, delete it here and write the day in WORKLOG.md.
 
+- **Explicit songs lifted (2026-12-02, his call, not released).** MusicKit's explicit block is
+  always off (`applyRestrictFlag`); the sign-in notice and the update card's block are gone.
+  Open: the desk test, and his Screen Time test (does Apple's server refuse?), QUEUE.md
+  § Explicit songs lifted. Ticket `s1cMz4u2FjoUhSFr` (Switzerland) waits for the release.
 - **1.5.0 is live (2026-11-16): what is left.** Restricted songs, Play/Pause on Space, Apple
   Music in the Compass, the Claude Desktop extension fix; the update card opens after the update
   (`### Show after update`). The hand install test was skipped, his call. The DeetsSupport
