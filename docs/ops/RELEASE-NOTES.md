@@ -48,6 +48,22 @@ worked. Copy 0.6.0's Installing lines until a browser download of a new version 
 first `###` reaches the update offer and the website, so the Installing lines are for a
 download page. Older entries stay as written: they were true for their version.
 
+## 1.5.2 — 2026-12-02
+
+**Explicit songs play for everyone.** DeetsMusic no longer blocks explicit songs itself, and
+you do not need to sign in again. If Apple Music refuses a song for your Apple ID, DeetsMusic
+tells you.
+
+**Fixes.** Weekly health reports now count each version only once.
+
+### Start open
+
+Explicit songs play for everyone
+
+### Show after update
+
+explicit-storefronts
+
 ## 1.5.1 — 2026-11-22
 
 **Explicit songs play again.** In some countries, DeetsMusic blocked explicit songs even when

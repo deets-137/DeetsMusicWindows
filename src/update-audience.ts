@@ -3,12 +3,18 @@
 // group. Each group is one test here; the names are `AUDIENCES` (release-leads.ts), and the
 // Record type makes tsc fail a name with no test.
 
+import { invoke } from "@tauri-apps/api/core";
 import type { Audience } from "./release-leads";
+import { isGuessedRestricted, type RestrictState } from "./restrict-rules";
 
 const TESTS: Record<Audience, () => Promise<boolean>> = {
   // 1.5.1 asked users in MusicKit's 14 guessed storefronts to sign in again. Since 2026-12-02
   // MusicKit's block is off for everyone (QUEUE.md § Explicit songs lifted), so no one is in it.
   "explicit-sign-in": async () => false,
+  // 1.5.2 (his call, 2026-12-02): the card tells the users MusicKit blocked that explicit songs
+  // play now. The storefront is Rust's cached one (no Apple call); the saved flag does not count.
+  "explicit-storefronts": async () =>
+    isGuessedRestricted((await invoke<RestrictState>("apple_restrict_state")).storefront),
 };
 
 /** Is this user in the group? An unknown name or a failed test counts as not in it. */

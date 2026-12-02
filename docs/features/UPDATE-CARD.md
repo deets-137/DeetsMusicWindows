@@ -475,6 +475,10 @@ the underline, and it clears the paragraph under it, on a lead that wraps too.
 > `explicit-sign-in` group tests `false`: MusicKit's block is off for everyone, so no one needs
 > to sign in again ([QUEUE.md](QUEUE.md) § Explicit songs lifted). The audience mechanism stays
 > for a later group.
+>
+> **1.5.2 (his call, 2026-12-02):** a second group, `explicit-storefronts`: the cached storefront
+> is one of MusicKit's 14, whatever flag is saved. The card opens for 1.5.2 only for them, so
+> the users MusicKit blocked learn that explicit songs play now.
 
 His ask: show the card for 1.5.1 only to the users the explicit-song fix needs, with a Sign in
 button in the right column and one new intro line. The cause and the sign-in flag are

@@ -49,7 +49,7 @@ export interface ReleaseEntry {
 /** The groups a release may name (§3.23, his call 2026-11-22, "room for similar future updates
  *  for specific user groups"). Each has its test in `update-audience.ts`; docs:check fails any
  *  other name, so a typo cannot quietly open the card for no one. */
-export const AUDIENCES = ["explicit-sign-in"] as const;
+export const AUDIENCES = ["explicit-sign-in", "explicit-storefronts"] as const;
 export type Audience = (typeof AUDIENCES)[number];
 
 /** A `### Show after update` group that `AUDIENCES` does not know, for docs:check. */
