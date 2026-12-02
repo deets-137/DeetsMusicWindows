@@ -334,7 +334,9 @@ const H: Record<string, Handler> = {
   "plugin:window|primary_monitor": (a, h) => H["plugin:window|current_monitor"](a, h),
   "plugin:window|available_monitors": (a, h) => [H["plugin:window|current_monitor"](a, h)],
   "plugin:opener|open_url": (a) => {
-    const url = String(a?.url ?? "");
+    let url = String(a?.url ?? "");
+    // Rate DeetsMusic (STORE.md §7): a browser has no Store app, so the Store's web page.
+    if (url.startsWith("ms-windows-store://review/")) url = "https://apps.microsoft.com/detail/xpddw9qcfv78n7";
     if (/^https:\/\//.test(url)) window.open(url, "_blank", "noopener");
   },
 

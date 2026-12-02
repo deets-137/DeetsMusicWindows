@@ -396,6 +396,9 @@ Where this differs from §3–§4, this section is the code.
 - **Bugs and suggestions:** the Settings › Bugs section without its version row: the report
   form, App log and My reports. One mount for the app's life, so a half-typed report survives
   a close. Its fold key is `updates:Bugs::`, apart from the quick panel's.
+- **Rate DeetsMusic** (2026-12-02, his call): the Settings › About row `storerate`, bare, at the
+  panel's bottom (`#updates-rate`), one mount for the app's life, in the open's `enterRows`. Its
+  button opens the Microsoft Store's review box ([STORE.md](../ops/STORE.md) §7).
 - **The N dot after an install:** a per-install mark in localStorage (`deets.updates.seen`),
   not a setting. A brand-new install starts seen. An install that updates into the first
   version with the button has no mark yet, so it gets the dot.

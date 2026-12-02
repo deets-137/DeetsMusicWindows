@@ -195,8 +195,19 @@ task" and that the sparse MSIX is only for package identity. Most likely that is
   add the numbers row to §9.
 - **The Windows 11 line (§8.6):** no text field for it; his call where it goes.
 - **The listing drafts (§8)** wait for his edit.
-- **Traffic:** 5 views a month. Links to the Store page from deets.solutions and the app's own
-  pages come before wording work. A Store badge ("Create app badge") is one way.
+- **Traffic — built 2026-12-02 (his calls), not yet live:**
+  - **The website, his layout:** deets.solutions/deetsmusic's install box has one row: the
+    Windows mark, a colon, then **Download Directly** and **Windows Store** side by side (his
+    words; the page bar is unchanged). The Store link is
+    `https://apps.microsoft.com/detail/xpddw9qcfv78n7?mode=direct&cid=site-install`
+    (`mode=direct` opens the Store app on Windows; the `cid` shows in Insights › Acquisitions ›
+    *Custom campaign performance*). Live when DeetsSolutions is pushed (his call).
+  - **Rate DeetsMusic in the app:** Settings › About › *Rate DeetsMusic* › **Microsoft Store**,
+    and the same row at the bottom of the updates panel. It opens
+    `ms-windows-store://review/?ProductId=XPDDW9QCFV78N7` (the opener may open only that one
+    non-web URL: `src-tauri/capabilities/default.json`). New mark `since: "1.5.3"`. Ships with the
+    next release; the web demo opens the Store's web page instead.
+- **Screenshots:** next, with him.
 
 ## 8. Listing drafts (2026-12-02, for his edit)
 

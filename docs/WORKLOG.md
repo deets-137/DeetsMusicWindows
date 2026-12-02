@@ -21,6 +21,11 @@ updated: 2026-11-21
 - **Drafts.** Short description, description, 12 features and 7 search terms from his Reddit post
   and site lines; "kinda stinks" cut. His call: the Windows 11 *Requirements* line. They go in
   with 1.5.2 (STORE.md §8).
+- **Later the same sitting.** 1.5.2 submitted with the CLI on his yes (one retry; STORE.md §3.4).
+  His calls: the Store button first on deets.solutions/deetsmusic (the download goes soft, `cid`
+  tags per button), and a *Rate DeetsMusic* row in Settings › About and at the bottom of the
+  updates panel (STORE.md §7). Not yet desk-tested: needs a dev runner restart (the capability
+  file changed).
 
 ## 2026-12-02 — Explicit songs lifted
 

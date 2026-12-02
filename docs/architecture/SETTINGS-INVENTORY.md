@@ -530,6 +530,9 @@ A suggestion never carries the log.
 
 ### About
 The version, the Apple trademark notice, and what the app contacts.
+- **Rate DeetsMusic** — **Microsoft Store** opens the Store's review box for DeetsMusic
+  (`ms-windows-store://review/?ProductId=XPDDW9QCFV78N7`). The updates panel shows the same row
+  at its bottom ([STORE.md](../ops/STORE.md) §7). Built 2026-12-02, for the release after 1.5.2.
 - **Send usage counts** — **On** · Off. Sends anonymous counts once a day and once a week: how
   many installs are active, the version, the settings picked, and the errors. No ID, no songs,
   no place. A notice tells a user before the first report. *What is sent* › **Show** shows each

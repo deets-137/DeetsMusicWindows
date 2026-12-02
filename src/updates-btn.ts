@@ -7,7 +7,8 @@
 //     new opens unfolded that one time (F4).
 // The panel: the version row (the updater's own status words and its one action), What's new
 // (the bold leads of the offered version's notes, or the installed version's, from the build),
-// and Bugs and suggestions (the Settings card's Bugs rows, drawn by its own code, F3).
+// Bugs and suggestions (the Settings card's Bugs rows, drawn by its own code, F3), and at the
+// bottom Rate DeetsMusic (Settings › About's Store row, STORE.md §7).
 // No new Rust and no new network call: every state is updater.ts's (`onUpdateStatus`).
 // The toasts stay (F2): this is a second, quiet place for the same news.
 
@@ -154,7 +155,8 @@ export function initUpdatesButton(): void {
   const panel = document.getElementById("updates-panel");
   const top = document.getElementById("updates-top");
   const bugsHost = document.getElementById("updates-bugs");
-  if (!root || !btn || !panel || !top || !bugsHost) return;
+  const rateHost = document.getElementById("updates-rate");
+  if (!root || !btn || !panel || !top || !bugsHost || !rateHost) return;
 
   // ── the height follows the content (quick-panel.ts's shape) ──
   let grow: Animation | null = null;
@@ -386,6 +388,13 @@ export function initUpdatesButton(): void {
     );
   };
 
+  // ── Rate DeetsMusic: the Settings › About row (STORE.md §7, his call 2026-12-02), at the
+  //    panel's bottom, drawn by the Settings card's code like the Bugs rows. ──
+  let rate: CardInstance | null = null;
+  const mountRate = () => {
+    rate ??= mountSettingsParts(rateHost, [{ title: "About", rows: ["storerate"], bare: true }], "panel");
+  };
+
   // ── follow the updater ──
   const onStatus = (s: UpdateStatus | null) => {
     cur = s && as ? { ...s, current: as } : s;
@@ -436,9 +445,10 @@ export function initUpdatesButton(): void {
       } else forceOpen = openWhatsNew;
       openWhatsNew = false;
       mountBugs();
+      mountRate();
       renderTop();
       keepRightInWindow(root, panel);
-      enterRows([...top.children, ...(forceOpen ? top.querySelectorAll(".updates__leads, .updates__more") : []), ...(newRowsHost.hidden ? [] : newRowsHost.querySelectorAll(".set__row")), ...bugsHost.querySelectorAll(".set__section > *")]);
+      enterRows([...top.children, ...(forceOpen ? top.querySelectorAll(".updates__leads, .updates__more") : []), ...(newRowsHost.hidden ? [] : newRowsHost.querySelectorAll(".set__row")), ...bugsHost.querySelectorAll(".set__section > *"), ...rateHost.querySelectorAll(".set__row")]);
       diag.log("updates:open", { state: s?.state ?? null, whatsNew: forceOpen });
     },
   });

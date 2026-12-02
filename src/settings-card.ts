@@ -33,6 +33,11 @@ import { setCardLight } from "./album-light";
 import { pickWallpaper, setWallpaperFromFile } from "./wallpaper";
 import { userFiles, userFile, renameFile, deleteFile, onFilesChange } from "./user-files";
 import { motionReduced } from "./motion";
+import { openUrl } from "@tauri-apps/plugin-opener";
+
+/** The Microsoft Store's review box for DeetsMusic (docs/ops/STORE.md §1: Store ID XPDDW9QCFV78N7).
+ *  Allowed for the opener in src-tauri/capabilities/default.json, this URL only. */
+export const STORE_REVIEW_URL = "ms-windows-store://review/?ProductId=XPDDW9QCFV78N7";
 
 /** Fancy Glass's hover hint. The cost is the 2026-09-16 bench (DEBUGGING.md §Fancy Glass). */
 const GLASS_FANCY_HINT = "Glass only. A live blur behind the cards, a moving background, and four sliders. Without a graphics card: about 85% fewer frames";
@@ -257,6 +262,7 @@ const NEW_MARKS: NewMark[] = [
   { since: "1.4.2", section: "Playback", row: "addqueueat" }, // Where Add to Queue puts songs, built 2026-11-09 (QUEUE.md)
   { since: "1.4.2", section: "Playback", row: "addqueuetoast" },
   { since: "1.5.0", section: "Playback", row: "spaceplay" }, // Play/Pause on Space, built 2026-11-16 (live ticket Ifdw99vR5TYBOeLY)
+  { since: "1.5.3", section: "About", row: "storerate" }, // Rate DeetsMusic on the Microsoft Store, built 2026-12-02 (STORE.md)
 ];
 /** A choice or range row's hint: its words, or the function that gives them now. */
 const rowHint = (r: { hint?: string | (() => string | undefined) }): string | undefined =>
@@ -2637,6 +2643,13 @@ function mountSettings(
       // Trademark + non-affiliation notice (RELEASE.md §7, Apple's third-party guidelines).
       title: "About",
       rows: [
+        // Rate on the Store (docs/ops/STORE.md §7, his call 2026-12-02): the Store's own review
+        // box. The updates panel draws this row at its bottom too (updates-btn.ts).
+        {
+          kind: "split", id: "storerate", label: "Rate DeetsMusic",
+          hint: () => "Opens the Microsoft Store's review box for DeetsMusic",
+          halves: [{ type: "action", label: "Microsoft Store", run: () => void openUrl(STORE_REVIEW_URL) }],
+        },
         // Usage counts (USAGE-COUNTS.md): the switch, and the exact JSON of each report (§2 rule 8).
         // The hint's promise is his (2026-10-23): anonymous, nothing about you or your Apple ID.
         storeToggle("usage", "Send usage counts", "usageReports", () => "Anonymous counts and stats, once a day and once a week. Nothing about you or your Apple ID: no ID, no songs, no place."),
