@@ -108,6 +108,29 @@ key; no re-sign-in. After it, every read works:
 Run them in a Terminal panel tab with `> installers\store-<part>.json` (gitignored). PowerShell 5.1
 writes the file as UTF-16; read it with `decode('utf-16')`.
 
+### 3.4 A release submission with the CLI (first run 2026-12-02, 1.5.2)
+
+1. Read the four parts (§3.3) into `installers/`.
+2. Build the payloads from this doc: the script (kept in the 2026-12-02 session's scratchpad as
+   `store_build.py`; copy it into `scripts/` if it is used again) takes §8.1–§8.4 as written,
+   drops the source tags, checks the limits, and writes `installers/store-pay-packages.json` (the
+   new versioned Setup.exe URL) and `installers/store-pay-metadata.json` (the listing plus the
+   properties and availability as read).
+3. `msstore submission update <id> --payload installers\store-pay-packages.json`, then
+   `msstore submission updateMetadata <id> --payload installers\store-pay-metadata.json`. This makes
+   a **draft**; the Store does not change.
+4. Read the draft back and compare it with the payloads; check the certification notes are kept.
+5. **Stop. His yes.** Then `msstore submission publish <id>`, then `submission status <id>`
+   (`OngoingSubmissionId` set = in certification).
+
+The first publish of 1.5.2 failed: "packageuploaderror … Unable to reach the URL", though the
+Setup.exe answered 200 and 206 to every user agent tried (Firefox 19, Delivery Optimization,
+none). A retry a minute later passed (HTTP 202). Retry once before you debug the URL.
+
+Payload gotchas: `updateMetadata` wants `Listings` as **one object** (the `-m listings` read gives a
+list). The listing's `Requirements` is a list of hardware rows (`MinimumRequirement`,
+`RecommendedRequirement`, `HardwareItemType`), **not text**: a Windows version line has no field.
+
 To make a new key later (they expire): repeat steps 5–6; delete the old key in the app's Keys
 table.
 
@@ -158,6 +181,7 @@ The Store's own Setup.exe count is also on our admin page (`store`, USAGE-COUNTS
 | 2026-10-29 | Attention needed | The same 10.2.4.2 (Lenovo Explorer HMD) |
 | 2026-11-05 | Attention needed | 10.1.2.10 Functionality: "Failed to login with Apple Account" (ASUS ExpertBook). Fixed by the Demo login (WEB-DEMO.md §17) |
 | 2026-11-18 | Passed | Published 2026-11-19, 1.5.0 |
+| 2026-12-02 | Submitted | 1.5.2 + the new listing (§8), with the CLI; submission `1152921505702577755` |
 
 The 10.2.4.2 reports name no driver. The submission that passed has *DependsOnDriversOrNT: false*
 and certification notes that say the installer "adds no service, driver, certificate or scheduled
@@ -166,9 +190,10 @@ task" and that the sparse MSIX is only for package identity. Most likely that is
 
 ## 7. Open
 
-- **Submit 1.5.2** when it is live (1.5.1 was never submitted; RELEASE.md §0 step 6), with the
-  listing text of §8 once he has approved it.
-- **The Windows 11 *Requirements* line (§8.6):** decided; goes in with 1.5.2.
+- **1.5.2 in certification** (published 2026-12-02 on his yes, submission
+  `1152921505702577755`). Check `msstore submission status`; on a pass, read the public page and
+  add the numbers row to §9.
+- **The Windows 11 line (§8.6):** no text field for it; his call where it goes.
 - **The listing drafts (§8)** wait for his edit.
 - **Traffic:** 5 views a month. Links to the Store page from deets.solutions and the app's own
   pages come before wording work. A Store badge ("Create app badge") is one way.
@@ -316,8 +341,8 @@ app, and Partner Center cannot change it.
 
 > Windows 11 (x64) [untested on W10 but it'd probably mostly work? Let me know, happy to fix it up]
 
-It goes in with the next submission (1.5.2), through `submission updateMetadata` or the listing
-page.
+**Blocked (2026-12-02):** the *Requirements* field takes hardware rows only, not text (§3.4), so
+the line is not in the 1.5.2 draft. Where it goes instead is his call.
 
 ## 9. Change log
 
@@ -325,3 +350,4 @@ One row per change to the listing, with the numbers before and after.
 
 | Date | Change | Before | After |
 |---|---|---|---|
+| 2026-12-02 (submitted) | 1.5.2; new short description, description, 12 features, 7 search terms (§8) | 5 page views, 2 installs, 40 % (month to ~27 Nov, §5.1) | read a month after it goes live |
