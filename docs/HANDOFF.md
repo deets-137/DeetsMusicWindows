@@ -119,6 +119,11 @@ item closes, delete it here and write the day in WORKLOG.md.
   to ticket `s1cMz4u2FjoUhSFr` (Switzerland); his Screen Time test (does Apple's server refuse?
   QUEUE.md § Explicit songs lifted, step 4). Claude's: read `usage_counts` for week 2026-W50
   once it closes: only installs that ran 1.5.2 under 1.5.2 (USAGE-COUNTS.md §3.3a).
+- **The media session cover (built 2026-12-04, uncommitted).** A user's Car Thing (DeskThing)
+  showed our title but no cover: outside readers got no thumbnail from `smtc.rs`, measured with
+  `docs/ops/checks/smtc-thumb.ps1`. Now the cover goes as bytes through one shared
+  `cover_bytes.rs` for the media session and AirPlay (his call, A). Open: the desk test
+  (MEDIA-SESSION.md §6; step 7, the HomePod, is his) and the reply on the board (his).
 - **1.5.0 is live (2026-11-16): what is left.** Restricted songs, Play/Pause on Space, Apple
   Music in the Compass, the Claude Desktop extension fix; the update card opens after the update
   (`### Show after update`). The hand install test was skipped, his call. The DeetsSupport

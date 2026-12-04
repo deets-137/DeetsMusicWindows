@@ -99,7 +99,7 @@ struct Pending {
 struct Art {
     url: String,
     content_type: &'static str,
-    bytes: Vec<u8>,
+    bytes: std::sync::Arc<Vec<u8>>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -791,9 +791,12 @@ fn push_now_playing(app: &AppHandle, np: &NpState, force: bool) {
             log(&format!("metadata: {e}"));
         }
     }
-    if force || np.artwork_url != live.art_url {
-        live.art_url = np.artwork_url.clone();
-        if let Some(url) = np.artwork_url.clone() {
+    // The shared cover address (cover_bytes.rs): one fixed size, so opening the full player in
+    // the middle of a song no longer sends the cover again.
+    let art_url = crate::cover_bytes::url_of(np);
+    if force || art_url != live.art_url {
+        live.art_url = art_url.clone();
+        if let Some(url) = art_url {
             fetch_artwork(app.clone(), url);
         }
     }
@@ -812,25 +815,16 @@ fn push_now_playing(app: &AppHandle, np: &NpState, force: bool) {
     }
 }
 
-/// Cover art comes from Apple's image CDN (not the API); one fetch per track
-/// change, sent as-is. The fetch runs on the async runtime; the send goes through the
-/// outbox, so it never holds the `live` lock on a runtime worker.
+/// Cover art from the shared cover download (cover_bytes.rs: Apple's image CDN, not the API,
+/// or a saved upload cover; cached, shared with the Windows media session). Sent as-is. The
+/// fetch runs on the async runtime; the send goes through the outbox, so it never holds the
+/// `live` lock on a runtime worker.
 fn fetch_artwork(app: AppHandle, url: String) {
     tauri::async_runtime::spawn(async move {
-        let fetched = async {
-            if let Some((mime, bytes)) = crate::upload_art::link_bytes(&url) {
-                return Ok((mime.to_string(), bytes));
-            }
-            let r = reqwest::get(&url).await.map_err(|e| e.to_string())?;
-            let ct = r.headers().get("content-type").and_then(|v| v.to_str().ok()).unwrap_or("image/jpeg").to_string();
-            let bytes = r.bytes().await.map_err(|e| e.to_string())?;
-            Ok::<_, String>((ct, bytes.to_vec()))
-        }
-        .await;
-        match fetched {
-            Ok((ct, bytes)) => {
-                let content_type = if ct.starts_with("image/png") { "image/png" } else { "image/jpeg" };
-                post(&app, move |p| p.art = Some(Art { url, content_type, bytes }));
+        match crate::cover_bytes::get(&url).await {
+            Ok(cover) => {
+                let content_type = if cover.mime == "image/png" { "image/png" } else { "image/jpeg" };
+                post(&app, move |p| p.art = Some(Art { url, content_type, bytes: cover.bytes }));
             }
             Err(e) => log(&format!("artwork fetch: {e}")),
         }

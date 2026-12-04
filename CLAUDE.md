@@ -135,6 +135,9 @@ RELEASE.md's section numbers · `HOP-IN.md` the Cruisin / Pro welcome screen, ne
 - `COMPASS.md` — Ctrl+Space: places, settings, verbs, library items, the calculator.
 - `COMPASS-TERMS.md` — every word the bar answers to; update it with `SYNONYMS` in compass.ts.
 - `TRAY.md` — the tray icon, the tray panel, minimize to tray.
+- `MEDIA-SESSION.md` — the Windows media session's cover (`src-tauri/src/smtc.rs`): bytes, not a
+  link, so outside readers (DeskThing on a Car Thing) get it. **`smtc::update` makes no network
+  or file call: it runs on the UI thread.**
 - `PIN.md` — the pin button and panel in the title bar; its own hold on `window.onTop` (the `pinned` fact).
 - `SUGGEST-LESS.md` — Apple's −1 plus our own marks; proactive skips.
 - `MOVABLE-ROWS.md` — hold a header to move a section; the Settings search bar; Ctrl+F.

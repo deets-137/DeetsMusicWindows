@@ -6,6 +6,30 @@ updated: 2026-11-21
 ---
 # DeetsMusic — Work log
 
+## 2026-12-04 — The media session cover as bytes (built, uncommitted)
+
+- **From a user's suggestion on the board (2026-11-29):** on a Car Thing with DeskThing, the
+  title shows and the controls work, but no cover. His first guess was the device's memory.
+- **Measured 2026-12-03** with the new `docs/ops/checks/smtc-thumb.ps1`, one reading: an outside
+  reader got `thumbnail: NONE` from the live app, while Edge's opened. `smtc.rs` set the cover as
+  a link (`CreateFromUri`). The inference: a link reference does not reach another process. The
+  fix's probe reading is the test of it.
+- **Designed** in features/MEDIA-SESSION.md. **His call: A, one shared download** for the media
+  session and AirPlay. Claude's first draft used `artwork_url`; corrected to a fixed 600 px
+  template, because `artwork_url`'s size follows the window.
+- **Built:** `cover_bytes.rs` (the download, 8 covers kept, a 10 s limit, one download for two
+  callers at once, never a signed link); `smtc.rs` sets the title at once and the cover as bytes
+  from the async runtime; AirPlay's `fetch_artwork` uses the shared download. `npm run check`
+  passes, with two new Rust tests on `url_of`.
+- **Also fixed:** on a station the cover is `artwork_url` only. The template comes from the
+  queue's current entry, which the player does not follow in radio mode, so it could be an older
+  song's cover (the old `smtc.rs` had this; for AirPlay it would have been new). Test added.
+- **Release check 9** (sync commands): passes after the change.
+- **Not run:** the probe on the dev app. The `dev:app` Claude started printed `^C^C^C` at build
+  step 527/529 and exited; the cause is not known. The desk test (MEDIA-SESSION.md §6) is open;
+  step 7 (HomePod) is his. The before reading was the packaged live app; the after reading will
+  be the dev app, so the run on an installed build is his.
+
 ## 2026-12-02 — The Microsoft Store page: Claude runs it
 
 - **His ask.** Claude manages the Store page: updates, marketing, optimizing. Rules (his): never

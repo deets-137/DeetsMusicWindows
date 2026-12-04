@@ -48,8 +48,9 @@ characters, over Discord's limit of 300, seen as a refused card every 5 s). `art
 
 **Where the cover does not go.** Friends and Discord cannot reach a file on this PC, so they get no
 cover: the friends worker drops an `http` link, and `bigArt` in `presence.ts` does too. AirPlay
-reads the file (`link_bytes`). The Windows media overlay shows no cover for an upload: its link
-is a `http://cover.localhost` address that Windows cannot reach.
+reads the file (`link_bytes`). The Windows media session reads it too, through the shared cover
+download (`cover_bytes.rs`, MEDIA-SESSION.md, 2026-12-04). Before that it showed no cover for an
+upload: its link was a `http://cover.localhost` address that Windows cannot reach.
 
 **Not known.** Whether the link's path stays the same between pulls. If it does not, each weekly
 pass saves a second copy, and `upload-covers/` needs a prune.

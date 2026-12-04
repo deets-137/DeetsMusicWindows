@@ -48,6 +48,12 @@ worked. Copy 0.6.0's Installing lines until a browser download of a new version 
 first `###` reaches the update offer and the website, so the Installing lines are for a
 download page. Older entries stay as written: they were true for their version.
 
+## 1.5.3 — 2026-12-04
+
+**Album covers in other apps that show what's playing.** Apps that read the Windows media
+controls, such as DeskThing on a Spotify Car Thing, showed the song's title but not its cover.
+They now show the cover too. Thanks to the listener who reported it!
+
 ## 1.5.2 — 2026-12-02
 
 **Explicit songs play for everyone.** DeetsMusic no longer blocks explicit songs itself, and

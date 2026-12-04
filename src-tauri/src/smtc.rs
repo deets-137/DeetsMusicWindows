@@ -12,13 +12,18 @@
 //! through). Metadata is only re-pushed when it changes; status + timeline are
 //! cheap and follow every publish. `media.rs::is_self` already skips this
 //! session when the tray panel looks for a *foreign* player.
+//!
+//! The cover goes in as bytes, not a link (MEDIA-SESSION.md, 2026-12-04): an outside reader
+//! (DeskThing on a Car Thing, a widget) got no thumbnail from a `CreateFromUri` reference.
+//! `apply` runs on the UI thread (`np_publish` is sync), so it makes no network or file call:
+//! the title goes out at once, and `fetch_cover` adds the picture from the async runtime.
 
 use crate::lock::LockExt;
 use std::sync::Mutex;
 
 use tauri::{AppHandle, Emitter, WebviewWindow};
 use windows::core::{factory, HSTRING};
-use windows::Foundation::{TimeSpan, TypedEventHandler, Uri};
+use windows::Foundation::{TimeSpan, TypedEventHandler};
 use windows::Media::{
     MediaPlaybackStatus, MediaPlaybackType,
     SystemMediaTransportControls, SystemMediaTransportControlsButton as Button,
@@ -26,7 +31,7 @@ use windows::Media::{
     SystemMediaTransportControlsTimelineProperties as Timeline,
     PlaybackPositionChangeRequestedEventArgs as SeekArgs,
 };
-use windows::Storage::Streams::RandomAccessStreamReference;
+use windows::Storage::Streams::{DataWriter, InMemoryRandomAccessStream, RandomAccessStreamReference};
 use windows::Win32::System::WinRT::ISystemMediaTransportControlsInterop;
 
 use crate::bridge::{NpCommand, NpState};
@@ -36,9 +41,6 @@ static SMTC: Mutex<Option<SystemMediaTransportControls>> = Mutex::new(None);
 static LAST_META: Mutex<Option<String>> = Mutex::new(None);
 /// Last known duration (s), so a seek request can be turned into a fraction.
 static LAST_DURATION: Mutex<f64> = Mutex::new(0.0);
-
-/// Artwork size asked of Apple's `{w}x{h}` template for the overlay.
-const ART_PX: u32 = 512;
 
 const fn ticks(secs: f64) -> TimeSpan {
     TimeSpan { Duration: (secs * 10_000_000.0) as i64 }
@@ -132,15 +134,7 @@ fn apply(smtc: &SystemMediaTransportControls, s: &NpState) -> windows::core::Res
     })?;
 
     // Metadata: only when it changed.
-    let art = s
-        .artwork_template
-        .as_deref()
-        .map(|t| {
-            t.replace("{w}", &ART_PX.to_string())
-                .replace("{h}", &ART_PX.to_string())
-                .replace("{f}", "jpg")
-        })
-        .or_else(|| s.artwork_url.clone());
+    let art = crate::cover_bytes::url_of(s);
     // A station reads better as the album line than the track's own album.
     let album = s.station.as_deref().or(s.album.as_deref()).unwrap_or_default();
     let key = format!(
@@ -159,15 +153,12 @@ fn apply(smtc: &SystemMediaTransportControls, s: &NpState) -> windows::core::Res
         m.SetTitle(&HSTRING::from(s.title.as_deref().unwrap_or_default()))?;
         m.SetArtist(&HSTRING::from(s.artist.as_deref().unwrap_or_default()))?;
         m.SetAlbumTitle(&HSTRING::from(album))?;
-        if let Some(url) = art.as_deref().filter(|u| u.starts_with("http")) {
-            if let Ok(uri) = Uri::CreateUri(&HSTRING::from(url)) {
-                if let Ok(stream) = RandomAccessStreamReference::CreateFromUri(&uri) {
-                    d.SetThumbnail(&stream)?;
-                }
-            }
-        }
+        // No thumbnail yet: ClearAll took the last song's, and the new one comes as bytes.
         d.Update()?;
-        *LAST_META.lock_or_recover() = Some(key);
+        *LAST_META.lock_or_recover() = Some(key.clone());
+        if let Some(url) = art {
+            fetch_cover(url, key);
+        }
     }
 
     // Timeline: a real scrubber for finite tracks, nothing for live radio.
@@ -186,4 +177,46 @@ fn apply(smtc: &SystemMediaTransportControls, s: &NpState) -> windows::core::Res
     }
     smtc.UpdateTimelineProperties(&tl)?;
     Ok(())
+}
+
+/// Get the cover's bytes (cover_bytes.rs) off the UI thread, then set them as the thumbnail
+/// if `key` is still the song on the session (a fast skip can outrun a download).
+fn fetch_cover(url: String, key: String) {
+    tauri::async_runtime::spawn(async move {
+        match crate::cover_bytes::get(&url).await {
+            Ok(cover) => {
+                let set = tauri::async_runtime::spawn_blocking(move || set_cover(&key, &cover)).await;
+                if let Ok(Err(e)) = set {
+                    crate::log::warn(&format!("smtc: cover set: {e}"));
+                }
+            }
+            Err(e) => crate::log::warn(&format!("smtc: cover fetch: {e}")),
+        }
+    });
+}
+
+/// On the blocking pool: the WinRT waits (`.get()`) block.
+fn set_cover(key: &str, cover: &crate::cover_bytes::Cover) -> windows::core::Result<()> {
+    if LAST_META.lock_or_recover().as_deref() != Some(key) {
+        return Ok(());
+    }
+    // Build the stream before taking the session's lock: np_publish (the UI thread) waits on it.
+    let stream = InMemoryRandomAccessStream::new()?;
+    let w = DataWriter::CreateDataWriter(&stream)?;
+    w.WriteBytes(&cover.bytes)?;
+    w.StoreAsync()?.get()?;
+    w.FlushAsync()?.get()?;
+    w.DetachStream()?;
+    stream.Seek(0)?;
+    let reference = RandomAccessStreamReference::CreateFromStream(&stream)?;
+
+    let guard = SMTC.lock_or_recover();
+    let Some(smtc) = guard.as_ref() else { return Ok(()) };
+    // Checked again under the lock: apply() holds it while it changes the song.
+    if LAST_META.lock_or_recover().as_deref() != Some(key) {
+        return Ok(());
+    }
+    let d = smtc.DisplayUpdater()?;
+    d.SetThumbnail(&reference)?;
+    d.Update()
 }

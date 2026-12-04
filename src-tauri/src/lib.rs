@@ -8,6 +8,7 @@ mod bridge;
 mod credits;
 mod csp;
 mod clipboard;
+mod cover_bytes;
 mod db_open;
 mod db_thread;
 mod dbhealth;

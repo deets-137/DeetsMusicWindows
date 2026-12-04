@@ -160,6 +160,16 @@ pub fn link_bytes(link: &str) -> Option<(&'static str, Vec<u8>)> {
     read(link.strip_prefix(LINK)?)
 }
 
+/// A saved cover's link (`link_bytes` reads it; the network cannot reach it).
+pub fn is_link(url: &str) -> bool {
+    url.starts_with(LINK)
+}
+
+/// A signed blobstore link: it must never leave this PC (UPLOADS.md §3), so no fetch uses it.
+pub fn is_signed(url: &str) -> bool {
+    key_of(url).is_some()
+}
+
 /// Answer `cover.localhost/upload/<key>`. Runs on its own thread (lib.rs), so it may wait for
 /// a picture the job has not reached yet.
 pub fn response(key: &str) -> tauri::http::Response<Vec<u8>> {
