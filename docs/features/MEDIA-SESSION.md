@@ -1,5 +1,6 @@
 ---
-status: built
+status: shipped
+shipped_in: 1.5.3
 desk_test: open
 sources: [src-tauri/src/cover_bytes.rs, src-tauri/src/smtc.rs, src-tauri/src/bridge.rs, src-tauri/src/airplay.rs, src-tauri/src/upload_art.rs, src/player.ts, docs/ops/checks/smtc-thumb.ps1]
 updated: 2026-12-04
