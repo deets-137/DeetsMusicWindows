@@ -2,7 +2,7 @@
 status: sop
 desk_test: none
 sources: [docs/ops/RELEASE.md]
-updated: 2026-12-02
+updated: 2026-12-16
 ---
 # The Microsoft Store page — listing, numbers, tools
 
@@ -221,9 +221,10 @@ down another app. Each line names its source:
 - **(store)** — the live listing now.
 
 Changes to his words: spelling and capitals only ("Windows", "Last.fm", "AirPlay"), "AM" spelled
-out, and Reddit-only parts cut ("DM me here", the job search, the bio). The facts are checked
-against the code and docs on 2026-12-02: 7 skins × 6 themes (`settings-check.ts`; the site still
-says "6 themes × 4 skins"), whole-PC AirPlay (AIRPLAY.md, `capture.rs`), the web's reach 1–3
+out, and Reddit-only parts cut ("DM me here", the job search, the bio).
+The public picker offers **6 skins × 6 themes** (checked 2026-12-16 in `index.html` and
+`src/look-schedule.ts`). Vanilla is the hidden reference skin. This corrects the draft below.
+The other facts checked on 2026-12-02 include whole-PC AirPlay (AIRPLAY.md, `capture.rs`), the web's reach 1–3
 degrees (PLAYLIST-WEB.md), no lossless on the web player (AUDIO-QUALITY.md), updates download in
 the background by default (RELEASE.md §4c).
 
@@ -313,7 +314,7 @@ Dropped on his word (no `[ph]`): the sign-in and "not affiliated with Apple" lin
 
 1. Last.fm scrobbling: live logging your listening history to Last.fm so you can make your own rewinds and get better recs. **(site)**
 2. Mini, Midi and Max: different UI layouts for different app sizes. Mini and Midi don't take a lot of space and hold a panel or two if that's all you need. **(site)**
-3. 7 skins × 6 themes: themes are color schemes on top of the skins' skeleton (unique animations, style, etc). **(site, numbers updated)**
+3. 6 skins × 6 themes: themes are color schemes on top of the skins' skeleton (unique animations, style, etc). **(site, numbers updated)**
 4. The web: right click any artist, song, or album to start a web of related artists within the selected genre. **(post)**
 5. AirPlay: link up w any AirPlay speaker and stream just DeetsMusic audio or your entire PC audio. **(site)**
 6. Equalizer: tune the bass, treble, and more with a 10 band EQ. Set your own presets. **(site)**
