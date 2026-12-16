@@ -800,7 +800,15 @@ playing during the heal; the license recorder in every build, the local log only
 - **The Apple check runs beside the reload**, not before it (441 ms uncached in the desk test).
   Offline: the hold ends and the drop's resume is armed. A sign-in or token problem: its own
   toast. Either way `recoverLoad`'s give-up stays quiet (`player:recoverLeft`).
-- **Twice.** The same song refused again within 30 s of its heal (`LICENSE_AGAIN_MS`): the toast at
+- **A second try (2026-12-08, his call).** On live Apple refused the license (reply `status -1003`,
+  HTTP 200, the first -1003 recorded) and in the same second `/v1/me/storefront` answered 403; the
+  reload right after was refused too, and a Play 4 s later played the whole song. So when the
+  heal's reload fails (it throws, or its load is refused), Now Playing stays held, and
+  `LICENSE_AGAIN_WAIT_MS` (5 s) later the song loads once more at the same spot
+  (`player:licenseHealAgain`; `licenseStep` → `healAgain`). Skipped when the user pressed anything,
+  the song changed, or the heal's Apple check found a sign-in or network problem (its own toast).
+- **Twice, then three times.** Since 2026-12-08 the toast comes after the second try fails. The text
+  below is the first version. The same song refused again within 30 s of its heal (`LICENSE_AGAIN_MS`): the toast at
   once (`player:licenseGaveUp`), and the first reload's sound check is cancelled
   (`recoverEpoch`), so no third load plays under the toast. A window, not "once per song": a song
   healed at its start must still heal when the next song's license fails near its end.
@@ -1221,6 +1229,25 @@ through MusicKit (this reverses call 1 of 2026-11-22).
   (`isGuessedRestricted`).
 - Not known: whether Apple's server blocks a really restricted account (code 3082). If it does
   not, a child account plays explicit songs in DeetsMusic.
+- **Answered 2026-12-06 (a 1.5.3 log, release data dir):** Apple's server blocks it. Both sign-ins
+  saved `itre=1` (storefront `us`, then `ca`), `player:restrictFlag {applied: false}` ran, and
+  every load of album `1817186056` failed with "To play this item, go to iTunes or your mobile
+  device settings and remove the explicit content restriction for Apple Music." That text is not
+  in musickit.js v3: it is the server's `customerMessage`, mapped by `MKError.serverError`
+  (failureType 3082 → `CONTENT_RESTRICTED`). The app cannot lift it. The user said explicit
+  songs play in Apple's Windows app: that app has its own local *Content Restrictions* toggles.
+  DeetsMusic plays through Apple's web service, which obeys the web player's own setting
+  (music.apple.com › Settings › Parental Controls), or Screen Time, or the family organizer.
+- **Other apps hit the same flag (read 2026-12-06).** gamdl #360 (2026-11, storefront `fr`, an
+  adult who never set a restriction): the same server text; Apple's account info said
+  `restrictions: {music: explicit}`, yet music.apple.com played the songs. Fixed by setting
+  Screen Time's Music rating to Clean, then back to Explicit; the account flag then cleared.
+  Cider-2 #1053 (2025, Windows): explicit songs hung; Apple's iPhone and Windows apps played
+  them; fixed by turning off Content Restrictions at tv.apple.com/account/settings (it
+  reset once). Cider-2 #2282 (2026-11, `us`): Cider read the account as `restricted: true,
+  rating: CLEAN` while the web and Android apps played; open. So the flag can be on an Apple
+  account its owner never set, and Apple's own apps may not obey it. Re-saving the setting
+  clears it.
 
 *Desk test.* Dev app, signed in:
 1. Set `meta.storefront` to `ch`, write `1` to `restrict-flag.txt`, restart. The log has

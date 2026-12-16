@@ -31,7 +31,7 @@ import { errorFields, compactEvent } from "./license-reply";
 import { cancelled } from "./rules";
 import { outputKind } from "./sound";
 import { netNote } from "./net-feed";
-import { nearSongEnd, isSongEnd, stallCanHappen, silentStartStep, midStallArms, midStallStep, resumeSpot, licenseStep, isLicenseError, isRestricted, LICENSE_BACK_S, MID_STALL_MS, endStallArms, endStallStep } from "./pause-rules";
+import { nearSongEnd, isSongEnd, stallCanHappen, silentStartStep, midStallArms, midStallStep, resumeSpot, licenseStep, isLicenseError, isRestricted, LICENSE_BACK_S, LICENSE_AGAIN_WAIT_MS, MID_STALL_MS, endStallArms, endStallStep } from "./pause-rules";
 import { roomDriftTick } from "./room";
 import * as stats from "./stats";
 import * as perf from "./perf";
@@ -606,6 +606,21 @@ export function onPlayerProgress(cb: ProgressListener): () => void {
   return () => progressListeners.delete(cb);
 }
 
+/** A song plays while the app says the sign-in expired: Apple granted its license, so the
+ *  sign-in most likely works. Ask Apple again (fresh); an "ok" closes the sticky toast and
+ *  clears the state (apple-health.ts). At most once a minute, so a real dead sign-in that
+ *  still plays previews costs one call a minute, and only while it lasts. 2026-12-08. */
+const SIGNIN_RECHECK_GAP_MS = 60_000;
+let signinRecheckAt = -Infinity;
+function recheckSigninAfterPlay(): void {
+  if (health.trouble() !== "signin") return;
+  const now = performance.now();
+  if (now - signinRecheckAt < SIGNIN_RECHECK_GAP_MS) return;
+  signinRecheckAt = now;
+  diag.log("apple:signinRecheck", { why: "played" });
+  void health.check(true, false, "played");
+}
+
 let lastProgressTick = 0;
 function emitProgress(): void {
   const duration = music?.currentPlaybackDuration ?? 0;
@@ -624,6 +639,7 @@ function emitProgress(): void {
     if (cur && npId && isEntry(cur, npId)) {
       heardEntry = cur;
       heardAt = performance.now();
+      recheckSigninAfterPlay();
     }
   }
   // While a (re)window loads, the outgoing song still ticks through the teardown. The
@@ -3944,8 +3960,63 @@ let keyRetried: unknown = null;
 /** The last license heal: the same song failing again within LICENSE_AGAIN_MS takes the toast.
  *  A window, not "once per song": the failure near a song's end is the NEXT song's license
  *  (MusicKit asks ~15 s early), so a song healed at its start must still heal at its end. */
-let licenseHealed: { entry: unknown; at: number } | null = null;
+let licenseHealed: { entry: unknown; at: number; spot: number; heals: number; again: number } | null = null;
 const LICENSE_AGAIN_MS = 30_000;
+
+/** The reloads `entry` had inside the heal's window (licenseStep's `heals`). */
+function licenseHeals(entry: QueueEntry | null | undefined, now: number): number {
+  return entry && licenseHealed?.entry === entry && now - licenseHealed.at < LICENSE_AGAIN_MS ? licenseHealed.heals : 0;
+}
+
+/** The heal's reload was refused too (2026-12-08, his call): keep Now Playing held, wait
+ *  LICENSE_AGAIN_WAIT_MS, then load the song once more at the same spot. On live Apple refused
+ *  the license (status -1003) and the sign-in (403) for a few seconds, and a Play 4 s later
+ *  played the whole song. Both failure paths (the reload throws, or its load is refused) come
+ *  here; the first one schedules, a second report of the same failure does nothing. */
+function healLicenseAgain(entry: QueueEntry, msg: string, via: string): void {
+  const h = licenseHealed;
+  if (!h || h.entry !== entry || h.heals !== 1) return;
+  h.heals = 2;
+  recoverEpoch++; // the first reload's sound check must not load it under this wait
+  holdForHeal(entry, h.spot); // the hold's cap starts again
+  emit();
+  diag.warn("player:licenseHealAgain", { msg, via, id: playId(entry) ?? null, waitMs: LICENSE_AGAIN_WAIT_MS });
+  const startedAt = performance.now();
+  window.clearTimeout(h.again);
+  h.again = window.setTimeout(() => {
+    const m = music;
+    // A sign-in or network problem the heal's check found has its own toast and owns what comes next.
+    if (!m || mode !== "queue" || queue.getCurrent() !== entry || m.isPlaying || isLoading || lastUserPauseAt > startedAt || heldSpot() === null || health.trouble() !== "none") {
+      diag.log("player:licenseHealAgainSkip", { playing: !!m?.isPlaying, same: queue.getCurrent() === entry, held: heldSpot() !== null, trouble: health.trouble() });
+      return releaseHold("skip");
+    }
+    diag.log("player:licenseReload", { spot: Math.round(h.spot * 10) / 10, again: true });
+    recoverLoad(m, "licenseHealAgain", h.spot)
+      .then(async () => {
+        if (lastUserPauseAt > startedAt && m.isPlaying) await m.pause();
+      })
+      .catch((e) => {
+        releaseHold("error");
+        console.warn("[player] license heal, second try:", e);
+        diag.warn("player:licenseGaveUp", { msg: String(e), via: "healAgain", id: playId(entry) ?? null });
+        licenseStopToast();
+      });
+  }, LICENSE_AGAIN_WAIT_MS);
+}
+
+/** The license heal gave up (his call, 2026-12-08). Apple's checks found no sign-in or network
+ *  problem, so the refusal is Apple's: say so, and that the sign-in is fine, so the user waits
+ *  instead of signing in again. With a known trouble its own toast stands, and "your sign-in
+ *  is fine" would be wrong, so the plain text shows. */
+function licenseStopToast(): void {
+  const apple = health.trouble() === "none";
+  toast({
+    kind: "warn",
+    text: apple
+      ? "Apple Music had a problem playing this song. Your sign-in is fine. Press Play to try again."
+      : "Playback stopped. Try the song again.",
+  });
+}
 
 /** MusicKit failed on its own (its alert dialog, or a playback error that is not a dead
  *  song): no native dialog, find the cause, retry the current song once after a heal. */
@@ -3964,16 +4035,17 @@ function onMusicKitTrouble(msg: string, via: string): void {
     room: !!roomBridge,
     justLoaded: now - lastLoadEndAt < LOAD_ERROR_GRACE_MS,
     keyRetried: !!stopped && keyRetried === stopped,
-    healed: !!stopped && licenseHealed?.entry === stopped && now - licenseHealed.at < LICENSE_AGAIN_MS,
+    heals: licenseHeals(stopped, now),
   });
   if (step === "heal" && stopped) return healLicense(stopped, heardEntry === stopped ? stoppedAt : 0, msg, via);
+  if (step === "healAgain" && stopped) return healLicenseAgain(stopped, msg, via);
   // The same song refused again soon after its heal: say so at once. The path below can stay
   // silent (one recovery per RETRY_GAP_MS), and that left a song stopped with no word.
   if (step === "none" && stopped && !roomBridge && isLicenseError(msg)) {
     releaseHold("again");
     recoverEpoch++; // the heal's own sound check must not load it a third time under the toast
     diag.warn("player:licenseGaveUp", { msg, via, id: playId(stopped) ?? null });
-    toast({ kind: "warn", text: "Playback stopped. Try the song again." });
+    licenseStopToast();
     return;
   }
   // The song's license setup failed right after a load: a race inside MusicKit, not Apple's
@@ -4046,8 +4118,9 @@ const LICENSE_SETTLE_STEP_MS = 20;
  *  toast. `at` is 0 when the song was never heard (it failed at its start). */
 function healLicense(entry: QueueEntry, at: number, msg: string, via: string): void {
   const startedAt = performance.now();
-  licenseHealed = { entry, at: startedAt };
   const spot = resumeSpot(at, LICENSE_BACK_S);
+  if (licenseHealed) window.clearTimeout(licenseHealed.again);
+  licenseHealed = { entry, at: startedAt, spot, heals: 1, again: 0 };
   diag.warn("player:licenseHeal", { msg, via, id: playId(entry) ?? null, at: Math.round(at) });
   holdForHeal(entry, spot);
   emit();
@@ -4084,9 +4157,13 @@ function healLicense(entry: QueueEntry, at: number, msg: string, via: string): v
     // A Pause pressed while the reload ran: the load's play() still started the song.
     if (lastUserPauseAt > startedAt && m.isPlaying) await m.pause();
   })().catch((e) => {
-    releaseHold("error");
     console.warn("[player] license heal:", e);
-    toast({ kind: "warn", text: "Playback stopped. Try the song again." });
+    // The reload failed: one more try after a wait (healLicenseAgain). Its own failure, or a
+    // second report of this one when the refusal also came as an event, gives the toast.
+    if (licenseHealed?.entry === entry && licenseHealed.heals === 1) return healLicenseAgain(entry, String(e), "healCatch");
+    if (licenseHealed?.entry === entry && licenseHealed.heals === 2) return; // the second try is already waiting
+    releaseHold("error");
+    licenseStopToast();
   });
 }
 

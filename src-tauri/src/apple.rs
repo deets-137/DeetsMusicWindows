@@ -1193,13 +1193,18 @@ pub fn apple_auth_status(state: tauri::State<'_, AppleState>) -> AuthStatus {
 // the front end's slow recheck while a problem lasts — never on a timer while healthy.
 // Failures arrive without bound, so the check is bounded here: a cached answer for
 // CHECK_TTL, forced checks at most every CHECK_FRESH_MIN, and the heal inside is
-// `refetch_after_401`'s own cooldown. Two cheap GETs at most.
+// `refetch_after_401`'s own cooldown. Two cheap GETs, a third only to confirm a refusal.
 
 const STOREFRONT_URL: &str = "https://api.music.apple.com/v1/storefronts/us";
 const ME_STOREFRONT_URL: &str = "https://api.music.apple.com/v1/me/storefront";
 const CHECK_TIMEOUT: Duration = Duration::from_secs(8);
 const CHECK_TTL: Duration = Duration::from_secs(60);
 const CHECK_FRESH_MIN: Duration = Duration::from_secs(10);
+/// A 401 / 403 on `/v1/me/storefront` is asked again this long after, and only a second one
+/// says "expired". On live 2026-12-08 Apple refused the user token for a few seconds twice
+/// (a 403 here beside a license refused with status -1003), and a Play 4 s later played the
+/// whole song: one 403 raised a false "signed you out" sticky (TOASTS.md §Apple health).
+const SIGNIN_CONFIRM_GAP: Duration = Duration::from_secs(4);
 
 #[derive(Clone, Serialize)]
 pub struct AppleHealth {
@@ -1293,7 +1298,16 @@ pub async fn apple_check(
             let dev = developer_token().unwrap_or_default();
             match status_only(&client, &dev, Some(m), ME_STOREFRONT_URL).await {
                 Ok(200) => "ok",
-                Ok(401) | Ok(403) => "expired",
+                Ok(s @ (401 | 403)) => {
+                    // Confirm before calling it expired (SIGNIN_CONFIRM_GAP).
+                    crate::log::info(&format!("apple check: {s} on the sign-in, asking again in {} s", SIGNIN_CONFIRM_GAP.as_secs()));
+                    tokio::time::sleep(SIGNIN_CONFIRM_GAP).await;
+                    match status_only(&client, &dev, Some(m), ME_STOREFRONT_URL).await {
+                        Ok(200) => "ok",
+                        Ok(401) | Ok(403) => "expired",
+                        _ => "unknown",
+                    }
+                }
                 _ => "unknown",
             }
         }

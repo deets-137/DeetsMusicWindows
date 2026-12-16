@@ -95,9 +95,10 @@ test("a license heal starts 0.5 s before the stop (2026-10-18)", () => {
 
 test("a license failure in the middle of a song is healed once (2026-10-18)", () => {
   // The live case: MEDIA_LICENSE about 2 min into a song that started by itself.
-  const live = { msg: "MEDIA_LICENSE", queueSong: true, room: false, justLoaded: false, keyRetried: false, healed: false };
+  const live = { msg: "MEDIA_LICENSE", queueSong: true, room: false, justLoaded: false, keyRetried: false, heals: 0 };
   assert.equal(licenseStep(live), "heal");
-  assert.equal(licenseStep({ ...live, healed: true }), "none"); // a second failure: the toast
+  assert.equal(licenseStep({ ...live, heals: 1 }), "healAgain"); // 2026-12-08: the reload refused too, one more after a wait
+  assert.equal(licenseStep({ ...live, heals: 2 }), "none"); // both tries spent: the toast
   assert.equal(licenseStep({ ...live, justLoaded: true }), "heal"); // only MEDIA_KEY takes the quick retry
   assert.equal(licenseStep({ ...live, queueSong: false }), "none"); // a station
   assert.equal(licenseStep({ ...live, room: true }), "none"); // the host owns a room's music
@@ -108,7 +109,7 @@ test("a license failure in the middle of a song is healed once (2026-10-18)", ()
   assert.equal(licenseStep(key), "keyRetry");
   assert.equal(licenseStep({ ...key, keyRetried: true }), "heal");
   assert.equal(licenseStep({ ...key, justLoaded: false }), "heal");
-  assert.equal(licenseStep({ ...key, keyRetried: true, healed: true }), "none");
+  assert.equal(licenseStep({ ...key, keyRetried: true, heals: 2 }), "none");
 });
 
 test("isRestricted: CONTENT_RESTRICTED in both of its forms (2026-11-16)", () => {

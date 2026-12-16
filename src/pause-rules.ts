@@ -131,7 +131,8 @@ export function isRestricted(msg: string): boolean {
  * What a MusicKit error does to a queue song. `keyRetry`: a MEDIA_KEY just after our load (a
  * race in MusicKit's key setup), loaded again from the top. `heal`: any other license failure,
  * the first for this song: check Apple, then load it again at the spot. `none`: not a license
- * failure, not a queue song, a room, or this song was healed already (the old path, the toast).
+ * failure, not a queue song, a room, or both of this song's heals are spent (the old path, the
+ * toast). `healAgain`: the heal's reload was refused too (below).
  */
 export function licenseStep(p: {
   msg: string;
@@ -139,9 +140,16 @@ export function licenseStep(p: {
   room: boolean;
   justLoaded: boolean;
   keyRetried: boolean;
-  healed: boolean;
-}): "keyRetry" | "heal" | "none" {
+  /** The reloads this song already had inside the heal's window. */
+  heals: number;
+}): "keyRetry" | "heal" | "healAgain" | "none" {
   if (!p.queueSong || p.room || !MEDIA_DRM.test(p.msg)) return "none";
   if (MEDIA_KEY.test(p.msg) && p.justLoaded && !p.keyRetried) return "keyRetry";
-  return p.healed ? "none" : "heal";
+  if (p.heals <= 0) return "heal";
+  // The heal's reload was refused too: wait LICENSE_AGAIN_WAIT_MS, then one more reload (his
+  // call, 2026-12-08: Apple refused for a few seconds, and a Play 4 s later worked).
+  return p.heals === 1 ? "healAgain" : "none";
 }
+
+/** The wait before the license heal's second reload (2026-12-08, his call: 5 s). */
+export const LICENSE_AGAIN_WAIT_MS = 5000;
