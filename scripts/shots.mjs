@@ -1,5 +1,5 @@
 // `node scripts/shots.mjs` — take the pictures of each feature from the web demo
-// (docs/guide/SHOTS.md). It reads docs/guide/shots.json, starts the demo and a headless Edge
+// (docs/guide/SHOTS.md). It reads docs/guide/shots.json, starts the demo and headless Chrome for Testing
 // on free ports, and saves each shot in each look to shots/<version>/, with a manifest and a
 // contact sheet (index.html) to review the run.
 //
@@ -33,8 +33,8 @@
 // A step with "region" and "frames" also reports its pops (frames that change over 8 % of the
 // region's whole change at once) and its settled time (the last command end, cover load or mosaic).
 //
-// Headless: Edge opens no window and uses a throwaway profile, so nothing on the desktop moves
-// and no real Edge profile or app data is touched. No Apple API call: the demo
+// Headless: use a temporary Chrome for Testing profile, separate from the owner's browser.
+// No Apple API call: the demo
 // refuses every cross-origin request (WEB-DEMO.md §9.4). Apple's covers and previews do load (images and audio, §15).
 //
 // Steps 2–3 of SHOTS.md §10: pictures and clips from the demo. A clip is an MP4, a poster and
@@ -322,7 +322,7 @@ let profileDir = "";
 function cleanup() {
   for (const child of children) {
     try {
-      // Edge and Vite both start child processes; /T takes the whole tree.
+      // Chrome and Vite both start child processes; /T takes the whole tree.
       execFileSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore" });
     } catch {
       /* already gone */
@@ -335,7 +335,7 @@ function cleanup() {
         rmSync(profileDir, { recursive: true, force: true });
         break;
       } catch {
-        /* Edge still holds a file for a moment */
+        /* Chrome still holds a file for a moment */
       }
     }
   }
@@ -365,16 +365,16 @@ async function startDemo() {
   throw new Error("[shots] the demo did not start in 60 s");
 }
 
-const EDGE = [
-  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
-].find((p) => existsSync(p));
+// Never fall back to Edge. On Windows a fresh headless Edge profile started OneAuth
+// and prompted for the owner's Windows Hello PIN on every run (2026-12-16).
+// The demo needs no Microsoft account. Keep its test browser local to this checkout.
+const CHROME = join(root, "shots", "browser", "chrome-win64", "chrome.exe");
 
-async function startEdge() {
-  if (!EDGE) throw new Error("[shots] Microsoft Edge is not installed where it usually is");
+async function startBrowser() {
+  if (!existsSync(CHROME)) throw new Error("[shots] Missing Chrome for Testing. Extract the stable win64 chrome archive into shots/browser/ (docs/guide/SHOTS.md §2).");
   const port = await freePort(9300);
   profileDir = mkdtempSync(join(tmpdir(), "deets-shots-"));
-  const child = spawn(EDGE, [
+  const child = spawn(CHROME, [
     "--headless=new",
     `--remote-debugging-port=${port}`,
     `--user-data-dir=${profileDir}`,
@@ -384,9 +384,13 @@ async function startEdge() {
     "--mute-audio",
     "--hide-scrollbars",
     "about:blank",
-  ], { stdio: "ignore" });
+  ], { stdio: "ignore", windowsHide: true });
   children.push(child);
+  let launchError;
+  child.once("error", (error) => { launchError = error; });
   for (let i = 0; i < 60; i++) {
+    if (launchError) throw launchError;
+    if (child.exitCode !== null) throw new Error("[shots] Chrome for Testing exited with code " + child.exitCode);
     try {
       const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
       const page = targets.find((t) => t.type === "page");
@@ -396,7 +400,7 @@ async function startEdge() {
     }
     await sleep(250);
   }
-  throw new Error("[shots] headless Edge did not answer in 15 s");
+  throw new Error("[shots] Chrome for Testing did not answer in 15 s");
 }
 
 // ── a small CDP client ───────────────────────────────────────────────────────
@@ -2050,7 +2054,7 @@ try {
   rmSync(join(outDir, "compare.txt"), { force: true }); // this run's comparison only
   if (repeat > 1) log(`each shot ${repeat} times; the log gives the medians`);
   log(`cpu ${await cpuBusy(1000)}% now; a shot waits for under ${noiseLimit}% (--noise)`);
-  // The demo and headless Edge start only for a demo shot; the dev app is attached only for a
+  // The demo and Chrome for Testing start only for a demo shot; the dev app is attached only for a
   // dev shot (it is never started or stopped here).
   let demoUrl = null;
   let page = null;
@@ -2058,7 +2062,7 @@ try {
     if (page) return page;
     demoUrl = await startDemo();
     log(`demo on ${demoUrl}`);
-    page = cdp(await startEdge());
+    page = cdp(await startBrowser());
     await page.ready;
     await page.send("Page.enable");
     await page.send("Runtime.enable");

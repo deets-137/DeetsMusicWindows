@@ -2,7 +2,7 @@
 status: project
 desk_test: none
 sources: [scripts/shots.mjs, src/marks.ts, docs/guide/shots.json, docs/guide/motion.json, vite.demo.config.ts, demo/shim.ts, demo/latency.ts, docs/guide/loading.json, docs/guide/latency.json]
-updated: 2026-10-21
+updated: 2026-12-16
 ---
 # DeetsMusic — Shots: pictures and clips of each feature
 
@@ -46,9 +46,12 @@ each release, so no picture shows an old app.
 - The dev app opens a CDP port. `scripts/webview-eval.mjs` finds it in
   `src-tauri/.tauri.dev.gen.json`. The same port gives `Page.captureScreenshot` (a picture)
   and `Page.startScreencast` (a clip as frames). No new npm package is needed.
-- `npm run demo` serves the demo with Vite. Edge is installed
-  (`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`). Headless Edge with
-  `--remote-debugging-port` gives the same CDP calls.
+- `npm run demo` serves the demo with Vite. For demo shots, download the stable
+  **chrome** archive for **win64** from [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/).
+  Extract it into `shots/browser/` so the executable is `shots/browser/chrome-win64/chrome.exe`.
+  This folder is ignored by Git. The dev app source needs no test browser.
+  Since 2026-12-16 the runner uses Chrome for Testing because fresh Edge profiles started
+  OneAuth and prompted for a Windows Hello PIN. Earlier measurements below used Edge.
 - The demo shows all four sizes (Mini 385×550, Player 405×675, Midi 495×670, Max 1100×950),
   every theme and skin, the Compass and Settings. Its catalog is invented: no real album art,
   no Apple name (WEB-DEMO.md §4).
@@ -104,20 +107,20 @@ One entry per shot:
   `src/theme.ts` and `SkinName` in `src/skin.ts`, so a new theme or skin joins by itself.
 
 **The runner as built (2026-09-26):** `node scripts/shots.mjs [--only id,…] [--look
-theme-skin,…]`. It starts the demo (free port from 1430) and headless Edge (free port from
+theme-skin,…]`. It starts the demo (free port from 1430) and headless Chrome for Testing (free port from
 9300, a throwaway profile, no window), seeds a clean store on EVERY load
 (`Page.addScriptToEvaluateOnNewDocument`), sets the size at device scale 2, waits for the load,
 the fonts and 1.5 s of arrival motion, runs the steps, and captures. A failed shot keeps its
 last good file and is marked in `manifest.json` and on the contact sheet. A clip that fails
 mid-run stops its screencast on the way out (fixed 2026-10-11: before, every later clip in the
-run failed with "Screencast is already active"). Edge and Vite are
+run failed with "Screencast is already active"). Chrome and Vite are
 killed by process tree at the end, and on Ctrl+C. `kind: "clip"` and `source: "dev"` are
 reported as skipped until §10 steps 3–4.
 
 ## 4. Where each shot comes from
 
 **Demo** — everything the demo can show. The runner starts `npm run demo` on a free port
-(probed from the default upward, never a fixed port), opens headless Edge on it with the
+(probed from the default upward, never a fixed port), opens headless Chrome for Testing on it with the
 window set to the shot's size, and seeds a clean store first. So every run starts from the
 same state: the newest Song of the Day in Now Playing (it changes as he posts picks, WEB-DEMO.md §15), two weeks of seeded plays (WEB-DEMO.md §9.3).
 Device scale 2, so the pictures stay sharp on a high-DPI page.
