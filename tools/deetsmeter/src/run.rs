@@ -48,7 +48,30 @@ pub enum Step {
     Attach,
     /// `lift`: raise the window the moment it is found (a start: it may open under another
     /// window, and the frames from `shown` on must show the app).
-    WaitWindow { timeout_ms: Option<u64>, lift: Option<bool> },
+    /// `title`: only a window with exactly this title, of any size (a small box is under the
+    /// 120 px floor that skips a splash or a tool window). It may be hidden until a
+    /// `hotkey` shows it.
+    WaitWindow { timeout_ms: Option<u64>, lift: Option<bool>, title: Option<String> },
+    /// Watch the window where it is, as the app placed it: no move, no lift (a lift drops an
+    /// always-on-top window to the normal band). The region is the visible frame grown by
+    /// `pad` [left, top, right, bottom] physical pixels, for a window that grows past its frame
+    /// now (a box that grows upward). Probes are relative to the frame. Only the frame
+    /// itself must be uncovered: the pad shows whatever is behind.
+    /// `check_bottom`: check only the bottom N pixels of the frame for a cover (a window that is
+    /// taller than what it shows, through a window region, is "covered" above what it shows).
+    /// `check_inset`: move the check's points this many more pixels inside (round corners from
+    /// a window region put the usual corner points outside the window).
+    Watch { pad: Option<[i32; 4]>, check_bottom: Option<i32>, check_inset: Option<i32> },
+    /// Start a program and record the start as an input: a driver that acts on the app another
+    /// way than Windows' keyboard (a CDP script that types into a webview, so the owner's focus
+    /// and keys stay his). `wait` (default true) waits for it to exit, up to `timeout_ms`.
+    /// `%NAME%` in the arguments is expanded.
+    Spawn { cmd: Vec<String>, wait: Option<bool>, timeout_ms: Option<u64>, keep: Option<u32>, tag: Option<String>, probe: Option<String> },
+    /// A global shortcut (one the app registered with RegisterHotKey), sent with no target
+    /// window: it reaches the app whatever is in front. It needs an `attach` first, and the
+    /// app must still run, so a shortcut is never sent to a PC where nothing holds it (it
+    /// would land in the foreground app instead).
+    Hotkey { key: String, keep: Option<u32>, tag: Option<String>, probe: Option<String> },
     /// Place the window so its visible frame is `rect` (desktop pixels), or keep it where it
     /// is; either way the region and probes are set from the frame and a baseline is taken.
     /// `on` names a monitor (`left`, `right`, `primary` or `\.DISPLAY2`): then `rect` is
@@ -158,6 +181,7 @@ pub fn run(file: &Path, out: &Path) -> i32 {
         "version": env!("CARGO_PKG_VERSION"),
         "file": file.display().to_string(),
         "qpc_freq": clock::freq(),
+        "qpc_t0": clock::t0(),
     }));
 
     let mut st = State { pids: Vec::new(), hwnd: None, frame: None, last_input: None, win_pid: None, listen: None, restore: None, pointer_home: None, focus_home: None, close_tree: Vec::new() };
@@ -249,7 +273,7 @@ fn do_step(i: usize, step: &Step, rf: &RunFile, st: &mut State, watch: &Watch, e
             }
             ev.push(clock::now(), "attach", json!({ "pids": st.pids, "step": i }));
         }
-        Step::WaitWindow { timeout_ms, lift } => {
+        Step::WaitWindow { timeout_ms, lift, title } => {
             let until = clock::now() + timeout_ms.unwrap_or(30_000) as i64 * 1000;
             // The launched pid's tree (a launcher may hand the window to a child). Rebuilt every
             // 100 ms, not every poll: it is a snapshot of every process on the PC (polling it
@@ -270,7 +294,11 @@ fn do_step(i: usize, step: &Step, rf: &RunFile, st: &mut State, watch: &Watch, e
                     restored = true;
                     ev.push(clock::now(), "unminimized", json!({ "step": i }));
                 }
-                if let Some(w) = win::windows_of(&pids).into_iter().next() {
+                let found = match title {
+                    Some(t) => win::window_titled(&pids, t),
+                    None => win::windows_of(&pids).into_iter().next(),
+                };
+                if let Some(w) = found {
                     let t = clock::now();
                     if *lift == Some(true) {
                         win::lift(w.hwnd);
@@ -329,6 +357,83 @@ fn do_step(i: usize, step: &Step, rf: &RunFile, st: &mut State, watch: &Watch, e
                 return Err("no baseline frame in 3 s (Desktop Duplication blocked?)".into());
             }
             ev.push(clock::now(), "placed", json!({ "frame": frame.json(), "region": region.json(), "step": i }));
+        }
+        Step::Watch { pad, check_bottom, check_inset } => {
+            let hwnd = st.hwnd.ok_or("watch needs a window (wait_window first)")?;
+            let frame = win::frame(hwnd).ok_or("no frame")?;
+            st.frame = Some(frame);
+            let [l, t, r, b] = pad.unwrap_or([0; 4]);
+            let region = Rect { x: frame.x - l, y: frame.y - t, w: frame.w + l + r, h: frame.h + t + b };
+            *watch.probes.lock().unwrap() = rf
+                .probes
+                .iter()
+                .map(|(name, r)| Probe { name: name.clone(), r: Rect { x: frame.x + r[0], y: frame.y + r[1], w: r[2], h: r[3] } })
+                .collect();
+            let check = match check_bottom {
+                Some(n) => Rect { x: frame.x, y: frame.y + frame.h - (*n).min(frame.h), w: frame.w, h: (*n).min(frame.h) },
+                None => frame,
+            };
+            let k = check_inset.unwrap_or(0).max(0);
+            let check = Rect { x: check.x + k, y: check.y + k, w: (check.w - 2 * k).max(1), h: (check.h - 2 * k).max(1) };
+            if let Some((x, y, who)) = win::covered_in(hwnd, check) {
+                return Err(format!("the window is covered at ({x}, {y}) by {who}; the sensor would measure that app"));
+            }
+            let t0 = clock::now();
+            watch.set_region(region);
+            if !watch.wait_baseline(t0, 3000) {
+                return Err("no baseline frame in 3 s (Desktop Duplication blocked?)".into());
+            }
+            ev.push(clock::now(), "placed", json!({ "frame": frame.json(), "region": region.json(), "moved": false, "step": i }));
+        }
+        Step::Spawn { cmd, wait, timeout_ms, keep, tag, probe } => {
+            let (prog, args) = cmd.split_first().ok_or("spawn needs a cmd")?;
+            let args: Vec<String> = args.iter().map(|a| win::expand_env(a)).collect();
+            let tag = arm(watch, i, "spawn", *keep, tag, probe);
+            let t = clock::now();
+            let mut child = std::process::Command::new(win::expand_env(prog))
+                .args(&args)
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::piped())
+                .spawn()
+                .map_err(|e| format!("spawn {prog}: {e}"))?;
+            ev.push(t, "input", json!({ "kind": "spawn", "cmd": cmd, "tag": tag, "probe": probe, "step": i }));
+            st.last_input = Some(t);
+            if wait.unwrap_or(true) {
+                let until = clock::now() + timeout_ms.unwrap_or(20_000) as i64 * 1000;
+                let status = loop {
+                    if let Some(s) = child.try_wait().map_err(|e| e.to_string())? {
+                        break s;
+                    }
+                    if clock::now() > until {
+                        let _ = child.kill();
+                        return Err(format!("spawn {prog}: no exit in {} ms", timeout_ms.unwrap_or(20_000)));
+                    }
+                    std::thread::sleep(Duration::from_millis(2));
+                };
+                let mut err = String::new();
+                if let Some(mut e) = child.stderr.take() {
+                    use std::io::Read;
+                    let _ = e.read_to_string(&mut err);
+                }
+                ev.push(clock::now(), "spawn-exit", json!({ "code": status.code(), "step": i }));
+                if !status.success() {
+                    return Err(format!("spawn {prog} exited {:?}: {}", status.code(), err.lines().next().unwrap_or("")));
+                }
+            }
+        }
+        Step::Hotkey { key, keep, tag, probe } => {
+            let (mods, vk) = input::parse_key(key).ok_or_else(|| format!("unknown key {key}"))?;
+            if st.pids.is_empty() {
+                return Err("hotkey needs an attach first: with no app holding the shortcut, it would go to the foreground app; nothing was sent".into());
+            }
+            if !st.pids.iter().any(|p| win::alive(*p)) {
+                return Err("the app is not running: nothing holds the shortcut; nothing was sent".into());
+            }
+            let tag = arm(watch, i, "hotkey", *keep, tag, probe);
+            let t = clock::now();
+            input::press(&mods, vk);
+            ev.push(t, "input", json!({ "kind": "hotkey", "key": key, "tag": tag, "probe": probe, "step": i }));
+            st.last_input = Some(t);
         }
         Step::Focus => {
             let hwnd = st.hwnd.ok_or("focus needs a window")?;

@@ -2,7 +2,7 @@
 status: idea
 desk_test: open
 sources: [scripts/compare/run.mjs, scripts/compare/metrics.mjs, tools/deetsmeter/src/audio.rs, tools/deetsmeter/src/main.rs, tools/deetsmeter/src/screen.rs, tools/deetsmeter/src/run.rs, tools/deetsmeter/src/calibrate.rs, scripts/bench.mjs, scripts/heaviness-sample.ps1, scripts/boot-log.mjs, scripts/perf-report.mjs, scripts/webview-profile.mjs, scripts/shots.mjs, src/perf.ts, src/frames.ts, src/launch-perf.ts, src/telemetry-on.ts]
-updated: 2026-10-11
+updated: 2026-12-02
 ---
 # DeetsMusic against the Apple Music app for Windows — metrics and methods
 
@@ -630,6 +630,25 @@ A run file has `app` (`exe` + `args`, `aumid`, or `attach`), an optional `region
 `keep: N` and `tag`: the next N changed frames are written as PNGs plus a strip.
 `tools/deetsmeter/examples/deets-scroll.json` is the reference. Output: `events.jsonl` (every
 event, time-ordered, `t` in µs) and `frames/`.
+
+**Added 2026-12-02, for another of the owner's apps** (a small always-on-top window that a global
+shortcut opens and that grows upward; the owner's call: "Extend deetsmeter", not a copy in that
+project). Additions only; no earlier step changed:
+- `hotkey` (`key`, `keep`, `tag`, `probe`): a global shortcut sent with no target window. It
+  refuses without an `attach` first, or when the attached app has exited, so the keys never land
+  in the foreground app.
+- `wait_window` takes `title`: one window by its exact title, of any size (the 120 px floor is
+  skipped).
+- `watch` (`pad: [l, t, r, b]`): watch the window where its app put it, with no move and no lift
+  (a lift drops an always-on-top window to the normal band). The region is the frame grown by
+  `pad`; only the frame must be uncovered.
+- The `meta` event carries `qpc_t0`, the run's zero as a raw QPC value, so an app's own QPC log
+  lines up with the run.
+- `spawn` (`cmd`, `wait`, `timeout_ms`, `keep`, `tag`, `probe`): start a program and record the
+  start as an input. For a driver that acts on the app over another channel than Windows'
+  keyboard (a CDP script that types into a webview), so the owner's focus and keys stay his.
+- `watch` takes `check_bottom: N`: check only the bottom N px of the frame for a cover (a window
+  taller than what it shows, through a window region).
 
 **Changes from the design:**
 - *Window found by polling* `EnumWindows` every 1 ms, not by `SetWinEventHook`: the same

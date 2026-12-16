@@ -46,6 +46,13 @@ pub fn freq() -> i64 {
     BASE.get().map(|b| b.freq).unwrap_or(0)
 }
 
+/// The run's zero as a raw QPC value. QPC is one clock for the whole PC, so an app that logs
+/// raw QPC values (its own frame log) lines up with this run's events: µs = (qpc − t0) ×
+/// 1e6 / freq.
+pub fn t0() -> i64 {
+    BASE.get().map(|b| b.t0).unwrap_or(0)
+}
+
 /// Sleep, then spin the last stretch: `thread::sleep` alone overshoots by up to a timer tick.
 pub fn sleep_us(us: i64) {
     let until = now() + us;

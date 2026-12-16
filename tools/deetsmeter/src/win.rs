@@ -353,6 +353,39 @@ pub fn windows_of(pids: &[u32]) -> Vec<Win> {
     out
 }
 
+/// The visible, uncloaked top-level window of the pids with exactly this title, of any size.
+pub fn window_titled(pids: &[u32], title: &str) -> Option<Win> {
+    let mut all: Vec<HWND> = Vec::new();
+    unsafe {
+        let _ = EnumWindows(Some(collect), LPARAM(&mut all as *mut _ as isize));
+    }
+    all.into_iter().find_map(|hwnd| unsafe {
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(hwnd, Some(&mut pid));
+        if !pids.contains(&pid) || !IsWindowVisible(hwnd).as_bool() || cloaked(hwnd) || GetAncestor(hwnd, GA_ROOT) != hwnd {
+            return None;
+        }
+        let mut buf = [0u16; 256];
+        let n = GetWindowTextW(hwnd, &mut buf);
+        let t = String::from_utf16_lossy(&buf[..n.max(0) as usize]);
+        if t != title {
+            return None;
+        }
+        Some(Win { hwnd, pid, title: t, frame: frame(hwnd)? })
+    })
+}
+
+/// Is the process still running? (A pid that cannot be opened has exited.)
+pub fn alive(pid: u32) -> bool {
+    use windows::Win32::System::Threading::{WaitForSingleObject, PROCESS_SYNCHRONIZE};
+    unsafe {
+        let Ok(h) = OpenProcess(PROCESS_SYNCHRONIZE, false, pid) else { return false };
+        let running = WaitForSingleObject(h, 0) == windows::Win32::Foundation::WAIT_TIMEOUT;
+        let _ = CloseHandle(h);
+        running
+    }
+}
+
 /// Move and size the window so its VISIBLE frame is `want`. The outer rectangle includes
 /// the invisible border, so the border is measured first and added back.
 /// Restore the first minimized top-level window of the pids, without activating it.
