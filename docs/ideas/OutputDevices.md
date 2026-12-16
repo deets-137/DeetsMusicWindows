@@ -2,7 +2,7 @@
 status: idea
 desk_test: none
 sources: [src/sound.ts, src/airplay.ts, src-tauri/src/audio_out.rs, src-tauri/src/airplay.rs]
-updated: 2026-11-10
+updated: 2026-12-10
 ---
 # Pick the output, and play on more than one
 
@@ -41,6 +41,16 @@ updated: 2026-11-10
 7. **Hold back the fast outputs.** His words: "We can hold back the faster outputs to sync up with
    the delayed outputs right?" Yes. That is the method (§5).
 
+**His calls, 2026-12-10.**
+
+8. **A new button in the Max title bar, with its own panel**, like the race car and Updates
+   buttons. Not rows in the "Play on" panel. His reason: Now Playing is getting too crowded. Cost
+   he took: the button is in Max only.
+9. **A picked output goes away** (the Yeti is unplugged): the default row becomes the pick and
+   the music keeps playing.
+10. **The default row is named "Windows default".**
+11. **The panel's picture is talked through after the spike** (§3a), not before.
+
 ## 2. What the code does today
 
 - The sound graph has one exit: `bus → tap → sink gain → ctx.destination` (`ensureContext` in
@@ -61,8 +71,9 @@ updated: 2026-11-10
 
 ## 3. One output
 
-**The rows.** The "Play on" panel is the place: it is the app's one list of where the music plays.
-The PC part of the list becomes one default row and one row per output. The default row follows
+**The rows.** A new Max title bar button opens the outputs panel (his call 8; it replaces this
+doc's first proposal, rows in the "Play on" panel). The panel has one default row, *Windows
+default* (his call 10), and one row per output. The default row follows
 Windows, as today (his call 3). A pick is kept across launches, because his reason is to stop
 going back to a settings page (his call 1).
 
@@ -77,6 +88,35 @@ going back to a settings page (his call 1).
     `audio_out.rs` by name.
 - **Rust plays the output.** If the test fails, a single pick uses the group path (§4) with one
   output. Cost: Play and Seek start later by the tap's buffer.
+
+### 3a. The spike, run 2026-12-10 on the dev app
+
+Run over CDP on the dev page (`http://localhost:1420/`), WebView2, his PC. No sound was played.
+
+| Step | Result |
+|---|---|
+| `enumerateDevices()`, no permission | one output row, empty id, empty name. `permissions.query(microphone)` = `prompt`. |
+| Both `setSinkId` calls exist | `AudioContext.prototype.setSinkId` and `HTMLMediaElement.prototype.setSinkId`: yes. |
+| Microphone permission granted (CDP `Browser.grantPermissions`, `audioCapture`), **no stream opened** | 7 outputs with names and ids: *Default*, *Communications*, *Speakers (Yeti Classic)*, *1 - DELL AW2518HF*, *Digital Audio (S/PDIF)*, two Steam devices. |
+| Under the grant: `setSinkId(DELL id)` on a context and on an `<audio>` | both take it. |
+| Grant taken back, the saved id | `<audio>`.setSinkId: works. `AudioContext.setSinkId`: `NotFoundError` ("device … is not found"). |
+| A context moved under the grant, then the grant taken back | it stays on the DELL id, `running`. |
+
+**What it means.**
+- The Chromium path works. The Rust path is not needed for one output.
+- The grant is needed to read the ids, and to move the sound graph's context. It is not needed to
+  move the `<audio>` element.
+- **The grant stays short.** A lasting grant lets any script in the page open the microphone with
+  no prompt. So Rust grants the permission, the page reads the list or moves the context, and Rust
+  takes the grant back at once. The context stays where it was put. The app's own call for this is
+  `ICoreWebView2Profile4::SetPermissionState` (in `webview2-com-sys` 0.38, already a dependency);
+  the spike used CDP in its place.
+- The names Chromium gives match the Windows names that `audio_out.rs` reads, so a row can be
+  matched to the Windows device for the per-output EQ key.
+
+**Not yet checked** (first steps of the build): `SetPermissionState` from Rust on the release origin
+(`http://tauri.localhost`); that the sound is heard on the picked output (his ears); that every
+`<audio>` MusicKit plays through gets the id (a song that skips it plays on the Windows default).
 
 **Not taken: set the Windows per-app preference from code.** That is what the Windows page does.
 Windows has no documented call for it, and the sound comes from a WebView2 child process, not from
@@ -145,11 +185,11 @@ output through the WASAPI loopback.
 
 Each is his call. None is needed before the test in §3.
 
-1. **The panel.** How the user adds a second output to the one that plays, and how a group reads
-   in the list. One pick at a time is the gesture today.
-2. **The words.** The name of the default row, and whether *This computer* stays as that name.
-3. **A picked output goes away** (the Yeti is unplugged). Pause, or go to the Windows default.
-   For a group: go on with the outputs that are left, or pause.
+1. **The panel.** Its picture (his call 11: after the spike), how the user adds a second output to
+   the one that plays, and how a group reads in the list. The button's glyph.
+2. **The words.** The default row is *Windows default* (decided, call 10). The button's hover hint.
+3. **A picked output goes away.** Decided for one output (call 9). Open: when the Yeti comes back,
+   does the pick return to it? For a group: go on with the outputs that are left, or pause.
 4. **A group across launches.** Kept like a single pick, or one sitting only.
 5. **A level per output**, and a trim per output for the cases where the measured delay is wrong.
 6. **Rules.** "While the Yeti is connected, play on it" is a *while* decision, so it is a rule

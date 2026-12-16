@@ -6,6 +6,49 @@ updated: 2026-11-21
 ---
 # DeetsMusic — Work log
 
+## 2026-12-10 — Output devices: his calls and the spike (no code)
+
+- **His calls** (ideas/OutputDevices.md §1, calls 8–11): a new Max title bar button with its own
+  panel, not rows in the "Play on" panel (Now Playing is getting crowded); an unplugged pick
+  falls back to the Windows default and keeps playing; the default row is "Windows default"; the
+  panel's picture is talked through after the spike.
+- **The spike, on the dev app over CDP, no sound played** (§3a): with no permission WebView2
+  shows one blank output; with the microphone permission granted and no stream opened, 7 named
+  outputs with ids; `setSinkId` on the context and on `<audio>` both take an id. With the grant
+  taken back, `<audio>` still takes a saved id, the context does not (`NotFoundError`), and a
+  context moved under the grant stays there. So the grant is kept short (a lasting one lets any
+  page script open the mic with no prompt).
+- **Not checked:** `SetPermissionState` from Rust on the release origin; the sound heard on the
+  picked output; every MusicKit `<audio>` getting the id.
+- Scripts kept in the session scratchpad only (one-off CDP probes).
+
+## 2026-12-08 — A false "signed you out" on live (built, uncommitted)
+
+- **His report:** the "Apple Music signed you out" toast on live while music still played; then
+  the music stopped on its own; then Apple's sign-in window showed "Bad Gateway".
+- **Read (diag ring + log):** at 16:24:47 and 16:27:32 Apple refused a song license with reply
+  `status -1003` (HTTP 200, the first -1003 the recorder has seen, QUEUE.md § License heal), and in
+  the same second `/v1/me/storefront` returned 403. The license heal reloaded at once, was refused
+  again, and gave up: that was the stop (the second one 14 s before the song's end, so the next
+  song's license). A Play 4 s after the first one played the whole song. The developer token is
+  good (`app=ok`, expires 2026-12-17). The "Bad Gateway" came from `activate.apple.com`. Reading:
+  a short failure on Apple's side, not his sign-in.
+- **Built (his call: both fixes):** `apple_check` asks `/v1/me/storefront` again 4 s after a
+  401/403 and says "expired" only on a second one (`SIGNIN_CONFIRM_GAP`); a song heard while the
+  state is "signin" asks Apple again, at most once a minute (`recheckSigninAfterPlay`), and an
+  "ok" closes the toast. TOASTS.md row updated.
+- **Decided inside his call (for him to see):** the 4 s gap (the Play that worked came 4 s
+  after); the recheck closes the toast silently, with no "working again" toast.
+- **His call, same day: a second license try.** When the heal's reload fails, Now Playing stays
+  held and the song loads once more 5 s later at the same spot (`healLicenseAgain`, `licenseStep` →
+  `healAgain`, QUEUE.md § License heal). Unit test updated; 559 pass.
+- **His call, same day: the give-up toast names Apple** (`licenseStopToast`, TOASTS.md): "Apple
+  Music had a problem playing this song. Your sign-in is fine. Press Play to try again." Only
+  when Apple's checks found no sign-in or network problem; else the plain text. His pick was A
+  (no call to Apple's System Status page).
+- **Decided inside his call:** the second try is skipped when the heal's Apple check found a
+  confirmed sign-in or network problem; the hold's 12 s cap starts again at the second try.
+
 ## 2026-12-04 — The media session cover as bytes (built, uncommitted)
 
 - **From a user's suggestion on the board (2026-11-29):** on a Car Thing with DeskThing, the
@@ -29,6 +72,18 @@ updated: 2026-11-21
   step 527/529 and exited; the cause is not known. The desk test (MEDIA-SESSION.md §6) is open;
   step 7 (HomePod) is his. The before reading was the packaged live app; the after reading will
   be the dev app, so the run on an installed build is his.
+
+## 2026-12-02 — deetsmeter: three steps for a window opened by a shortcut (built, uncommitted)
+
+- **His call, from another project's sitting:** "Extend deetsmeter" to capture, frame by frame,
+  a small always-on-top window that a global shortcut opens and that grows upward, rather than
+  copy the tool into that project.
+- **Added** `hotkey`, `wait_window` `title`, `watch` and `qpc_t0` (ideas/music-app-comp.md
+  §17.9). Only additions; no DeetsMusic run file changes. `cargo build --release --offline` in
+  `tools/deetsmeter/` passes. Not run yet against any app.
+- **Later, same day:** `hotkey`, `wait_window` `title` and `watch` ran against that app (98 frames
+  kept). Then added `spawn` and `watch` `check_bottom` (the owner chose a drive that never takes
+  his focus or keys). Built; `spawn` not run yet.
 
 ## 2026-12-02 — The Microsoft Store page: Claude runs it
 

@@ -414,6 +414,10 @@ Each of these shipped; what is left is listed.
 
 ### His to design or decide (asks and ideas, not built)
 
+- **Output devices (2026-12-10):** a Max title bar button to pick the Windows output. His calls
+  and the passed spike are in [ideas/OutputDevices.md](ideas/OutputDevices.md) §1 and §3a. Next:
+  the panel's picture with him, then the one-output build.
+
 - **Discord threads for the boards (2026-11-05):** two forks closed, five small ones open. No
   build until he says so: [integrations/discord-board.md](integrations/discord-board.md).
 - **Glass text (2026-11-01):** sharp text on smooth glass. His route: canvas-drawn lists first,
