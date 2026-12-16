@@ -257,6 +257,8 @@ picture, never write it for him.
   tap. **§1 is what he said and is fixed; the panel is his to design.**
 - `WORKERS.md` — workers and queues in Rust; the forks are his.
 - `WorkerDeploy.md` — deploy a worker without dropping live connections.
+- `EngineeringStories.md` — evidence for engineering case studies, starting with sign-in
+  recovery. Keep private transcripts and source mappings in DeetsLogs.
 
 **`docs/legal/`** — the agreements we run under, saved as read. `APPLE-DPLA.md` — the Apple
 Developer Program License Agreement, §7.6 and §3.3.6 D quoted in full. Save a new edition beside

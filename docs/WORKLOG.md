@@ -6,6 +6,13 @@ updated: 2026-11-21
 ---
 # DeetsMusic — Work log
 
+## 2026-12-16 — Engineering case studies and transcript preservation
+
+- [Engineering stories](ideas/EngineeringStories.md) records the audience, first case and
+  proposed review process. Aditya chose curated cases first and a cross-project history
+  explorer later. The private DeetsLogs proposal covers original files and rebuildable indexes.
+- Planning only. No transcripts imported, case studies published or app behavior changed.
+
 ## 2026-12-10 — Output devices: his calls and the spike (no code)
 
 - **His calls** (ideas/OutputDevices.md §1, calls 8–11): a new Max title bar button with its own
