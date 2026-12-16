@@ -59,7 +59,7 @@ updated: 2026-10-12
    stylesheet; it is absent from the flyouts and from `SKIN_OPTIONS`. A rule can still set it
    because the rule is built in, not made from the Rulez list.
 5. **No 3D kit is in the bundle.** `package.json` has two runtime dependencies, both Tauri.
-   No CDN is possible: the app must work offline and SECRETS-AND-CSP.md plans a strict policy.
+   Bundle assets locally for offline use and follow the [webview policy](../architecture/CSP.md).
    Any kit is an npm package in the bundle, and it should load as its own chunk only when the
    easter egg fires (`import()`), so every other user never downloads it.
 6. **WebGL needs the graphics fact.** A WebGL canvas in WebView2 draws in the GPU process.

@@ -12,7 +12,7 @@ updated: 2026-10-13
 
 Read with [STATIONS.md](STATIONS.md) (Apple's stations and radio mode, which this joins),
 [QUEUE.md](QUEUE.md) (the station row in Up Next), [SOUND.md](SOUND.md) (the Web Audio graph),
-[SECRETS-AND-CSP.md](../ideas/SECRETS-AND-CSP.md) (the CSP plan) and
+[CSP.md](../architecture/CSP.md) (the webview policy) and
 [LASTFM.md](../integrations/LASTFM.md).
 
 ## 0. Terms
@@ -28,7 +28,7 @@ Read with [STATIONS.md](STATIONS.md) (Apple's stations and radio mode, which thi
 - **The radio proxy** — a small HTTP server in Rust on `127.0.0.1`. It fetches the stream,
   takes out the ICY metadata, and gives clean audio to the page.
 - **CSP** — Content Security Policy: the list of places the page can load scripts, pictures,
-  audio and connections from (SECRETS-AND-CSP.md §0).
+  audio and connections from (see [CSP.md](../architecture/CSP.md)).
 
 ## 1. His decisions (2026-10-13)
 
@@ -267,8 +267,8 @@ radio-card.ts `genreCell`).
 
 ## 10. CSP
 
-When the CSP of SECRETS-AND-CSP.md Part A is built, local radio adds two entries and no wide
-ones:
+The release app enforces the policy by default. The proposed radio design needs
+two entries in the [webview policy](../architecture/CSP.md):
 
 - `media-src http://127.0.0.1:*` — the radio proxy. (A port range is allowed; a wildcard host
   is not needed.)

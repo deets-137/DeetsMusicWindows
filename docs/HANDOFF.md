@@ -110,6 +110,28 @@ extension's icons are LANCZOS resizes of the same file.
 
 ## Open now
 
+**Up next · Last.fm discovery · Aditya's build order, 2026-12-16.** Planning
+only. Start the next design sitting with the Artist decisions in §4.
+
+1. **[Last.fm Artist](ideas/LastfmArtist.md)** first. Start with the similar
+   names already returned with artist facts. Decide placement and navigation
+   with Aditya. Then choose how to show top tracks. Reuse the existing play
+   count request and preserve the original ranking. Test the artist workflow
+   before starting the next build.
+2. **[Tags](ideas/LastfmTags.md) and [Web Vibe](ideas/WebVibe.md)** together.
+   Design the tag drill-down and playlist controls with Aditya. Share cached
+   tag pages and Apple matching. Verify Add and Narrow, then compare the
+   playlist results for three seeds before choosing scoring thresholds.
+   Agree on the call budget before a fetch-heavy probe.
+
+**Shared build checks.** Confirm UI, settings and storage choices before
+implementation. For each build cover old caches, failures, keyboard navigation
+and stale replies. Update demo and shared web handlers, loading examples and
+the relevant ledgers. Run `npm run check`, `npx vite build` and the dev app
+desk tests with the existing shots runner. Keep scripts in `docs/ops/checks/`.
+Record provider calls and results. Move each idea to features with the docs
+move script when built. No release date set.
+
 **Live: 1.5.0** (2026-11-16, built from `f79cef2` on `main`; RELEASE.md has the log). Pruned 2026-10-30: everything that shipped up to 1.2.1 and every
 closed test went out (the WORKLOG has each day). Each item names where the detail is. When an
 item closes, delete it here and write the day in WORKLOG.md.
@@ -361,8 +383,8 @@ ranges; the Partner Center check (the 10-minute fetch is the Store's); the site'
   Claude Code, each tool ran on live data (§8.5a), and the admin page reads the same `flags.js`
   (DeetsSolutions 3cedf63, pushed). 0.2.1 deployed 2026-11-08. Open: the phone test;
   `live_logs`, file and line, the daily email (LIVE-MCP.md §8.6). Each deploy is his go.
-- **S2's week of mirror dates** (apple-calls.md S2), with no code: one read-only call a day,
-  from a script, so the evidence is ready when S2 is built.
+- **[Playlist mirror dates](ideas/apple-calls.md)** (S2). Compare a week of catalog
+  dates with actual track changes before considering any skipped reads.
 
 ### Shipped, with leftovers
 
@@ -443,11 +465,10 @@ Each of these shipped; what is left is listed.
   Back, as in Search and Radio. A product choice; the loading work does not need it.
   UX-COVERUPS.md §7.9.
 
-- **Fewer Apple calls, and a song's primary artist** (2026-10-15): ideas/apple-calls.md. The
-  ledger, five savings (about 110 → 15 library calls a day for him), the ⟳'s silent refusal, and
-  Go to Artist / Last.fm / Rewind by Apple's primary artist. His calls: Rewind counts a
-  collaboration for the primary artist only (P1 A); guests' names ride the enrichment call (P2 A).
-  The savings S1–S5 are not yet his calls; S2 needs a week of dates first.
+- **[Apple calls and artist credits](ideas/apple-calls.md)** (reviewed 2026-12-16).
+  S1, S3 and S4 are built. S2 still needs evidence. S5 reduces some payloads already.
+  Rewind counts a collaboration for the primary artist only (P1 A). Guest names
+  come from enrichment (P2 A). The October daily savings were estimates.
 
 - **Presentation mode** (PresentationMode.md): shipped in 0.27.0, his desk test passed
   2026-10-13 (§9.3). The view's picture is his to draw, the goal marker is paused, and a live
@@ -479,11 +500,6 @@ Each of these shipped; what is left is listed.
   only hang. Also open: do covers that failed in the outage load again (not probed).
 - **Our scrobble names** (2026-10-12): we scrobble Apple's raw names, so plays land on Last.fm's
   small pages. LASTFM.md §10.
-- **Last.fm top tracks and similar artists:** ideas/LastfmArtist.md holds the calls.
-- **Search by Last.fm tag** (2026-11-09): his calls and the probe are in ideas/LastfmTags.md. Next
-  is the drill-down UI, with him (§5).
-- **Web vibe** (2026-11-11): Last.fm tags in the playlist web, his calls in ideas/WebVibe.md §2.
-  He digs in later. Next is the probe on 3 seeds he picks (§7 item 2) and the tag songs' share (§7 item 1).
 - **The Rulez design pass on custom rules** (RULEZ.md §15, with §13), or **Layout**
   (LAYOUT.md), his pick. The graphics fallback rule's place in the engine's order
   (GRAPHICS-FALLBACK.md §9 item 3).

@@ -2,15 +2,15 @@
 status: idea
 desk_test: none
 sources: [src/styles/fonts.css]
-updated: 2026-09-14
+updated: 2026-12-16
 ---
 # DeetsMusic — WeatherSkin (weather-reactive dynamic skin + theme)
 
 > The weather outside restyles the player: an **animated canvas** (gradient sky + a particle
 > layer — falling rain, tumbling snow, a real moon), **fonts and motion that shift per
-> condition**, and a companion **Weather theme** that recolors the roles to match. Rides the
-> same `WeatherSnapshot` as [DeetsWeather](DeetsWeather.md) — **zero new API surface**; this
-> is a *second consumer* of `weather.rs`. Read with [UI-ARCHITECTURE](../architecture/UI-ARCHITECTURE.md)
+> condition**, and a companion **Weather theme** that recolors the roles to match. The [DeetsWeather](../archive/DeetsWeather.md)
+> proposal was archived. This skin needs its own weather source and cache.
+> References below describe the proposed data format. Read with [UI-ARCHITECTURE](../architecture/UI-ARCHITECTURE.md)
 > (token tiers, skin doctrine) and [ALBUM-COLOR.md](../features/ALBUM-COLOR.md) (the runtime-value
 > precedent this extends). Status: ✅ decided · 🔵 open · ⬜ later.
 
@@ -40,7 +40,7 @@ weather.rs (DeetsWeather §1) → WeatherSnapshot ──→ JS weather-skin driv
   `--canvas-anim`), nav motion (`--nav-at-*`), fonts (`--font-title/-body`), scrubber mask
   (`--scrubber-handle`), hover-lift — all already tokenized, so a condition is just a
   different value set. No component rule changes.
-- **DeetsWeather dependency is soft.** The attribute plumbing works with a **dev override**
+- **Prototype without live data.** The attribute plumbing works with a **dev override**
   (force `data-weather` by hand) before `weather.rs` exists — build/demo the whole skin
   first, wire live data when the WeatherKit token risk (DeetsWeather §1) is retired.
 
@@ -167,8 +167,7 @@ weather color legitimately lives; the skin never names one.
 
 ## 5. Live behavior
 
-- **Re-poll on the DeetsWeather cache TTL** (~10–15 min; shared cache — the skin and the
-  station read the same snapshot). On bucket change, the attributes flip and **CSS
+- **Refresh the proposed weather cache** every 10–15 min. On bucket change, the attributes flip and **CSS
   transitions crossfade** the sky/colors (register the animatable props with `@property`
   like the album aurora); the particle layer cross-dissolves scenes (fade out old emitter,
   fade in new — ~2 s). Weather change mid-session should feel like weather changing, not a
@@ -224,7 +223,7 @@ pairing; mini/max surface expressions.
   cap, reduced-motion static frame, colors read from theme roles on change not per frame).
 - **Fonts = small curated additions**: reuse Spectral/Cinzel/Karla; bundle 2–3 new OFL faces.
 - **MVP = 4 scenes** (clear-day, clear-night + moon, clouds, rain); storm/snow/fog phase 2.
-- Rides DeetsWeather's `weather.rs`/`WeatherSnapshot`/cache unchanged; **dev override**
+- Use the archived snapshot design as a reference. A **dev override**
   decouples build order from the WeatherKit token risk.
 - `data-daylight` with a **golden-hour** state, driven by a local clock timer off sun times.
 - Moon phase rendered on clear nights.

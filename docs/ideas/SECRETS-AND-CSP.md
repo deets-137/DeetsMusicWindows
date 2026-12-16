@@ -1,18 +1,104 @@
 ---
 status: idea
 desk_test: none
-sources: [src-tauri/tauri.conf.json, index.html, tray.html, src-tauri/src/lib.rs, src-tauri/src/apple.rs, src-tauri/src/lastfm.rs, src-tauri/src/friends.rs, src-tauri/src/beta.rs, scripts/dev-app.mjs]
-updated: 2026-09-29
+sources: [src-tauri/tauri.conf.json, src-tauri/src/csp.rs, index.html, tray.html, src-tauri/src/lib.rs, src-tauri/src/apple.rs, src-tauri/src/lastfm.rs, src-tauri/src/friends.rs, src-tauri/src/beta.rs, scripts/dev-app.mjs]
+updated: 2026-12-16
 ---
-# Secrets at rest, and a Content Security Policy
+# Protect saved Apple Music and Last.fm credentials
 
-> **Designed 2026-09-29, not built.** The owner asked for the setup of both to be written
-> down ("let's doc setting up both"). Every fork below is his. The front matter says `idea`
-> because docs:check (check 11) allows nothing else in `ideas/`; move this doc out of
-> `ideas/` when a build starts. Both came from the 2026-09-29 security review, with the
-> friend key pin (FRIENDS.md §19, built the same day).
+**Open work.** The app still writes the Apple Music user token and Last.fm
+session without encryption. Both use `safe_file::write_atomic` to avoid a
+partial file. Part B proposes Windows Data Protection API (DPAPI) storage.
+The filenames and developer token scope remain open.
 
-## 0. Terms
+**Completed separately.** [Content Security Policy](../architecture/CSP.md)
+owns the webview policy. The release default is `Mode::Enforce` in
+`src-tauri/src/csp.rs`. The Tauri configuration sets `style-src` to
+`'self'` and `withGlobalTauri` to false. The original Part A is at the
+end for reference. Its rollout choices are closed.
+
+## Part B. The secrets at rest, under DPAPI
+
+### B1. Storage checked 2026-12-16
+
+| File in `<app_data>` | What | Today |
+|---|---|---|
+| `friends.json` | the Ed25519 seed and the friend list | DPAPI (`friends.rs::protect`) |
+| `sotd-outlets.json` | the Song of the Day webhooks | DPAPI (`sotd/outlet.rs`) |
+| `user-token.txt` | the Apple Music user token: the key to the user's Apple library | **plain text** (`apple.rs::persist_user_token`) |
+| `lastfm-session.json` | the Last.fm session key: it can scrobble as the user | **plain JSON** (`lastfm.rs::finish_connect`) |
+| `developer-token.json` | the app's MusicKit developer token, minted by DeetsSupport | plain. It is not the user's, and it expires; scope undecided |
+
+What DPAPI protects against: another Windows account on the PC, a copy of the folder (a
+backup, a sync tool, a support zip, a lost disk). What it does not: a program that runs as
+the same user, which can call DPAPI too. That is the same line `friends.json` already draws.
+
+### B2. Proposed migration if separate files are chosen
+
+1. **One helper.** `src-tauri/src/dpapi.rs` with `protect` / `unprotect`, lifted from
+   `friends.rs`. `friends.rs` and `sotd/outlet.rs` keep their copies until they are touched
+   (the friends.rs note, "no shared lock", is about the files, not the two functions, which
+   hold no lock).
+2. **New names, not the same name.** `user-token.bin` and `lastfm-session.bin`. A new name
+   means a file's format is never a guess, and an older app that reads the `.txt` finds
+   nothing instead of reading ciphertext as a token.
+3. **Write:** always the `.bin`, through `protect` and `safe_file::write_atomic`. `persist_user_token` and
+   `finish_connect` change; nothing else writes these files.
+4. **Read, with the migration** (the one function per secret, at setup):
+   1. `.bin` exists → `unprotect`. A failure (another account, another PC) is one warn and
+      "signed out"; the file is left alone (the friends.json rule, FRIENDS.md §16.4).
+   2. else the plain file exists → read it → write the `.bin` → read the `.bin` back and
+      compare → **only then** delete the plain file. A failure at any step keeps the plain
+      file and uses the token; the next launch tries again.
+   3. else apple.rs's old repo fallback (`repo_secrets_dir()/user-token.txt`, dev only) as
+      today, now written to the `.bin`. The repo file is never deleted: it is the owner's.
+5. **Sign-out and disconnect** delete both names (`apple_disconnect`, `lastfm_disconnect`).
+6. **Blocking I/O:** all of it runs at setup or in the existing async paths. No new sync
+   command (FRIENDS.md §8.11).
+
+### B3. The copies between apps
+
+DPAPI's key is the **Windows user's**, not the app's. The installed app, the beta and the dev
+app run as the same user, so a `.bin` made by one decrypts in the others. A byte copy still
+works. What changes is the list of names:
+
+| Copy | Where | Change |
+|---|---|---|
+| The beta's first start and `deetsmusic-beta pull` | `beta.rs` `FILES` | add `user-token.bin`, `lastfm-session.bin`; keep the old names for one release, so a new beta can pull from an old full app |
+| The dev app's first seed from the installed app | `lib.rs` | add `user-token.bin` |
+| A second dev profile | `scripts/dev-app.mjs` seed and `KEEP` lists | add `user-token.bin` |
+| A new PC, another Windows user | — | does not decrypt. The user signs in again, which is correct: a sign-in should not travel in a zip |
+
+An old build cannot read an encrypted-only profile. Test rollback and a beta pull over an existing profile. Do not leave a stale encrypted token ahead of a newer sign-in.
+
+If both names are copied, B2 step 4 uses the `.bin`. A plain file beside a readable `.bin` is
+then deleted too, so a plain copy pulled from an older app does not stay on disk.
+
+### B4. The tests
+
+- **Pure:** `migrate_plan(bin: Option<Result<..>>, plain: Option<..>) -> Plan` (use the
+  `.bin` · migrate · signed out · keep plain) as its own function, tested for each row of B2
+  step 4, with the date in each test name.
+- **DPAPI round trip:** `protect` then `unprotect` returns the bytes; `unprotect` of junk is
+  an `Err`, never a panic. DPAPI works in `cargo test` on Windows.
+- **The migration on disk:** a temp dir with a plain `user-token.txt` → `load` → the `.bin`
+  exists, the `.txt` does not, the token is the same. And the failure path: a read-only temp
+  dir keeps the `.txt` and still returns the token.
+- **The release check:** check both atomic and direct writes. Test the bytes produced by each
+  save path with disposable credentials. A search for `fs::write` alone misses both current writers.
+- **The desk test:** an installed app signed in to Apple and Last.fm updates to the build:
+  it opens signed in to both, the `.txt` / `.json` are gone, the `.bin` files are not
+  readable in Notepad. `deetsmusic-beta pull` gives a beta that is signed in to both. Sign
+  out removes the `.bin`.
+
+## Decisions before implementation
+
+1. Separate encrypted filenames or a versioned format in the original files?
+   Separate names make the migration explicit. Check rollback and every copy path.
+2. Include the cached developer token or limit this change to the two user
+   credentials? The developer token belongs to the app and expires separately.
+
+## Historical glossary
 
 - **CSP** — Content Security Policy. A list of the places a page may load scripts, styles,
   pictures, fonts and connections from. The webview refuses everything else.
@@ -27,7 +113,7 @@ updated: 2026-09-29
 > **Superseded 2026-10-21 by `architecture/CSP.md`**, which re-read the code and closed most of
 > the forks below. Part A is kept as the record of the first design. Part B is still current.
 
-### A1. Where we are
+### A1. September 2026 baseline
 
 `src-tauri/tauri.conf.json` has `"security": { "csp": null }` and `"withGlobalTauri": true`.
 So any script that runs in the page can load anything and call every Tauri command. The only
@@ -149,86 +235,3 @@ a launch with no network (the MusicKit reload path). The console and the ring sh
   `img-src`. A rule that holds a picture uses the same `files.localhost` link.
 - **A new host in a feature.** Every new outside host the page talks to is now a CSP line.
   Add it to the CLAUDE.md build checklist when step 3 ships.
-
-## Part B. The secrets at rest, under DPAPI
-
-### B1. Where we are
-
-| File in `<app_data>` | What | Today |
-|---|---|---|
-| `friends.json` | the Ed25519 seed and the friend list | DPAPI (`friends.rs::protect`) |
-| `sotd-outlets.json` | the Song of the Day webhooks | DPAPI (`sotd/outlet.rs`) |
-| `user-token.txt` | the Apple Music user token: the key to the user's Apple library | **plain text** (`apple.rs::persist_user_token`, `:700`) |
-| `lastfm-session.json` | the Last.fm session key: it can scrobble as the user | **plain JSON** (`lastfm.rs::finish_connect`, `:314`) |
-| `developer-token.json` | the app's MusicKit developer token, minted by DeetsSupport | plain. It is not the user's, and it expires; left as it is |
-
-What DPAPI protects against: another Windows account on the PC, a copy of the folder (a
-backup, a sync tool, a support zip, a lost disk). What it does not: a program that runs as
-the same user, which can call DPAPI too. That is the same line `friends.json` already draws.
-
-### B2. The plan
-
-1. **One helper.** `src-tauri/src/dpapi.rs` with `protect` / `unprotect`, lifted from
-   `friends.rs`. `friends.rs` and `sotd/outlet.rs` keep their copies until they are touched
-   (the friends.rs note, "no shared lock", is about the files, not the two functions, which
-   hold no lock).
-2. **New names, not the same name.** `user-token.bin` and `lastfm-session.bin`. A new name
-   means a file's format is never a guess, and an older app that reads the `.txt` finds
-   nothing instead of reading ciphertext as a token.
-3. **Write:** always the `.bin`, through `protect`. `persist_user_token` and
-   `finish_connect` change; nothing else writes these files.
-4. **Read, with the migration** (the one function per secret, at setup):
-   1. `.bin` exists → `unprotect`. A failure (another account, another PC) is one warn and
-      "signed out"; the file is left alone (the friends.json rule, FRIENDS.md §16.4).
-   2. else the plain file exists → read it → write the `.bin` → read the `.bin` back and
-      compare → **only then** delete the plain file. A failure at any step keeps the plain
-      file and uses the token; the next launch tries again.
-   3. else apple.rs's old repo fallback (`repo_secrets_dir()/user-token.txt`, dev only) as
-      today, now written to the `.bin`. The repo file is never deleted: it is the owner's.
-5. **Sign-out and disconnect** delete both names (`apple.rs:1180`, `lastfm.rs:379`).
-6. **Blocking I/O:** all of it runs at setup or in the existing async paths. No new sync
-   command (FRIENDS.md §8.11).
-
-### B3. The copies between apps
-
-DPAPI's key is the **Windows user's**, not the app's. The installed app, the beta and the dev
-app run as the same user, so a `.bin` made by one decrypts in the others. A byte copy still
-works. What changes is the list of names:
-
-| Copy | Where | Change |
-|---|---|---|
-| The beta's first start and `deetsmusic-beta pull` | `beta.rs` `FILES` | add `user-token.bin`, `lastfm-session.bin`; keep the old names for one release, so a new beta can pull from an old full app and the other way round |
-| The dev app's first seed from the installed app | `lib.rs:131` | add `user-token.bin` |
-| A second dev profile | `scripts/dev-app.mjs:58` | add `user-token.bin` |
-| A new PC, another Windows user | — | does not decrypt. The user signs in again, which is correct: a sign-in should not travel in a zip |
-
-If both names are copied, B2 step 4 uses the `.bin`. A plain file beside a readable `.bin` is
-then deleted too, so a plain copy pulled from an older app does not stay on disk.
-
-### B4. The tests
-
-- **Pure:** `migrate_plan(bin: Option<Result<..>>, plain: Option<..>) -> Plan` (use the
-  `.bin` · migrate · signed out · keep plain) as its own function, tested for each row of B2
-  step 4, with the date in each test name.
-- **DPAPI round trip:** `protect` then `unprotect` returns the bytes; `unprotect` of junk is
-  an `Err`, never a panic. DPAPI works in `cargo test` on Windows.
-- **The migration on disk:** a temp dir with a plain `user-token.txt` → `load` → the `.bin`
-  exists, the `.txt` does not, the token is the same. And the failure path: a read-only temp
-  dir keeps the `.txt` and still returns the token.
-- **The release check:** no `fs::write` of `user-token.txt` or `lastfm-session.json` in
-  `src-tauri/src` (a grep, like check 9).
-- **The desk test:** an installed app signed in to Apple and Last.fm updates to the build:
-  it opens signed in to both, the `.txt` / `.json` are gone, the `.bin` files are not
-  readable in Notepad. `deetsmusic-beta pull` gives a beta that is signed in to both. Sign
-  out removes the `.bin`.
-
-## Open forks (his)
-
-1. **CSP rollout:** a report-only release first (if Tauri can send the header), or a long dev
-   phase and then enforce.
-2. **`style-src 'unsafe-inline'`:** keep it (recommended: styles cannot run code), or rewrite
-   the style templates.
-3. **`withGlobalTauri: false`** in the same release, or later.
-4. **DPAPI file names:** new `.bin` names (recommended), or the same names with a format sniff.
-5. **`developer-token.json`:** leave it plain (recommended: it is not the user's), or protect
-   it with the rest.

@@ -2,15 +2,29 @@
 status: idea
 desk_test: passed 2026-10-17
 sources: [src-tauri/src/apple.rs, src-tauri/src/library.rs, src-tauri/src/playlists.rs, src-tauri/src/enrich.rs, src-tauri/src/favorites.rs, src-tauri/src/web.rs, src/track-store.ts, src/library-card.ts, src/artist-credit.ts, src/rewind.ts, src/media-menu.ts]
-updated: 2026-10-17
+updated: 2026-12-16
 ---
 # Apple calls — the ledger, and how to make fewer
 
-> An idea (2026-10-15), not built. His ask: a ledger of the Apple calls the app makes, and ways
-> to make them more efficient. §1 is a measured day; §2 the ledger of every call site; §3 the
-> savings, each one probed or read; §4 the Library's ⟳ button; §5 the primary artist of a song
-> (his second question, the same sitting). The counter and the 429 back-off are
-> [APPLE-CALLS.md](../ops/APPLE-CALLS.md): that doc counts calls; this one names them.
+## Current state · 2026-12-16
+
+The figures below describe one October installation. They are historical
+estimates, not a current daily total. For the counter and retry behavior see
+[Apple call tracking](../ops/APPLE-CALLS.md). The October inventory in §2
+predates later endpoints.
+
+| Item | Current evidence | Remaining work |
+|---|---|---|
+| S1 · incremental library sync | Built. `library.rs` checks whether the new songs explain a count increase. | Keep the full sync fallback. |
+| S2 · playlist dates | Proposal. `src/playlist-refresh.ts` schedules refreshes. Parsing a date in `apple.rs` does not establish that unchanged dates mean unchanged tracks. | Gather a week of evidence before skipping a refresh. |
+| S3 · new artists | Built. `library.rs` uses the new songs first when the artist count changes. | Retain the fallback if counts disagree. |
+| S4 · artist credits | Built. The sync page includes albums and artists. `enrich.rs` handles guest credits separately. | The no-extra-call claim applies to the included data only. |
+| S5 · smaller replies | Partial. Sync, artist and enrichment requests already select fields. | Check remaining payloads against the normalizer. Measure bytes separately from calls. |
+
+**Library refresh.** The October behavior in §4 is historical. The current
+`src/library-card.ts` offers Quick Refresh for additions and Full Refresh
+for the whole library, including removals. The primary artist and guest
+work in §5 is built.
 
 ## 0. Terms
 
@@ -479,8 +493,15 @@ miss on a first play), and the song credits pane has every library song's writer
 14 calls; a second ⟳ shows no `song guests:` line, or one with 0 calls. Right-click any
 collaboration in the Library: *Go to Artist ▸* lists every credited artist, the primary first.
 
-## 6. Order of work
+## 6. Remaining evidence
 
-The order is HANDOFF.md › Open now › *Build order* (2026-10-15). This doc's parts in it: §4 the
-⟳ (step 1); S4 + §5 + album-notes.md §6 (step 2, one change); S1 and S3 (step 3); S2 after its
-week of dates; S5 alongside each step that touches those calls.
+For S2, compare catalog dates with actual track membership and order from
+normal refreshes over the same week. Include additions, removals and moves.
+A count of new songs alone misses two of those cases. Record missing IDs,
+absent dates and failed lookups separately. Keep the existing refresh for
+uncertain cases. If tracks change while the date stays fixed, the date
+alone cannot justify skipping the read. The October probe was a single
+sample. This review made no Apple requests.
+
+For S5, measure each candidate before and after trimming. Compare the
+normalized data as well as byte counts. Keep required relationships.

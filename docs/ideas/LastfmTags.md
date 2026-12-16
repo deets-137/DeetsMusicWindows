@@ -2,7 +2,7 @@
 status: idea
 desk_test: none
 sources: [src-tauri/src/lastfm.rs, src-tauri/src/bridge.rs, src-tauri/src/apple.rs, src/info-box.ts, src/media-levels.ts, docs/features/LISTENERS.md]
-updated: 2026-11-09
+updated: 2026-12-16
 ---
 # Search by Last.fm tag
 
@@ -11,6 +11,42 @@ updated: 2026-11-09
 > §2 is what he decided and is fixed. §3 is the data. §4 is Claude's proposal for the mechanics.
 > **The drill-down UI is open, and he will design it with us later (§5).** Nothing here is built.
 > Do not tell a user the app does this.
+
+## Implementation plan · 2026-12-16
+
+Aditya chose this and [Web Vibe](WebVibe.md) as the next build after
+[Artist](LastfmArtist.md). Design them together. Implement the shared reads
+first so the two features can use the same tag results.
+
+1. **Agree on the drill-down and call budget.** Review §5 with Aditya.
+   The November sample matched only 8 of 15 albums with a simple search.
+   Compare title and artist variants on saved examples before any live probe.
+   Estimate cold and warm requests separately. The §4 estimates are proposals.
+2. **Share the Last.fm reads.** Normalize song and album pages in Rust.
+   Agree on cache shape, expiry and page limits first. Keep tag, kind and
+   page distinct. Share in-flight reads with Web Vibe. Handle a single item,
+   empty pages, duplicates, repeated pages, interrupted requests and retry.
+   Use observed rows for paging. Do not trust the reported total alone.
+3. **Separate discovery from playback.** Merge tag lists locally. Add keeps
+   both lists with shared items first. Narrow keeps shared items only.
+   Distinguish partial results from a complete empty intersection. Switching
+   modes on loaded pages needs no new Last.fm read.
+4. **Match only visible rows.** Reuse the song lookup logic in `bridge.rs`
+   and add an album matcher. Check artist, title and edition. Keep matches
+   separate by media kind and Apple storefront. Distinguish an unavailable
+   item from a temporary failure. Cancel queued lookups on scroll or Back,
+   respect rate limits and ignore late replies for a different page. Web Vibe
+   resolves only verified candidates for the requested playlist.
+5. **Wire the facts boxes.** The chips in `info-box.ts` are spans today.
+   Use keyboard-accessible controls for the agreed entry points. Preserve the
+   original card, scroll position and focused tag on Back. Offer playback,
+   menus and drags only when a row has a verified media identity.
+
+**Acceptance.** Test from artist, album and song facts. Include punctuation,
+same-title albums by different artists, an empty Narrow result, fast scrolling,
+a changed storefront, offline retry and a rate limit. Count Apple calls for
+unseen rows (zero), repeated rows and a switch between modes. Run the
+[shared build checks](../HANDOFF.md#open-now).
 
 **Terms**
 - **Tag:** a word that Last.fm listeners attach to an album, an artist or a song.

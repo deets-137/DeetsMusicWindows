@@ -1,10 +1,12 @@
 ---
-status: idea
+status: archived
 desk_test: none
 sources: [src/styles/skin.css, src/styles.css, src/ocean.ts, src/vinyl.ts, src/skin-settings.ts, src/album-color.ts, src/skin.ts]
-updated: 2026-11-01
+updated: 2026-12-16
 ---
 # Cross-skin: one skin borrows a piece of another
+
+> Archived 2026-12-16. The [customization widget](../ideas/customization-widget.md#effects-adapted-from-other-skins) now covers the decisions and remaining options. Press and Cyber already have Album light. The original proposal follows.
 
 **An idea (2026-11-01), to talk through with him piece by piece.** Each skin has pieces that
 only it shows today: Ocean's sea and its album light, Press's record and its offset plate. This

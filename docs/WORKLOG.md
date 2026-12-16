@@ -6,6 +6,29 @@ updated: 2026-11-21
 ---
 # DeetsMusic — Work log
 
+## 2026-12-16 — Last.fm discovery is next
+
+- Aditya chose [Artist](ideas/LastfmArtist.md) first, then [Tags](ideas/LastfmTags.md)
+  and [Web Vibe](ideas/WebVibe.md) together. Added implementation plans and
+  [handoff checks](HANDOFF.md#open-now). The play-count pill already reads top tracks.
+- Archived [Spotify Rooms](archive/SpotifyRooms.md) with its probe results.
+  Planning only. No app changes or live requests.
+
+## 2026-12-16 — Polls, customization and remaining engineering ideas
+
+- Updated [owner polls](ideas/owner-polls.md) for Updates. Preserved the October
+  choices and separated the release dot from the proposed poll state.
+- Archived [DeetsWeather](archive/DeetsWeather.md) and [Cross-skin](archive/cross-skin.md).
+  [WeatherSkin](ideas/WeatherSkin.md) needs its own data source. The
+  [widget](ideas/customization-widget.md) now covers adapted effects.
+- Checked [credential storage](ideas/SECRETS-AND-CSP.md) and [Apple calls](ideas/apple-calls.md)
+  against the code. Documentation only. No live API probes or credential changes.
+
+## 2026-12-16 — Ideas index
+
+- Updated the [ideas index](ideas/README.md) to cover the folder. Separated
+  design links from historical notes and flagged work that already exists.
+
 ## 2026-12-16 — Widget editor and Skinz archive
 
 - Aditya chose the [widget editor](ideas/customization-widget.md) with live preview,
@@ -2212,7 +2235,7 @@ keep-both conflicts in CLAUDE.md, this file and checks/README.md). `npm run chec
 pushed. `v-thirty` fast-forwarded to `main` (not pushed).
 
 **The probe** (`checks/spotify-probe.ps1`), run by Claude on his PC with his Spotify app open.
-Results in [SpotifyRooms.md](ideas/SpotifyRooms.md) §6.2–§6.3:
+Results in [SpotifyRooms.md](archive/SpotifyRooms.md) §6.2–§6.3:
 - P0, P3, P5, P6 pass. P5: Spotify sets its position about every 4.5 s; the clock itself is true.
 - P1 fails: Odesli's keyless API returns `401 PUBLIC_API_ACCESS_DEPRECATED`. The Apple → Spotify
   mapping is now open.
@@ -2348,7 +2371,7 @@ P1–P4 (§8), the draft table of shared and personal settings (§4.2), the prob
 
 **His ask:** coordinate room queues across Apple and Spotify; first through a Spotify CLI on the
 worker, then a librespot CLI inside DeetsMusic, then the user's own Spotify app.
-- **Set aside, with reasons ([SpotifyRooms.md](ideas/SpotifyRooms.md) §1):** a worker cannot run a
+- **Set aside, with reasons ([SpotifyRooms.md](archive/SpotifyRooms.md) §1):** a worker cannot run a
   CLI; the Web API route hits the 5-user Development Mode cap and Policy III.5; librespot breaks
   Spotify's user terms and borrows a client ID.
 - **Kept as an idea:** the user's own Spotify desktop app, driven by `spotify:track:` links and the
@@ -7262,7 +7285,7 @@ Claude Code / Cursor / Other; the plain-words [AGENT-SETUP.md](integrations/AGEN
 **Start with Windows** (HKCU Run key, `--tray` launch starts hidden; seeded once on the first
 installed run, DeetsAirplay pattern).
 
-**Deferred, when prioritized:** **DeetsWeather** ([ideas/DeetsWeather.md](ideas/DeetsWeather.md);
+**Deferred, when prioritized:** **DeetsWeather** ([ideas/DeetsWeather.md](archive/DeetsWeather.md);
 its own-station premise needs a rethink — that engine was dropped) · **CLI / local-agent
 control** · **mini/max surface compositions** · **virtualized scrolling** (only once libraries
 get large).

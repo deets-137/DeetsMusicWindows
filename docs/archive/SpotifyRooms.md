@@ -1,10 +1,13 @@
 ---
-status: idea
+status: archived
 desk_test: none
 sources: [src/room.ts, src-tauri/src/smtc.rs, docs/ops/checks/spotify-probe.ps1]
-updated: 2026-10-18
+updated: 2026-12-16
 ---
 # Spotify in rooms — the user's own Spotify app plays the room
+
+> Archived by Aditya on 2026-12-16. The October desktop playback tests and
+> unresolved song matching questions are retained as a record. No build planned.
 
 > An idea (2026-10-18), not built. His ask: a room with Apple users and Spotify users, in sync.
 > The Apple side is the room we have ([ROOMS.md](../integrations/ROOMS.md)). For a Spotify user,

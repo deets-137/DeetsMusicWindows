@@ -2,14 +2,47 @@
 status: idea
 desk_test: none
 sources: [src-tauri/src/web.rs, src/web.ts, src-tauri/src/lastfm.rs, docs/features/PLAYLIST-WEB.md, docs/ideas/LastfmTags.md]
-updated: 2026-11-12
+updated: 2026-12-16
 ---
 # Web vibe: Last.fm tags in the playlist web
 
 > **An idea, opened 2026-11-11** from the owner's ask: "Can we talk theory on the web including
 > last.fm tags to align the vibe of the music more?" **§2 is what he decided and is fixed.** The
-> rest is Claude's proposal. He will dig in later. Nothing here is built. Do not tell a user the
+> remaining mechanics are proposals. Nothing here is built. Do not tell a user the
 > app does this.
+
+## Implementation plan · 2026-12-16
+
+Build alongside [Tags](LastfmTags.md) after [Artist](LastfmArtist.md).
+Reuse the tag pages, cache and Apple matching work. Keep the tag browser's
+exact Add and Narrow rules separate from playlist scoring.
+
+1. **Measure before selecting thresholds.** Use saved examples first. For
+   the live comparison, ask Aditya for three seeds including ELIZA and show
+   the estimated calls before fetching. The §5 proposal could require about
+   70 artist reads and 150 candidate checks at reach 3, plus tag pages and
+   Apple matches. Measure cache reuse and compare smaller batches. These
+   figures are estimates, not an approved budget.
+2. **Compare candidate lists.** Show the existing credit web and the
+   two-key and three-key variants for the same seeds. For each proposed
+   addition show its supporting tags, their source, and why it passed.
+   Include sparse tags, a misleading artist-name tag and a track unlike
+   its album. Let Aditya choose the thresholds, tag share and controls (§7).
+3. **Keep both sources identifiable.** Preserve the automatic target and
+   chip override in §2. Keep credit songs with missing tags neutral. Allow
+   verified tag-only songs to enter without inventing a collaboration.
+   Resolve accepted candidates to Apple tracks and remove duplicates before
+   applying the size limit. Preserve the seed and the existing genre rules.
+4. **Use one selection path.** Check `web_build` in Rust and every
+   `pickSongs` caller in `src/web.ts`. The interactive preview, saved playlist
+   and quick build must agree for identical inputs. Keep network reads out
+   of repeated preview calculations. Drop results from an old seed or a
+   superseded build. If Last.fm fails, the existing credit web must still work.
+5. **Verify before handoff.** Test the baseline with no tags, mixed sources,
+   duplicate recordings, changed targets, interrupted requests and retry.
+   Compare calls and time on cold and warm builds. Verify saved and played
+   tracks against the preview. Update [Playlist Web](../features/PLAYLIST-WEB.md)
+   §3 when tag-only links actually ship. Run the [shared checks](../HANDOFF.md#open-now).
 
 **Terms**
 - **Credit graph:** what the web walks today. Two artists have an edge when they are credited on

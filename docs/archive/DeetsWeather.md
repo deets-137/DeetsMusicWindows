@@ -1,10 +1,12 @@
 ---
-status: idea
+status: archived
 desk_test: none
 sources: [src-tauri/src/apple.rs]
-updated: 2026-09-14
+updated: 2026-12-16
 ---
 # DeetsMusic — DeetsWeather (weather-driven stations & queues)
+
+> Archived 2026-12-16. The proposed station engine was dropped. [WeatherSkin](../ideas/WeatherSkin.md) remains a separate idea and needs its own weather data source. The original proposal follows.
 
 > Turn the weather outside into what's playing. Our Apple key has **WeatherKit** access, so we
 > can read the local forecast and shape a **station** (endless, evolving) or a **library queue**

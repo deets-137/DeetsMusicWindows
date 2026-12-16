@@ -45,6 +45,8 @@ HANDOFF first. `DESIGN.md` the first design doc and the v1 backlog · `NEXT-VERS
 2026-09 feature batches · `RELEASE-NSIS.md` the release runbook up to 0.27.0 (NSIS), with
 RELEASE.md's section numbers · `HOP-IN.md` the Cruisin / Pro welcome screen, never built.
 
+- `SpotifyRooms.md` — October playback and matching tests (`ops/checks/spotify-probe.ps1`).
+- `DeetsWeather.md` — weather queues and stations. `cross-skin.md` — effects now covered by the customization widget.
 - `SKINZ.md` — original Max card proposal. See `customization-widget.md` for the current design.
 
 **`docs/architecture/`** — the engine
@@ -232,13 +234,11 @@ picture, never write it for him.
 - `whitelabel.md` — DeetsMusic under another brand; §10 the rename (the name is open).
 - `apple-calls.md` — the ledger of every Apple call site and the savings. The counter is `ops/APPLE-CALLS.md`.
 - `PROFILES.md` — profiles for a family on one PC; design it with Backup.
-- `SpotifyRooms.md` — a Spotify user in a room through their own Spotify app (`ops/checks/spotify-probe.ps1`).
 - `mods.md` — skins and themes a user downloads (`.deetsmod`, values only); §10 the public layer.
 - `density.md` — a Compact | Spacious setting for every shelf.
-- `owner-polls.md` — his polls and suggestions shown in the app; open ended on purpose.
+- `owner-polls.md` — polls in Updates to guide the next release. Keep poll and version marks separate.
 - `synth-grid.md` — a Max title bar minigame: a 6 by 12 step grid, drum and piano, loops locked in as layers.
   **§1 is what he said and is fixed; the rest is Claude's proposal.**
-- `cross-skin.md` — one skin borrows a piece of another, redrawn in the borrower's look.
 - `DeetsPod.md` — a pocket device on his ESP32-S3 pucks, the home PC plays. **§1 is what he
   said and is fixed; the rest is Claude's proposal.**
 - `glass-text.md` — why Glass text is soft; canvas-drawn lists first.
@@ -246,12 +246,12 @@ picture, never write it for him.
 - `donations.md` — what donations pay for, the top-to-bottom fill, how money arrives. **§1 is what
   he said and is fixed.** The panel is `features/donate.md`.
 - `DeetsRecommends.md` — recommendations from the credit graph (who made the music).
-- `LastfmArtist.md` — Last.fm top tracks and similar artists on the artist view.
+- `LastfmArtist.md` — Last.fm top tracks and similar artists. Reuse `src/listen-pill.ts` and `src-tauri/src/lastfm.rs`.
 - `LastfmTags.md` — click a Last.fm tag to open its albums and songs (`lastfm.rs`, `info-box.ts`);
   a second tag adds or narrows. **§2 is what he decided; the drill-down UI is his.**
 - `WebVibe.md` — Last.fm tags in the playlist web (`web.rs`, `web.ts`, `lastfm.rs`): a vibe score,
   tag songs through a two-key check. **§2 is what he decided and is fixed.**
-- `DeetsWeather.md` · `WeatherSkin.md` — stations and a skin driven by the weather (WeatherKit).
+- `WeatherSkin.md` — a skin driven by the weather (WeatherKit).
 - `LinuxPort.md` — DeetsMusic on Linux and macOS: the blocks and the paths.
 - `MatterLights.md` — an on/off panel for Matter lights.
 - `OutputDevices.md` — pick the Windows output in the "Play on" panel, with a default row that
