@@ -19,7 +19,7 @@ mods.md.
 ## 0. Terms
 
 - **Theme:** the color roles (`themes.css`). **Skin:** the shape, type, space and motion
-  tokens (`skin.css`). The same words as [SKINZ.md](SKINZ.md).
+  tokens (`skin.css`). The same words as [SKINZ.md](../archive/SKINZ.md).
 - **Paint token:** a token whose value is a whole CSS `background` (layers of images and
   gradients), not one color. `--panel-paint` and `--canvas-bg` are the two today.
 - **Hook:** a CSS rule in our own files that stays off until a skin sets a token. Ocean's Sand

@@ -193,7 +193,7 @@ moment the group watches. The Room (§3 D) could share the one stream with every
 4. **The size.** The card's Fill (other cards covered) · the whole window, like the full
    player · Now Playing and the stats side by side.
 5. **Midi and Mini.** Midi grows over its neighbor as any grow does; Mini has no facts box, so
-   no presentation. Or Max only, as the Rulez and Skinz cards are.
+   no presentation. Or Max only, like the Rulez card.
 6. **Memory.** A card left presenting comes back presenting, or at rest.
 7. **The motion.** The cell's growth is a new motion (the grow's `--grow-*` shape, or a
    flight from the cell, as the chip flight in ARTIST-VIEW.md). It joins the motion set

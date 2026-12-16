@@ -1,7 +1,7 @@
 ---
 status: idea
 desk_test: none
-sources: [src-tauri/tauri.conf.json, src-tauri/tauri.beta.conf.json, index.html, src-tauri/src/provider.rs, src/player.ts, src/styles/themes.css, src/styles/skin.css, docs/ops/BETA.md, docs/features/SKINZ.md, docs/features/HIDE-CARDS.md]
+sources: [src-tauri/tauri.conf.json, src-tauri/tauri.beta.conf.json, index.html, src-tauri/src/provider.rs, src/player.ts, src/styles/themes.css, src/styles/skin.css, docs/ops/BETA.md, docs/ideas/customization-widget.md, docs/features/HIDE-CARDS.md]
 updated: 2026-10-16
 ---
 # White label — DeetsMusic as the base for another brand's player
@@ -154,7 +154,7 @@ What follows from this:
   default build proves the brand path on every release.
 - A docs:check rule fails a literal "DeetsMusic" in `src/` outside the brand file, the same way
   check 29 fails a `window` cast.
-- The look: the brand theme is the default slot. SKINZ.md's role editor (designed, not built)
+- The look: the brand theme is the default slot. The proposed editor in customization-widget.md
   is the tool to make one.
 
 ## 7. What it costs, roughly

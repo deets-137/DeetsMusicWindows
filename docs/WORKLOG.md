@@ -6,6 +6,18 @@ updated: 2026-11-21
 ---
 # DeetsMusic — Work log
 
+## 2026-12-16 — Widget editor and Skinz archive
+
+- Aditya chose the [widget editor](ideas/customization-widget.md) with live preview,
+  Apply and Cancel. A card is a fallback only if space runs out. Moved the palette
+  design and open questions into the widget doc. Archived [Skinz](archive/SKINZ.md).
+
+## 2026-12-16 — Max customization widget
+
+- Saved the original pencil sketch with the [widget idea](ideas/customization-widget.md).
+  Linked the earlier Skinz design. Editor location and save behavior remain open.
+  No app changes.
+
 ## 2026-12-16 — Engineering case studies and transcript preservation
 
 - [Engineering stories](ideas/EngineeringStories.md) records the audience, first case and

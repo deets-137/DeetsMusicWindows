@@ -45,6 +45,8 @@ HANDOFF first. `DESIGN.md` the first design doc and the v1 backlog · `NEXT-VERS
 2026-09 feature batches · `RELEASE-NSIS.md` the release runbook up to 0.27.0 (NSIS), with
 RELEASE.md's section numbers · `HOP-IN.md` the Cruisin / Pro welcome screen, never built.
 
+- `SKINZ.md` — original Max card proposal. See `customization-widget.md` for the current design.
+
 **`docs/architecture/`** — the engine
 - `UI-ARCHITECTURE.md` — the token / theme / skin tiers and the collection-card engine; §2a the
   control families.
@@ -120,7 +122,6 @@ RELEASE.md's section numbers · `HOP-IN.md` the Cruisin / Pro welcome screen, ne
 - `OCEAN.md` — the Ocean sea: the heavy swell in perspective, the glow from the deep, heave, ripples.
 - `ALBUM-COLOR.md` — the album-colored aurora and text.
 - `COVER-WALLPAPER.md` — Glass › Canvas: the album and queue covers, or your own picture, behind the cards.
-- `SKINZ.md` — the Skinz card: edit the roles of each theme slot; the Album theme (§12).
 - `LOOK-SCHEDULE.md` — the day / night look and its pre-paint in `index.html`.
 - `GRAPHICS-FALLBACK.md` — on WARP a built-in rule turns heavy effects off (`src/gpu.ts`,
   `gpu-rules.ts`, `src-tauri/src/gpu.rs`). **Every animation asks `motionReduced()`
@@ -221,6 +222,7 @@ RELEASE.md's section numbers · `HOP-IN.md` the Cruisin / Pro welcome screen, ne
   `spacing.json`, `pull` from FontForge. Not part of the app.
 **`docs/ideas/`** — not built; never tell a user the app does these. Where he designs the
 picture, never write it for him.
+- `customization-widget.md` — Max pencil panel, palette editor and Album theme. Preview until Apply. Use `src/look.ts` for picks.
 - `SECRETS-AND-CSP.md` — DPAPI for the Apple token and Last.fm session (the CSP half is built: `architecture/CSP.md`).
 - `music-app-comp.md` — measure DeetsMusic against Apple's app and each release; §17 `deetsmeter`.
 - `ClassicSkins.md` — Winamp `.wsz` skins for a small player in Winamp's fixed layout.

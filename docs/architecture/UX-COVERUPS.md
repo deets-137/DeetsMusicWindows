@@ -236,7 +236,7 @@ and surface back to back. Check `[perf] frames appearance` in the dev log for ea
 
 > **Part:** built · 2026-09-27 · his desk test passed 2026-10-13 (DESK-TESTS.md §5: B11, Fade 6c)
 
-**Why:** Live Theming (RULEZ.md §11.1), and later the Album theme (SKINZ.md §12), change the
+**Why:** Live Theming (RULEZ.md §11.1), and later the [Album theme](../ideas/customization-widget.md#album-theme), change the
 theme on every song. Under §6a each song fades the cards out and raises them again. A theme
 changes only colors; the layout is the same before and after, so it needs no cover.
 

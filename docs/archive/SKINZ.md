@@ -1,13 +1,17 @@
 ---
-status: designed
+status: archived
 desk_test: none
 sources: [src/styles/themes.css, src/styles/skin.css, src/look-ids.ts, src/theme.ts, src/skin.ts, src/look.ts, src/album-color.ts, src/ocean.ts, src/look-schedule.ts, src/compass.ts, src/settings-store.ts, index.html, tray.html]
-updated: 2026-09-27
+updated: 2026-12-16
 ---
 # DeetsMusic — Skinz, your own theme and skin
 
+> Archived 2026-12-16. The [Max customization widget](../ideas/customization-widget.md)
+> now owns the palette, Album theme and open questions. The card below is
+> a historical proposal. Use the widget first and preview edits until Apply.
+
 **Skinz is the card where you change the colors of a theme and a few controls of a skin.**
-It is a Max-only card, the second one after [Rulez](RULEZ.md). The token tiers it edits are
+It is a Max-only card, the second one after [Rulez](../features/RULEZ.md). The token tiers it edits are
 [UI-ARCHITECTURE.md](../architecture/UI-ARCHITECTURE.md); every token is in
 [TOKENS.md](../architecture/TOKENS.md). The rule key it uses is
 [RULES.md](../architecture/RULES.md) §7a.

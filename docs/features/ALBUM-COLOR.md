@@ -162,7 +162,7 @@ feature stays grey instead of inventing a hue.
 - **Users today:** the NP aurora and the tray panel (the rim, via `auroraSlots`), the Ocean's
   glow from the deep and its neon crests (OCEAN.md §3, §7), the album light on the Press and Cyber
   card edges (below), and the Rulez fact *Album color* (`albumWords`, RULEZ.md §11, 2026-09-27).
-  The Album theme (SKINZ.md §12) is the next.
+  The [Album theme](../ideas/customization-widget.md#album-theme) is the next.
 - **The exception:** text keeps Apple's `c1` / `c2` by name (§Text & accent), because Apple chose
   them to read on that cover.
 

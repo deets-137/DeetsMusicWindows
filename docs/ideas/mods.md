@@ -19,7 +19,7 @@ The Metal skin ([metal.md](../features/metal.md)) is the test case for this doc.
   skin, or both, with its pictures and fonts. No mod runs code (§6.1).
 - **Primitive:** a skin token that many feature tokens read (metal.md §4.4). A mod sets
   primitives, never the ~680 feature tokens.
-- **Theme** and **skin:** the same words as [SKINZ.md](../features/SKINZ.md).
+- **Theme** and **skin:** the same words as [SKINZ.md](../archive/SKINZ.md).
 
 ## 1. The marketplace page (his idea, 2026-10-19)
 
@@ -71,7 +71,7 @@ mods with Apply, Remove and Reset.
 
 ## 5. Making and showing mods
 
-- **The Skinz card can export one.** If the Skinz card is built, it can write a `.deetsmod`
+- **Possible export.** The [theme editor](customization-widget.md) could write a `.deetsmod`
   from your edits. Then making a mod is a feature of the app, not a developer task.
 - **Previews on the web.** The web demo runs the real UI. A gallery page on deets.solutions
   could show any mod in the demo before you download it.

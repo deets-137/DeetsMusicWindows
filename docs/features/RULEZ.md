@@ -828,7 +828,7 @@ shuffle rule's condition: **No song loaded** (today's behavior), not "the music 
 > **Part:** built · 2026-09-27 · desk test run by Claude (below); his look is open
 
 His ask: change the look to match the album cover. His call: the facts now; the Album theme
-itself goes into Skinz, built with it later ([SKINZ.md](SKINZ.md) §12).
+itself belongs with the [customization widget](../ideas/customization-widget.md#album-theme).
 
 - **Album color** (`albumColor`, Playback): the cover's one color (`albumColor`,
   ALBUM-COLOR.md §The album's one color) as a word: Red · Orange · Brown · Yellow · Green · Teal
@@ -862,7 +862,7 @@ about 72° they read yellow and CSS `orange` (#ffa500, 71°) stays orange.
 
 > **Part:** built · 2026-09-27 · desk test run by Claude (below); the mapping is for his review
 
-The theme follows the album cover, until the Album theme (SKINZ.md §12) can do it with the
+The theme follows the album cover, until the Album theme (customization-widget.md) can do it with the
 cover's own colors. A recipe (rules-recipes.ts `LIVE_THEMES`), off by default like the others:
 six While rules, one per theme, each *While the cover is light / dark and Album color is … →
 Use theme …*, `onHand: next`. **His call (2026-09-27): light or dark picks the theme's

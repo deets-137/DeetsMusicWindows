@@ -697,9 +697,10 @@ complete.
 - **The agent's "Later" list** ([AGENT.md §7](integrations/AGENT.md)): the installer PATH entry,
   `artist:` ids for `play`, durable history as a second history source, a small-model test of
   `mcp --small`.
+- [Customization widget](ideas/customization-widget.md) replaces the Skinz card plan. Start in Max with live preview and Apply or Cancel. Check space before considering a card.
 - **Designed, not built:** a second
   Search card ([SECOND-SEARCH.md](features/SECOND-SEARCH.md)),
-  Layout ([LAYOUT.md](features/LAYOUT.md)), Skinz ([SKINZ.md](features/SKINZ.md)), Backup
+  Layout ([LAYOUT.md](features/LAYOUT.md)), Backup
   ([BACKUP.md](features/BACKUP.md)), Local radio ([LOCAL-RADIO.md](features/LOCAL-RADIO.md)),
   Threads ([THREADS.md](integrations/THREADS.md)). Ideas with no schedule: [ideas/](ideas/README.md).
 - Built since this list was written, so no longer here (2026-09-22 sweep): playlist refresh and
