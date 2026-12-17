@@ -78,6 +78,12 @@ body {
 .app-title__short { display: none; }
 [data-surface="mini"] .titlebar .app-title__full { display: none; }
 [data-surface="mini"] .titlebar .app-title__short { display: inline; }
+/* Keep the full name measurable while Max shows DM. Compass must not
+   collapse to zero width before the volume bar can switch to its pill. */
+[data-surface="max"] .titlebar > *:not(.drag-region) { flex-shrink: 0; }
+[data-surface="max"] .titlebar .app-title__full { display: inline-block; }
+.titlebar.is-short-title .app-title__full { position: absolute; visibility: hidden; width: max-content; }
+.titlebar.is-short-title .app-title__short { display: inline; }
 
 /* ── The cog (SETTINGS.md) ───────────────────────────────────
    The title bar's own way into the Settings card, right of the title and left of the

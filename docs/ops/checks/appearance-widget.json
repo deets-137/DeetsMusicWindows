@@ -1,0 +1,664 @@
+{
+  "shots": [
+    {
+      "id": "repeat",
+      "source": "dev",
+      "size": "max",
+      "kind": "clip",
+      "seconds": 5,
+      "looks": [
+        {
+          "skin": "press",
+          "theme": "lilac"
+        }
+      ],
+      "settings": {
+        "menuMode": "click",
+        "reduceMotion": false
+      },
+      "steps": [
+        {
+          "eval": "document.querySelector('#appearance-open[aria-expanded=true]')?.click()"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "eval": "window.__wiggles=[]; window.__turn=e=>{\n      if(e.animationName!=='appearance-write') return;\n      if(e.type==='animationend'){__wiggles.at(-1).done=true;return}\n      const w={min:0,max:0,done:false,steady:true}; __wiggles.push(w);\n      const line=document.querySelector('.appearance-line');\n      const ink=line.getScreenCTM();\n      const tip=new DOMPoint(2.5,18.5).matrixTransform(ink);\n      function sample(){\n        const point=new DOMPoint(2.5,18.5).matrixTransform(e.target.getScreenCTM());\n        w.steady &&= e.target.matches('.appearance-pencil') && line.getScreenCTM().toString()===ink.toString() && Math.hypot(point.x-tip.x,point.y-tip.y)<0.01;\n        const m=new DOMMatrix(getComputedStyle(e.target).transform);\n        const a=Math.round(Math.atan2(m.b,m.a)*1800/Math.PI)/10;\n        w.min=Math.min(w.min,a); w.max=Math.max(w.max,a);\n        if(!w.done && e.target.getAnimations().length) requestAnimationFrame(sample)\n      }\n      sample()\n    }; for(const type of ['animationstart','animationend']) document.addEventListener(type,__turn)"
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 740
+        },
+        {
+          "name": "widget stays open",
+          "probe": "!document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 740
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 740
+        },
+        {
+          "name": "widget stays open",
+          "probe": "!document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 740
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "probe": "JSON.stringify(__wiggles)"
+        },
+        {
+          "name": "four complete turns with fixed tip and line",
+          "probe": "__wiggles.length===4 && __wiggles.every(w=>w.done && w.steady && w.min<=-14.5 && w.max>=14.5)",
+          "expect": true
+        },
+        {
+          "eval": "for(const type of ['animationstart','animationend']) document.removeEventListener(type,__turn); delete window.__turn; delete window.__wiggles"
+        },
+        {
+          "eval": "document.querySelector('#appearance-open[aria-expanded=true],#pin-open[aria-expanded=true],#rewind-open[aria-expanded=true]')?.click()"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        }
+      ]
+    },
+    {
+      "id": "pencil",
+      "source": "dev",
+      "size": "max",
+      "kind": "clip",
+      "seconds": 5,
+      "looks": [
+        {
+          "skin": "press",
+          "theme": "lilac"
+        }
+      ],
+      "settings": {
+        "menuMode": "click",
+        "reduceMotion": false
+      },
+      "steps": [
+        {
+          "eval": "document.querySelector('#appearance-open[aria-expanded=true]')?.click()"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "clearCache": true
+        },
+        {
+          "eval": "window.__monExtra = [\"#appearance-open\",\"#appearance-panel\",\"#pin-open\"]; window.__monMs = 3000"
+        },
+        {
+          "probe": "(() => {\n  // The motion monitor (docs/ops/checks/README.md, smooth.mjs). A probe expression for\n  // scripts/shots.mjs, not a module: smooth.mjs reads this file and sends it as the first step\n  // of each shot. Every frame (rAF) for 14 s, for each watched part, it reads the opacity as\n  // painted (its own × its ancestors'; visibility hidden or display none count as 0) and its box.\n  //   flash    — fully shown (≥ 0.98), then under 0.85, then fully shown again within 700 ms.\n  //   snap     — the opacity rises by 0.6 or more in one frame: a fade-in that skips, or a\n  //              fade-out that ends by snapping back (2026-10-14: a flash that runs on from an\n  //              intended hide reads as one long dip, so only the snap shows it).\n  //   jitter   — the box moves 3 px or more and comes back within 1 px inside 250 ms.\n  //   teleport — (2026-10-19) a shown box (painted opacity ≥ 0.5) moves or changes size by\n  //              TELEPORT_PX or more in one frame, after a still frame, and each of the next\n  //              two steps is under 1/8 of it: a jump to a new place that stays. A tween moves\n  //              in the frames around a step on the same scale, so it never reads as one. The\n  //              box judged is the part that shows (cut by the ancestors' overflow and\n  //              `inset()` clips), shown in both frames.\n  //   rowjump  — (2026-10-19) in each shown scroller, the first row in its visible part (the\n  //              box cut by every ancestor's overflow and `inset()` clip) changes in one frame to\n  //              a row 3 or more rows away, or the content at the visible top moves by 2.5 rows\n  //              or more, after a still frame; each of the next two steps stays near the new\n  //              row (under 1/8 of the jump). A scroll moves the rows a little each frame; a\n  //              jump shows another part of the list at once.\n  // The findings go to window.__mon; the last step of the shot prints them (\"MON {…}\").\n  // rAF runs before ResizeObserver callbacks, so a layout an observer corrects in the same frame\n  // can read as a jitter that never paints: check the shot's frames before calling one real.\n  const SEL = [\n    \".bento > .panel\", \".bento > .panel > *\", \".panel__body > *\", \".np > *\", \".np__center > *\",\n    \".toast\", \".pop:not([hidden])\", \".ctx-menu\", \".compass\", \".hint\", \".np__art img\", \".panel__title\",\n    // A feature's own parts (QUALITY-SWEEP.md § the visual pass): a step before this one sets\n    // `window.__monExtra` to more selectors, and `window.__monMs` to a longer watch than 14 s.\n    ...(window.__monExtra ?? []),\n  ].join(\",\");\n  // The scrollers: the classes that get the app's scrollbar (styles.css § The app's scrollbar).\n  const SCROLL = \".app-scroll, .lib-view, .panel__body, .web, .slot-picker__menu, .ctx-menu__fly, .spane__scroll, .search__scroller, .qcard__list\";\n  const WATCH_MS = window.__monMs ?? 14000;\n  const TELEPORT_PX = 24; // a 300 ms tween at 60 Hz steps ~35 px, but never after a still frame\n  const STILL_PX = 1;\n  // After a jump the box may go on a little (a clip that keeps cropping: the stacked open of\n  // 2026-10-18). Each of the next two steps under this share of the jump counts as staying.\n  const AFTER_SHARE = 1 / 8;\n  const ids = new WeakMap();\n  let next = 0;\n  const idOf = (e) => (ids.has(e) ? ids.get(e) : (ids.set(e, ++next), next));\n  const name = (e) => {\n    const slot = e.closest(\"[data-slot]\")?.dataset.slot;\n    const c = (e.className && e.className.baseVal === undefined ? e.className : e.tagName).toString().split(\" \").filter((x) => x && !x.startsWith(\"pop-\")).slice(0, 2).join(\".\");\n    return (slot ? slot + \":\" : \"\") + (c || e.tagName.toLowerCase());\n  };\n  const hist = new Map();\n  const rows = new Map();\n  const out = (window.__mon = { flash: [], jitter: [], snap: [], teleport: [], rowjump: [], frames: 0 });\n  const t0 = performance.now();\n  const box = (r) => `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)}`;\n  // `inset(a b c d round …)` as px edges; a percent is of the box. Anything else is not a cut.\n  const insetOf = (cs, r) => {\n    const m = /^inset\\(([^)]*)\\)/.exec(cs.clipPath || \"\");\n    if (!m) return null;\n    const parts = m[1].split(/\\s+round\\s+/)[0].trim().split(/\\s+/);\n    const v = (s, of) => (s.endsWith(\"%\") ? (parseFloat(s) / 100) * of : parseFloat(s) || 0);\n    const [t, rr = t, b = t, l = rr] = parts;\n    return { top: r.top + v(t, r.height), right: r.right - v(rr, r.width), bottom: r.bottom - v(b, r.height), left: r.left + v(l, r.width) };\n  };\n  const cut = (a, b) => ({ top: Math.max(a.top, b.top), left: Math.max(a.left, b.left), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });\n  const asBox = (v) => ({ left: v.left, top: v.top, width: Math.max(0, v.right - v.left), height: Math.max(0, v.bottom - v.top) });\n  // The first child whose bottom is under `top` (children in DOM order are in reading order;\n  // a long list is searched by halves).\n  const firstUnder = (kids, top) => {\n    let lo = 0, hi = kids.length - 1, hit = -1;\n    if (kids.length <= 32) {\n      for (let i = 0; i < kids.length; i++) {\n        const r = kids[i].getBoundingClientRect();\n        if (r.height && r.bottom > top + 1) return i;\n      }\n      return -1;\n    }\n    while (lo <= hi) {\n      const mid = (lo + hi) >> 1;\n      if (kids[mid].getBoundingClientRect().bottom > top + 1) (hit = mid), (hi = mid - 1);\n      else lo = mid + 1;\n    }\n    return hit;\n  };\n  const keyed = (e) => e.dataset && (e.dataset.idx ?? e.dataset.id ?? e.dataset.key ?? e.dataset.trackId ?? e.dataset.albumId);\n  // Down from the scroller to the first row in view: a keyed element, a leaf, or a box a row high.\n  const firstRow = (sc, top) => {\n    let n = sc;\n    for (let depth = 0; depth < 8; depth++) {\n      const kids = [...n.children].filter((k) => k.tagName !== \"TEMPLATE\" && k.tagName !== \"STYLE\");\n      const i = firstUnder(kids, top);\n      if (i < 0) return n === sc ? null : { el: n, index: 0, parent: n.parentElement };\n      const k = kids[i];\n      const r = k.getBoundingClientRect();\n      if (keyed(k) !== undefined || !k.children.length || r.height <= 96) return { el: k, index: i, parent: n, h: r.height };\n      n = k;\n    }\n    return { el: n, index: 0, parent: n.parentElement };\n  };\n  const rowKey = (e) => {\n    const k = keyed(e);\n    const t = (e.textContent || \"\").replace(/\\s+/g, \" \").trim().slice(0, 32);\n    return k !== undefined ? `#${k} ${t}` : t || e.tagName.toLowerCase();\n  };\n  const tick = () => {\n    const now = performance.now() - t0;\n    out.frames++;\n    const cache = new Map();\n    const own = (n) => {\n      if (cache.has(n)) return cache.get(n);\n      const cs = getComputedStyle(n);\n      const v = cs.visibility === \"hidden\" || cs.display === \"none\" ? 0 : parseFloat(cs.opacity);\n      cache.set(n, v);\n      return v;\n    };\n    // Where a node's content shows: its own `inset()` and overflow cut, inside its parent's.\n    // A changed `inset()` moves what shows, and rAF reads the frame's own value (an animated\n    // clip-path's computed value is its value now).\n    const view = { top: 0, left: 0, right: innerWidth, bottom: innerHeight };\n    const clips = new Map();\n    const selfCut = (n, r, cs) => {\n      const c = insetOf(cs, r);\n      return c ? cut(r, c) : r;\n    };\n    const inner = (n) => {\n      if (!n || n === document.documentElement) return view;\n      if (clips.has(n)) return clips.get(n);\n      const cs = getComputedStyle(n);\n      const r = n.getBoundingClientRect();\n      let v = inner(n.parentElement);\n      const c = insetOf(cs, r);\n      if (c) v = cut(v, c);\n      if (cs.overflowX !== \"visible\" || cs.overflowY !== \"visible\") v = cut(v, r);\n      clips.set(n, v);\n      return v;\n    };\n    // The part of a box that shows (an approximation: a box that escapes a clipping ancestor\n    // through its containing block still counts as cut).\n    const shown = (e, r) => cut(selfCut(e, r, getComputedStyle(e)), inner(e.parentElement));\n    document.querySelectorAll(SEL).forEach((e) => {\n      const r = e.getBoundingClientRect();\n      if (!r.width || !r.height) return;\n      const vis = asBox(shown(e, r)); // teleport judges what shows; the other checks the box\n      let o = 1;\n      for (let n = e; n && n !== document.documentElement; n = n.parentElement) o *= own(n);\n      const id = idOf(e);\n      let h = hist.get(id);\n      if (!h) hist.set(id, (h = { name: name(e), full: -1, low: null, x: r.left, y: r.top, w: r.width, h: r.height, moved: null, step: Infinity, tp: null, vis: null }));\n      if (h.o !== undefined && o - h.o >= 0.6) out.snap.push([Math.round(now), h.name, +h.o.toFixed(2)]);\n      const oBefore = h.o ?? o;\n      h.o = o;\n      if (o >= 0.98) {\n        if (h.low && now - h.low.t <= 700) out.flash.push([Math.round(h.low.t), h.name, +h.low.o.toFixed(2), Math.round(now - h.low.t)]);\n        h.low = null;\n        h.full = now;\n      } else if (o < 0.85 && h.full >= 0) {\n        if (!h.low || o < h.low.o) h.low = { t: h.low ? h.low.t : now, o };\n      }\n      const dx = r.left - h.x, dy = r.top - h.y;\n      if (h.moved) {\n        if (Math.abs(r.left - h.moved.x) <= 1 && Math.abs(r.top - h.moved.y) <= 1) {\n          if (now - h.moved.t <= 250) out.jitter.push([Math.round(h.moved.t), h.name, Math.round(h.moved.d), Math.round(now - h.moved.t)]);\n          h.moved = null;\n        } else if (now - h.moved.t > 250) h.moved = null;\n      } else if (Math.hypot(dx, dy) >= 3) {\n        h.moved = { t: now, x: h.x, y: h.y, d: Math.hypot(dx, dy) };\n      }\n      // Teleport: one big step of the part that shows, between still frames, shown in both.\n      const seen = vis.width >= 1 && vis.height >= 1 && Math.min(o, oBefore) >= 0.5;\n      const step = !seen || !h.vis ? Infinity\n        : Math.max(Math.abs(vis.left - h.vis.left), Math.abs(vis.top - h.vis.top), Math.abs(vis.width - h.vis.width), Math.abs(vis.height - h.vis.height));\n      if (h.tp) {\n        if (step <= Math.max(STILL_PX, h.tp.d * AFTER_SHARE)) {\n          if (++h.tp.still >= 2) {\n            out.teleport.push([Math.round(h.tp.t), h.name, Math.round(h.tp.d), h.tp.from, h.tp.to]);\n            h.tp = null;\n          }\n        } else h.tp = null;\n      } else if (step >= TELEPORT_PX && step !== Infinity && h.step <= STILL_PX) {\n        h.tp = { t: now, d: step, still: 0, from: box(h.vis), to: box(vis) };\n      }\n      h.step = step;\n      h.vis = seen ? vis : null;\n      h.x = r.left;\n      h.y = r.top;\n      h.w = r.width;\n      h.h = r.height;\n    });\n    // Row jumps: the first row in view of each shown scroller.\n    document.querySelectorAll(SCROLL).forEach((sc) => {\n      const r = sc.getBoundingClientRect();\n      if (!r.width || !r.height) return;\n      const v = inner(sc);\n      let o = 1;\n      for (let n = sc; n && n !== document.documentElement; n = n.parentElement) o *= own(n);\n      if (o < 0.5 || v.bottom - v.top < 8 || v.right - v.left < 8) return;\n      const row = firstRow(sc, v.top);\n      if (!row) return;\n      const id = idOf(sc);\n      const key = rowKey(row.el);\n      const y = v.top - r.top + sc.scrollTop; // the content's y at the visible top\n      const h = rows.get(id);\n      if (!h) return void rows.set(id, { name: name(sc), key, index: row.index, parent: row.parent, y, rowH: row.h || 40, step: Infinity, jp: null });\n      const rowH = Math.max(16, row.h || h.rowH);\n      const far = h.parent === row.parent ? Math.abs(row.index - h.index) >= 3 : key !== h.key;\n      const moved = Math.abs(y - h.y);\n      const changed = key !== h.key || moved > STILL_PX;\n      if (h.jp) {\n        if (!far && moved <= Math.max(STILL_PX, Math.abs(h.jp.dy) * AFTER_SHARE)) {\n          if (++h.jp.still >= 2) {\n            out.rowjump.push([Math.round(h.jp.t), h.name, h.jp.from, h.jp.to, Math.round(h.jp.dy)]);\n            h.jp = null;\n          }\n        } else h.jp = null;\n      } else if (key !== h.key && (far || moved >= 2.5 * rowH) && h.step === 0) {\n        h.jp = { t: now, from: h.key, to: key, dy: y - h.y, still: 0 };\n      }\n      h.step = changed ? 1 : 0;\n      Object.assign(h, { key, index: row.index, parent: row.parent, y, rowH });\n    });\n    if (now < WATCH_MS) requestAnimationFrame(tick);\n  };\n  requestAnimationFrame(tick);\n  return \"monitor armed\";\n})()"
+        },
+        {
+          "click": "#appearance-open",
+          "frames": 32,
+          "strip": true
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "widget stays open",
+          "probe": "!document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "name": "no jumps",
+          "probe": "__mon.frames > 0 && ['flash','snap','teleport','jitter'].every(k=>!__mon[k].length)",
+          "expect": true
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "widget stays open",
+          "probe": "!document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "name": "at rest",
+          "probe": "getComputedStyle(document.querySelector('.appearance-pencil')).transform === 'none'",
+          "expect": true
+        },
+        {
+          "eval": "document.querySelector('#appearance-open[aria-expanded=true],#pin-open[aria-expanded=true],#rewind-open[aria-expanded=true]')?.click()"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        }
+      ]
+    },
+    {
+      "id": "choices",
+      "source": "dev",
+      "size": "max",
+      "kind": "clip",
+      "seconds": 9,
+      "looks": [
+        {
+          "skin": "press",
+          "theme": "lilac"
+        }
+      ],
+      "settings": {
+        "menuMode": "click",
+        "reduceMotion": false
+      },
+      "steps": [
+        {
+          "eval": "document.querySelector('#appearance-open[aria-expanded=true]')?.click()"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "click": "#appearance-open",
+          "frames": 32,
+          "strip": true
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "selected blocks match their menu rows",
+          "probe": "['skin','theme'].every(k=>{\n  const b=document.querySelector('#appearance-'+k);\n  const row=document.querySelector('#appearance-'+k+'-list [aria-checked=true]');\n  return row && b.dataset[k]===row.value && b.textContent.trim()===row.textContent &&\n    b.scrollWidth<=b.clientWidth && b.querySelector('svg').getBoundingClientRect().width>0 &&\n    ['backgroundColor','color','fontFamily','fontSize','borderRadius','padding'].every(p=>getComputedStyle(b)[p]===getComputedStyle(row)[p]);\n})",
+          "expect": true
+        },
+        {
+          "click": "#appearance-theme"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "snap": "themes"
+        },
+        {
+          "name": "DM preview blocks",
+          "probe": "['skin','theme'].every(k=>{const rows=[...document.querySelectorAll('#appearance-'+k+'-list .flyout__item')];return rows.length===6 && rows.filter(r=>r.ariaChecked==='true').length===1 && rows.every(r=>{const dm=document.querySelector('[data-'+k+'-choice='+r.value+']');return r.dataset[k]===r.value && ['backgroundColor','color','fontFamily','borderRadius'].every(p=>getComputedStyle(dm)[p]===getComputedStyle(r)[p])})})",
+          "expect": true
+        },
+        {
+          "click": "#appearance-theme-list [value=black-yellow]"
+        },
+        {
+          "wait": 1100
+        },
+        {
+          "name": "widget stays open",
+          "probe": "!document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "click": "#appearance-skin"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "snap": "skins"
+        },
+        {
+          "click": "#appearance-skin-list [value=metal]"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "name": "widget stays open",
+          "probe": "!document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "name": "selected blocks match their menu rows",
+          "probe": "['skin','theme'].every(k=>{\n  const b=document.querySelector('#appearance-'+k);\n  const row=document.querySelector('#appearance-'+k+'-list [aria-checked=true]');\n  return row && b.dataset[k]===row.value && b.textContent.trim()===row.textContent &&\n    b.scrollWidth<=b.clientWidth && b.querySelector('svg').getBoundingClientRect().width>0 &&\n    ['backgroundColor','color','fontFamily','fontSize','borderRadius','padding'].every(p=>getComputedStyle(b)[p]===getComputedStyle(row)[p]);\n})",
+          "expect": true
+        },
+        {
+          "name": "both picks visible",
+          "probe": "['Metal','Black & Yellow'].every((v,i)=>document.querySelectorAll('.appearance-current')[i].textContent.trim()===v)",
+          "expect": true
+        },
+        {
+          "click": "#appearance-skin"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "click": "#appearance-skin-list [value=metal]"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "widget stays open",
+          "probe": "!document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "click": "#pin-open"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "eval": "document.querySelector('#appearance-open[aria-expanded=true],#pin-open[aria-expanded=true],#rewind-open[aria-expanded=true]')?.click()"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "source": "dev",
+      "size": "max",
+      "kind": "clip",
+      "seconds": 5,
+      "looks": [
+        {
+          "skin": "press",
+          "theme": "lilac"
+        }
+      ],
+      "settings": {
+        "menuMode": "click",
+        "reduceMotion": true
+      },
+      "steps": [
+        {
+          "eval": "document.querySelector('#appearance-open[aria-expanded=true]')?.click()"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "key": "Tab"
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "key": "ArrowDown"
+        },
+        {
+          "name": "next skin",
+          "probe": "document.activeElement.value==='ocean'",
+          "expect": true
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "name": "widget stays open",
+          "probe": "!document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "name": "focus returns",
+          "probe": "document.activeElement.id==='appearance-skin'",
+          "expect": true
+        },
+        {
+          "key": "Tab"
+        },
+        {
+          "key": "ArrowDown"
+        },
+        {
+          "key": "ArrowDown"
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "widget stays open",
+          "probe": "!document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "name": "theme",
+          "probe": "document.documentElement.dataset.theme==='green'",
+          "expect": true
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "name": "back to pencil",
+          "probe": "document.activeElement.id==='appearance-open'",
+          "expect": true
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "name": "still",
+          "probe": "!document.querySelector('#appearance-open svg').getAnimations({subtree:true}).length",
+          "expect": true
+        },
+        {
+          "eval": "window.__surface.set('midi')"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "name": "hidden outside Max",
+          "probe": "!document.querySelector('#appearance-open').offsetWidth",
+          "expect": true
+        },
+        {
+          "eval": "document.querySelector('#appearance-open[aria-expanded=true],#pin-open[aria-expanded=true],#rewind-open[aria-expanded=true]')?.click()"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        }
+      ]
+    },
+    {
+      "id": "hover",
+      "source": "dev",
+      "size": "max",
+      "kind": "clip",
+      "seconds": 5,
+      "looks": [
+        {
+          "skin": "press",
+          "theme": "lilac"
+        }
+      ],
+      "settings": {
+        "menuMode": "hover",
+        "reduceMotion": false
+      },
+      "steps": [
+        {
+          "eval": "document.querySelector('#appearance-open[aria-expanded=true]')?.click()"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "hover": ".drag-region"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "hover": "#appearance-open"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "hover": "#appearance-theme"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "theme list open",
+          "probe": "!document.querySelector('#appearance-theme-list').hidden",
+          "expect": true
+        },
+        {
+          "hover": "#appearance-skin"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "only one list",
+          "probe": "document.querySelectorAll('.appearance-fields [role=menu]:not([hidden])').length===1",
+          "expect": true
+        },
+        {
+          "hover": "#rewind-open"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        },
+        {
+          "eval": "document.querySelector('#appearance-open[aria-expanded=true],#pin-open[aria-expanded=true],#rewind-open[aria-expanded=true]')?.click()"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        }
+      ]
+    },
+    {
+      "id": "small",
+      "source": "dev",
+      "size": "max",
+      "kind": "still",
+      "looks": [
+        {
+          "skin": "press",
+          "theme": "black-yellow"
+        },
+        {
+          "skin": "metal",
+          "theme": "black-yellow"
+        },
+        {
+          "skin": "ocean",
+          "theme": "black-yellow"
+        },
+        {
+          "skin": "cyber",
+          "theme": "black-yellow"
+        },
+        {
+          "skin": "happy",
+          "theme": "black-yellow"
+        },
+        {
+          "skin": "glass",
+          "theme": "black-yellow"
+        }
+      ],
+      "settings": {
+        "menuMode": "click",
+        "surfaceAutoFlip": false,
+        "sizeMax": "495x750"
+      },
+      "steps": [
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "selected blocks match their menu rows",
+          "probe": "['skin','theme'].every(k=>{\n  const b=document.querySelector('#appearance-'+k);\n  const row=document.querySelector('#appearance-'+k+'-list [aria-checked=true]');\n  return row && b.dataset[k]===row.value && b.textContent.trim()===row.textContent &&\n    b.scrollWidth<=b.clientWidth && b.querySelector('svg').getBoundingClientRect().width>0 &&\n    ['backgroundColor','color','fontFamily','fontSize','borderRadius','padding'].every(p=>getComputedStyle(b)[p]===getComputedStyle(row)[p]);\n})",
+          "expect": true
+        },
+        {
+          "click": "#appearance-theme"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "fits",
+          "probe": "['#appearance-panel','#appearance-theme-list','#appearance-open','#pin-open'].every(s=>{const r=document.querySelector(s).getBoundingClientRect();return r.width>0 && r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight})",
+          "expect": true
+        },
+        {
+          "name": "window controls",
+          "probe": "innerWidth===495 && document.querySelector('.lights').getBoundingClientRect().right<=innerWidth && document.querySelector('#compass-open').offsetWidth>0",
+          "expect": true
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "name": "closed",
+          "probe": "document.querySelector('#appearance-panel').hidden && !document.querySelector('#appearance-panel').querySelector('[role=menu]:not([hidden])')",
+          "expect": true
+        }
+      ]
+    }
+  ]
+}

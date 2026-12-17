@@ -76,6 +76,7 @@ import { initQueuePersist } from "./queue-persist";
 import { initUpdater } from "./updater";
 import { initUpdatesButton } from "./updates-btn";
 import { initRewindButton } from "./rewind-btn";
+import { initAppearanceWidget } from "./appearance-widget";
 import { initPin } from "./pin";
 import { initNetwork } from "./net";
 import { initDonateButton } from "./donate-btn";
@@ -643,6 +644,7 @@ window.addEventListener("DOMContentLoaded", () => {
   later.push(["initUpdater", () => initUpdater()]); // RELEASE.md §6: scheduled checks per Settings › Updates
   later.push(["initUpdatesButton", () => initUpdatesButton()]); // the Max title bar's updates button (docs/features/UpdatesButton.md)
   later.push(["initRewindButton", () => initRewindButton()]); // the Max title bar's Rewind button (docs/features/listening-time.md)
+  later.push(["initAppearanceWidget", initAppearanceWidget]);
   later.push(["initNetwork", () => initNetwork()]); // the Max title bar's Network button (docs/features/speedtest.md)
   later.push(["initDonateButton", () => initDonateButton()]); // the Max title bar's Donate button (docs/features/donate.md)
   // Warm MusicKit + the DRM module under the launch cover, as the window shows, so the
@@ -739,7 +741,8 @@ window.addEventListener("DOMContentLoaded", () => {
     // bar pushes the window buttons off the right end of the title bar (2026-09-18). Mini and
     // Midi force it too (his call, 2026-10-11): the title bar needs the room to drag the
     // window. So the setting decides Max only.
-    const shrinkMode = () => setting("volumeShrink") || isNarrowWindow() || currentSurface() !== "max";
+    let tightMax = false;
+    const shrinkMode = () => tightMax || setting("volumeShrink") || isNarrowWindow() || currentSurface() !== "max";
     const hoverMode = () => setting("menuMode") === "hover";
     const isGrown = () => volPill.classList.contains("is-grown");
     const held = () => slider.dragging || volAirplay?.getAttribute("aria-expanded") === "true";
@@ -785,9 +788,33 @@ window.addEventListener("DOMContentLoaded", () => {
       volRoot.classList.toggle("vol--shrink", shrinkMode());
       if (!shrinkMode()) shrinkNow();
     };
-    applyShrink();
+    // In Max, make room for the window buttons. Measure the full name even in
+    // DM mode and the volume slot independently of its grow animation.
+    const bar = volRoot.closest<HTMLElement>(".titlebar")!;
+    const fullName = bar.querySelector<HTMLElement>(".app-title__full")!;
+    const initials = bar.querySelector<HTMLElement>(".app-title__short")!;
+    const spacer = bar.querySelector<HTMLElement>(".drag-region")!;
+    const right = volRoot.parentElement!;
+    const fitTitle = () => {
+      let short = false;
+      tightMax = false;
+      if (currentSurface() === "max") {
+        const style = getComputedStyle(bar);
+        const extra = initials.offsetWidth ? fullName.offsetWidth - initials.offsetWidth : 0;
+        const fixed = spacer.offsetLeft + extra + right.offsetWidth - volRoot.offsetWidth
+          + parseFloat(style.paddingRight);
+        const room = bar.clientWidth - fixed;
+        tightMax = room < parseFloat(style.getPropertyValue("--vol-pill-grown-w"));
+        short = room < parseFloat(style.getPropertyValue("--vol-pill-w"));
+      }
+      bar.classList.toggle("is-short-title", short);
+      applyShrink();
+    };
+    const titleSize = new ResizeObserver(fitTitle);
+    for (const el of [bar, fullName, right]) titleSize.observe(el);
+    fitTitle();
     onNarrowChange(() => applyShrink()); // the window crossed the thin edge, either way
-    onSurfaceChange(() => applyShrink()); // into Max or out of it
+    onSurfaceChange(fitTitle);
     onSettingsChange((k) => {
       if (k === "volumeShrink") applyShrink();
       if (k === "menuMode" && !hoverMode()) shrinkSoon();

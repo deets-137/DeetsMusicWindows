@@ -14,7 +14,7 @@ sources: [src/styles/palette.css, src/styles/themes.css, src/styles/skin.css]
 |---|---|---|
 | Palette (raw paints) | palette.css | 83 |
 | Theme (color roles) | themes.css | 73 roles · 6 themes (lilac, green, sepia, moonlight, black-yellow, black-red) |
-| Skin (everything else) | skin.css base block | 857 tokens · overrides: vanilla 4, press 71, ocean 46, glass 73, cyber 69, metal 68, happy 48 |
+| Skin (everything else) | skin.css base block | 859 tokens · overrides: vanilla 4, press 71, ocean 46, glass 73, cyber 69, metal 68, happy 48 |
 
 ## Theme roles
 
@@ -248,6 +248,8 @@ The base block is Vanilla. *Overridden by* lists the skins that set their own va
 | `--updates-roll-y` | `22px` | — | how far an arrow travels: out of the glyph's box |
 | `--rewind-top-btn-size` | `var(--traffic-size)` | — | The Rewind button and panel (docs/features/listening-time.md): the updates button's family. |
 | `--rewind-top-flip` | `var(--compass-spin)` | — | the hourglass's half turn: the Compass needle's turn |
+| `--appearance-wiggle` | `15deg` | — | pencil turns around its tip |
+| `--appearance-turn` | `var(--compass-spin)` | — |  |
 | `--rewind-top-panel-w` | `var(--quick-panel-w)` | — | the cog's panel family: one width |
 | `--rewind-top-panel-pad` | `var(--quick-panel-pad)` | — |  |
 | `--rewind-top-chip-radius` | `var(--sound-chip-radius)` | — | the panel chip family (UI-ARCHITECTURE.md §2a) |
@@ -1177,6 +1179,7 @@ reader is a token nothing uses.
 | `--updates-bar-fill` | `0.2s linear` | — | styles/updates.css |
 | `--updates-roll` | `0.42s cubic-bezier(0.34, 1.26, 0.64, 1)` | — | styles/skin.css, updates-btn.ts |
 | `--rewind-top-flip` | `var(--compass-spin)` | — | styles/rewind-top.css |
+| `--appearance-turn` | `var(--compass-spin)` | — | styles/appearance-widget.css |
 | `--donate-turn` | `0.72s cubic-bezier(0.34, 1.26, 0.64, 1)` | — | donate-btn.ts |
 | `--donate-fill-slide` | `var(--dur-spin) var(--ease-ui)` | — | styles/donate.css |
 | `--net-drive` | `var(--updates-roll)` | — | net.ts |

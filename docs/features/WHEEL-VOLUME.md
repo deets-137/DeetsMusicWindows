@@ -69,7 +69,9 @@ updated: 2026-11-01
   width will cover gets `data-vol-under="on"`, which fades it out on the grow's own time
   (`--vol-grow`) and takes its clicks away. On shrink it goes to `"off"` and fades back. A
   button whose panel is open (`aria-expanded="true"`) stays, and so does every open panel.
-- The full bar in Max (*Shrink volume bar* off) keeps its place in the row, as before.
+- In Max with *Shrink volume bar* off, keep the full bar while it fits. When
+  space runs out, use the small pill first. If the window buttons still need
+  room, show DM. Widening the window restores the full name first.
 
 ## 4. The log
 One `wheel:volume` line in the `diag` ring per gesture (`note: "start"`), and one more if it

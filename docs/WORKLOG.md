@@ -6,6 +6,32 @@ updated: 2026-12-16
 ---
 # DeetsMusic — Work log
 
+## 2026-12-16 — Selected Appearance blocks
+
+- The Skin and Theme buttons show their selected DM menu blocks with
+  dropdown arrows. [Handoff](HANDOFF.md) records the next editor work.
+
+## 2026-12-16 — Appearance pencil and choice blocks
+
+- The pencil now turns 15° each way around its tip. The line stays still.
+  Skin and Theme use the DM menu's preview blocks, hover ring and active dot.
+
+## 2026-12-16 — Appearance in Max
+
+- The [pencil](ideas/customization-widget.md) between Rewind and Pin opens
+  Appearance. Skin and Theme use the existing hand picks. Each pick closes
+  its list and leaves the panel open. Compass can open it too.
+- [Dev checks](ops/checks/appearance-widget.mjs) cover the pencil, rapid
+  clicks, hover, keyboard, reduced motion, changing surface, picking the
+  same skin and the smallest Max window. The palette editor is still planned.
+- In Max, shrink the volume bar before changing the title to DM. Verified
+  the window controls and widget at 495 × 750 with automatic switching off
+  in all six selectable skins. With switching on, Max normally changes to
+  Midi below 780 wide or 745 tall.
+- Four clicks 740 ms apart each completed the pencil motion. The spring
+  reached +6.1° and −6.3°. At 16 px the tip moves less than a pixel from
+  rest. The full switch to Metal exceeded 50 ms per frame under load.
+
 ## 2026-12-16 — Last.fm release note
 
 - Made the approved [release note](ops/RELEASE-NOTES.md) a visible draft.

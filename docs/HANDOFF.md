@@ -110,6 +110,12 @@ extension's icons are LANCZOS resizes of the same file.
 
 ## Open now
 
+**Resume [Appearance in Max](ideas/customization-widget.md) · 2026-12-16.**
+The pencil and both selectors are built. Next decide how to handle unfinished
+drafts and recover unreadable colors. Add Custom theme inside the widget with
+live preview, Apply and Cancel. Keep palette edits separate from skin and theme
+picks. Test small Max and larger text before considering a card.
+
 **Next release · Last.fm pause.** Replace the draft heading above 1.5.3 in
 [release notes](ops/RELEASE-NOTES.md) with the chosen version and release date
 when setting the version. Keep Start open and Show after update. App reads
@@ -726,7 +732,11 @@ complete.
 - **The agent's "Later" list** ([AGENT.md §7](integrations/AGENT.md)): the installer PATH entry,
   `artist:` ids for `play`, durable history as a second history source, a small-model test of
   `mcp --small`.
-- [Customization widget](ideas/customization-widget.md) replaces the Skinz card plan. Start in Max with live preview and Apply or Cancel. Check space before considering a card.
+- [Appearance in Max](ideas/customization-widget.md) · The pencil between Rewind and Pin
+  opens the widget. Skin and Theme show the selected DM preview blocks side by side.
+  A pick takes effect immediately and closes only its list. The pencil turns 15° each
+  way around its tip. The line stays still. See `src/appearance-widget.ts` and
+  [dev checks](ops/checks/appearance-widget.mjs).
 - **Designed, not built:** a second
   Search card ([SECOND-SEARCH.md](features/SECOND-SEARCH.md)),
   Layout ([LAYOUT.md](features/LAYOUT.md)), Backup

@@ -1,0 +1,30 @@
+/* Rewind panel with the DM menu's preview blocks. Keep room for Black & Yellow. */
+.appearance-fields {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: var(--space-2);
+}
+.appearance-fields label { display: block; color: var(--subtext); margin-bottom: var(--space-1); }
+.appearance-fields .rewind-top__view { display: flex; flex-direction: column; }
+.appearance-current { flex: 1; }
+/* The arrow takes the place of the menu's selection dot. */
+.appearance-current::after { display: none; }
+.appearance-current[aria-expanded="true"] .rewind-top__caret { transform: rotate(180deg); }
+.appearance-fields .rewind-top__pop:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  min-width: max(100%, var(--menu-min-w));
+  width: max-content;
+  border-radius: var(--radius-panel);
+}
+/* The tip is the bottom left of the pencil path, where the ink starts. */
+.appearance-pencil { transform-box: fill-box; transform-origin: left bottom; }
+:root:not([data-motion="reduced"]) #appearance-open .is-writing {
+  animation: appearance-write var(--appearance-turn);
+}
+@keyframes appearance-write {
+  25% { transform: rotate(var(--appearance-wiggle)); }
+  65% { transform: rotate(calc(-1 * var(--appearance-wiggle))); }
+}

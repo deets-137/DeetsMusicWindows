@@ -6,6 +6,18 @@ updated: 2026-12-16
 ---
 # Customization widget for Max
 
+## Appearance in Max
+
+> **Part:** built · 2026-12-16
+
+The pencil between Rewind and Pin opens **Appearance**. Compass also opens
+it in Max. Skin and Theme sit side by side. A pick closes its list and
+keeps the panel open. Escape closes the list first, then the panel.
+Each list uses the DM menu's preview blocks and selection dot. Each button
+shows the selected block with a dropdown arrow in place of the dot. The pencil
+turns 15° each way around its tip over 420 ms on click. The line stays still.
+Reduced motion keeps both still. See `src/appearance-widget.ts`. The editor below is still planned.
+
 Change the look of the player while you can still see your music. A **skin**
 sets shapes, type and motion. A **theme** sets colors. A **role** is the job
 of one color, such as Background or Headings.
@@ -14,18 +26,20 @@ of one color, such as Background or Headings.
 
 ![Original sketch of a tilted pencil touching a wavy line](../assets/customization-pencil.png)
 
-- Use the pencil and line as the button for a Max widget. On click, give
-  both a small wiggle. Keep the icon still with reduced motion.
+- Use the pencil and line as the button for a Max widget. On click, move
+  only the pencil. Keep the icon still with reduced motion.
 - Let the listener select a skin and a theme independently.
 - Include a **Custom theme** button. Let the listener change individual
   colors with a dropdown color picker or a hex code.
 
 The sketch gives the shape. The app supplies the icon color and motion tokens.
-Placement, labels and motion values are open.
+The first section records the chosen placement, labels and motion. As Max
+narrows, the volume bar shrinks first. Then the app title changes to DM.
 
 ## What exists
 
-The player has seven skins and six themes. Select them through `pickLook`
+The player offers six skins and six themes. It can also load a saved Vanilla
+skin. Select the look through `pickLook`
 in `src/look.ts` so the widget follows the same rules as the menu. Read the
 look on screen, since a schedule can override the saved choice in `deets.settings`.
 Max limits where the widget opens. The player shares its look across window sizes.

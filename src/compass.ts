@@ -59,6 +59,7 @@ import { openQuickPanel } from "./quick-panel";
 import { openUpdatesPanel } from "./updates-btn";
 import { openUpdateCard } from "./update-card";
 import { openRewindPanel } from "./rewind-btn";
+import { openAppearanceWidget } from "./appearance-widget";
 import { windowPinned, openPinPanel, unpin } from "./pin";
 import { openNetworkPanel } from "./net";
 import { openDonatePanel } from "./donate-btn";
@@ -371,6 +372,8 @@ function places(all: boolean, typed: CardShape | null = null, plain = false): Ro
   // The Rewind panel (docs/features/listening-time.md): Max only, as its button.
   if (currentSurface() === "max")
     rows.push({ group: "Places", title: "Listening today", sub: "The Rewind panel: today's minutes, Top Listens, SOTD", aliases: ["top listens", "minutes listened", "most played"], run: () => void openRewindPanel() });
+  if (currentSurface() === "max")
+    rows.push({ group: "Places", title: "Appearance", sub: "Choose a skin and a theme", aliases: ["customize", "pencil", "look"], run: openAppearanceWidget });
   // The Network panel (docs/features/speedtest.md): Max only, as its button.
   if (currentSurface() === "max")
     rows.push({ group: "Places", title: "Network", sub: "How steady the connection has been, and a speed test", aliases: ["speed test", "internet", "wifi", "ping", "connection", "packet loss"], run: () => openNetworkPanel() });
