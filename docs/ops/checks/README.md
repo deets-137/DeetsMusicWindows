@@ -2,7 +2,7 @@
 status: sop
 desk_test: none
 sources: [docs/ops/checks/sound-cap.mjs, scripts/shots.mjs, docs/ops/checks/rewind-sweep.mjs, docs/ops/checks/rewind-data.mjs, docs/ops/checks/sweep-helpers.mjs, docs/ops/checks/sweep-read.mjs, scripts/readability.mjs, docs/ops/checks/readability.mjs, docs/ops/checks/readability-sheet.mjs, scripts/webview-eval.mjs, docs/ops/checks/drop.mjs, docs/ops/checks/license-fail.mjs, docs/ops/checks/smooth.mjs, docs/ops/checks/smooth-monitor.js, docs/ops/checks/mb-support-probe.mjs, docs/ops/checks/lastfm-refresh-probe.mjs, docs/ops/checks/album-sum-probe.mjs, docs/ops/checks/cpu-split.ps1, docs/ops/checks/spin-rate.ps1, docs/ops/checks/page-sample.mjs, docs/ops/checks/ipc-timing.mjs, docs/ops/checks/refresh-hint.mjs, docs/ops/checks/spin-fps.mjs, docs/ops/checks/spotify-probe.ps1, docs/ops/checks/smtc-thumb.ps1, docs/ops/checks/fetch-wrap.mjs, docs/ops/checks/layers.mjs, docs/ops/checks/playlist-sort.mjs, docs/ops/checks/now-mark.mjs, docs/ops/checks/forward-click.mjs, docs/ops/checks/forward-swap.mjs]
-updated: 2026-10-19
+updated: 2026-12-16
 ---
 # Checks — the archive of re-runnable test scripts
 
@@ -38,6 +38,7 @@ version apart; `--vs "--token=value"` runs a variant beside the first (SHOTS.md 
 
 | File | Kind | What it checks | Desk test | Made |
 |---|---|---|---|---|
+| [lastfm-paused.json](lastfm-paused.json) | shots list (dev source) | Cached and expired facts, Stats, Song Credits, playlist reconnect, Playback and scrobbling controls with reads paused | [LISTENERS.md](../../features/LISTENERS.md) | 2026-12-16 |
 | [space-play-pause.json](space-play-pause.json) | shots list (dev source) | Play/Pause on Space with real keys and clicks: Off, Space presses a clicked Next again; On, Space pauses and plays after a click on Next and on a focused Library row, types a space in the Search field and the Compass, and a held Space (repeats) toggles nothing. A list must be playing first | [COMPASS.md §5](../../features/COMPASS.md) | 2026-11-16 |
 | [compass-apple.json](compass-apple.json) | shots list (dev source) | Apple Music in the Compass, the 9 desk-test steps: the … chip, the count, Tab to the chip, no call under 3 letters or for a sum or a command, one call when typed fast, the Search card's cache, Enter on an album, Ctrl+Enter on a song (plays it), a failed call (forced), a close during the pause. Counts `catalog_search` calls. A term asked once is cached for the app session: restart the dev app (or change the terms) before a rerun | [COMPASS.md §2e](../../features/COMPASS.md) | 2026-11-16 |
 | [restricted-fake.js](restricted-fake.js) | page hook (dev app, `webview-eval`) | MusicKit refuses chosen songs with CONTENT_RESTRICTED, on a load and on its own advance, so the restricted-song paths run on an Apple ID that allows explicit songs | [QUEUE.md § Restricted songs](../../features/QUEUE.md) | 2026-11-16 |

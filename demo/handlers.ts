@@ -593,6 +593,7 @@ const H: Record<string, Handler> = {
   play_events_since: (a) => store.events.filter((e) => e.startedTs >= Number(a?.sinceTs ?? 0)).map(({ id: _id, ...e }) => e),
   playlist_names: () => ({}),
   play_counts: () => Object.entries(store.plays).map(([id, p]) => ({ id, ...p })),
+  lastfm_reads_enabled: () => true,
   lastfm_heard: () => false,
   lastfm_listen_counts: () => ({}),
   lastfm_artist_top: () => [],

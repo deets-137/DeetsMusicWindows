@@ -3,9 +3,13 @@ status: shipped
 shipped_in: 0.29.0
 desk_test: passed 2026-10-17
 sources: [src/filter-eval.ts, src/filters.ts, src/filter-panel.ts, src/cond-editor.ts, src/rules-eval.ts, src/rulez-words.ts, src/rulez-card.ts, src/library-card.ts, src/collection-card.ts, src/playlists-card.ts, src/compass.ts, src/suggest.ts, src/rewind.ts, src/playlist-refresh.ts, src-tauri/src/filter.rs, src-tauri/src/playlists.rs, src-tauri/src/query.rs, tests/filter-eval.test.ts]
-updated: 2026-11-01
+updated: 2026-12-16
 ---
 # Filter rules — a rule that picks songs
+
+> **[Last.fm access](../integrations/LASTFM.md#api-access-since-2026-12-01).** Filters use saved listener counts. Fresh counts
+> require Pro for the API key owner. A song with no saved count has an
+> unknown value, even if the lookup failed with error 33.
 
 > **Part:** built · 2026-10-16 · committed (3a9d3bf), desk test passed 2026-10-17 (§14.4, his). §14 is the as-built
 > record: where it differs from §1–§13, §14 is the code. The playlist page's own place for

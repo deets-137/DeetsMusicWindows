@@ -2,7 +2,7 @@
 status: sop
 desk_test: none
 sources: []
-updated: 2026-11-05
+updated: 2026-12-16
 ---
 # Release notes
 
@@ -47,6 +47,19 @@ publisher (Aditya Sundaram); the box offered Cancel and **Delete ▾**, and the 
 worked. Copy 0.6.0's Installing lines until a browser download of a new version shows no warning. Only the text above the
 first `###` reaches the update offer and the website, so the Installing lines are for a
 download page. Older entries stay as written: they were true for their version.
+
+## Next release (draft)
+
+**Last.fm lookups temporarily paused.** Last.fm now requires a paid subscription for apps
+to retrieve listening statistics and music information. Previously saved information remains
+available for up to 30 days. Scrobbling continues as usual. You do not need to purchase a
+subscription.
+
+### Start open
+
+Last.fm lookups temporarily paused
+
+### Show after update
 
 ## 1.5.3 — 2026-12-04
 

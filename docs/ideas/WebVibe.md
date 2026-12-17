@@ -6,6 +6,11 @@ updated: 2026-12-16
 ---
 # Web vibe: Last.fm tags in the playlist web
 
+> **[Last.fm access](../integrations/LASTFM.md#api-access-since-2026-12-01).** Fresh tag weights and tag results require Pro
+> for the API key owner. On error 33, keep the existing credit web usable.
+> Exclude failed reads from the scoring tests. Missing data cannot establish
+> that two songs share no tags.
+
 > **An idea, opened 2026-11-11** from the owner's ask: "Can we talk theory on the web including
 > last.fm tags to align the vibe of the music more?" **§2 is what he decided and is fixed.** The
 > remaining mechanics are proposals. Nothing here is built. Do not tell a user the

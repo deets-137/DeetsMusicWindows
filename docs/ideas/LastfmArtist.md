@@ -6,6 +6,11 @@ updated: 2026-12-16
 ---
 # Last.fm on the artist view — top tracks and similar artists
 
+> **[Last.fm access](../integrations/LASTFM.md#api-access-since-2026-12-01).** The key owner needs Pro for all three calls.
+> The first five names share a paid read. Older cached facts lack those
+> names. Test error 33 separately from an empty list and keep Apple’s
+> artist page and Popular order available.
+
 **Next build, first stage · 2026-12-16.** Aditya chose Artist before
 [Tags](LastfmTags.md) and [Web Vibe](WebVibe.md). Similar artist navigation
 and a visible Last.fm ranking remain unbuilt. The play counts already use
@@ -58,7 +63,7 @@ Probed live 2026-10-12 with Pat Kalla & Le Super Mojo (LISTENERS.md §6.0).
 | `artist.getInfo` → `similar` | five similar artists | name, url, image (Last.fm's placeholder image, not a real photo). Already fetched for the facts box; **not stored** today |
 | `artist.getSimilar` | up to 100 similar artists with a `match` score 0–1 | one more call per artist; the five from `getInfo` are its top five |
 
-Both work with the API key alone (no user session). Both ride the same signed POST and the
+These calls need no listener session. They use the same signed POST and the
 same month-long cache idea as the facts box.
 
 ## 2. What each could do in the app (the mechanics, not the UI)

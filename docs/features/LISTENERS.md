@@ -3,15 +3,34 @@ status: shipped
 shipped_in: 0.27.0
 desk_test: passed 2026-10-13
 sources: [src-tauri/src/lastfm.rs, src/listeners.ts, src/listen-pill.ts, src/lastfm-names.ts, docs/ops/checks/listen-pill.mjs, docs/ops/checks/song-forms-probe.mjs, src-tauri/src/lib.rs, src/now-playing-card.ts, src/settings-store.ts, src/info-box.ts, src/hero-slide.ts, src/media-levels.ts, src/present.ts, src/notes-order.ts, src/info-box-menu.ts]
-updated: 2026-11-05
+updated: 2026-12-16
 ---
 # Listeners — how rare a song is, from Last.fm
+
+> **Access since 2026-12-01.** Fresh counts, tags, wiki text, tour status and top
+> tracks require [Pro on the API key owner's account](../integrations/LASTFM.md#api-access-since-2026-12-01).
+> Existing cache entries can still supply facts. Both the batch request and the
+> single-song fallback require Pro. Neither can recover from error 33.
 
 > **Built 2026-10-12.** The read side (§3) and the badge on Now Playing (§4, his design) are
 > built, in 0.27.0; the desk test (§4.3) passed 2026-10-13. §4 is the as-built record: where it disagrees with §1–§3,
 > it is the code. **§8, the song facts box on the Song Credits page, is BUILT 2026-10-17
 > (every fork his); its desk test passed the same day (§8.10, run by Claude). §8.7 is the
 > as-built record.**
+
+### Paused reads (built 2026-12-16)
+
+The [signed switch](../integrations/LASTFM.md#pausing-and-restoring-lookups)
+starts off. Settings › Playback explains the pause above Show play counts.
+Keep the listener's settings. Use SQLite for up to 30 days from the original
+fetch. Do not renew a timestamp on a cache hit. The row pills skip the artist
+batch, song fallback and retry timer on a miss. Presentation shows the saved
+timestamp without polling. Apple notes remain available when selected.
+When About is the only section, the song and album boxes take one row
+below the cover. Beside the cover the note starts at the top of the full-height box.
+Library filters and Rulez keep using historical counts, including older rows.
+The pause does not delete anything. Account and scrobbling are independent.
+
 
 **Terms**
 - **Listeners:** the number of distinct Last.fm users who have scrobbled a song at least once.
@@ -29,16 +48,14 @@ and commercial use needs a paid license. Apple gives third parties no play count
 0 to 100 popularity score is behind the parked Spotify integration (PROVIDERS.md).
 
 **Last.fm, his call.** `track.getInfo` returns `listeners` and `playcount` per song. The
-app already holds a Last.fm API key ([LASTFM.md](../integrations/LASTFM.md) §2), so there is no
-new secret, no new account, and no new terms: Last.fm's non-commercial terms already cover
-the app. The data skews to Last.fm's scrobbling users, but it covers every genre and is the
-only open source of distinct-listener counts.
+app uses the same key as scrobbling ([LASTFM.md](../integrations/LASTFM.md) §2).
+The counts describe Last.fm users who scrobble across genres.
 
 ## 2. The call
 
 | Call | When | Parameters | Needs |
 |---|---|---|---|
-| `track.getInfo` | A song's counts are asked for and the cache has none under a month old | `artist`, `track`, `autocorrect=1` | the API key only; no session, so it works before the user connects an account |
+| `track.getInfo` | A song's counts are asked for and the cache has none under a month old | `artist`, `track`, `autocorrect=1` | Pro for the key owner. No listener session required. |
 
 It rides the same signed POST as every Last.fm call (`call` in lastfm.rs): Last.fm ignores
 `api_sig` on a method that needs none, and one code path keeps the timeout, the user agent and
@@ -173,7 +190,7 @@ under both. The Search artist view gets the same box.
 `stats.listeners` 2,648 and `stats.playcount` 11,005 (all time); `tags.tag` five names
 (*funk*, *World Music*, *Pat Kalla*, *groove*, *worldwide groove*); `ontour` 0 or 1; `url`;
 five `similar` artists (dropped today, ideas/LastfmArtist.md); a `bio` (not read). It needs
-the API key only, like the song call.
+a key whose owner has Pro, like the song call.
 
 ### 6.1 How it is built
 
@@ -734,7 +751,7 @@ What it says:
 
 ### 9.2 What it costs
 
-- **Money:** none. The Last.fm API is free under a non-commercial key (ours). Last.fm publishes
+- **Subscription:** the key owner needs active Last.fm Pro. Last.fm publishes
   no daily quota. Last.fm asks for at most about **5 calls a second per IP address, averaged over 5
   minutes**. Each user's app calls from that user's own address, so one user's albums never
   share the limit with another's.

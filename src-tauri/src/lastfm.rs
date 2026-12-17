@@ -103,6 +103,101 @@ fn available() -> bool {
     API_KEY.is_some() && API_SECRET.is_some()
 }
 
+// Access to metadata is independent of the listener's session and send queue.
+// Start closed. Only an updater-signed, purpose-specific value can open it.
+#[derive(Deserialize, Debug, PartialEq)]
+#[serde(deny_unknown_fields)]
+struct ReadGrant {
+    #[serde(rename = "deetsmusicLastfmReads")]
+    enabled: bool,
+    revision: u64,
+}
+
+#[derive(Default)]
+struct ReadAccess {
+    revision: u64,
+    enabled: bool,
+    refused: bool,
+}
+
+impl ReadAccess {
+    fn apply(&mut self, grant: Option<ReadGrant>) {
+        let Some(g) = grant else {
+            self.enabled = false;
+            return;
+        };
+        if g.revision == 0 || g.revision < self.revision {
+            return;
+        }
+        if g.revision > self.revision {
+            self.revision = g.revision;
+            self.refused = false;
+        }
+        self.enabled = g.enabled && !self.refused;
+    }
+
+    fn refused(&mut self, revision: u64) {
+        if self.revision == revision {
+            self.refused = true;
+            self.enabled = false;
+        }
+    }
+}
+
+static READS: Mutex<ReadAccess> = Mutex::new(ReadAccess { revision: 0, enabled: false, refused: false });
+
+fn read_grant(value: &serde_json::Value) -> Option<ReadGrant> {
+    verify_grant(value, crate::velo::PUBKEY)
+}
+
+fn verify_grant(value: &serde_json::Value, public_key: &str) -> Option<ReadGrant> {
+    let payload = value.get("payload")?.as_str()?;
+    let sig = value.get("sig")?.as_str()?;
+    if payload.len() > 256 || sig.len() > 1536 {
+        return None;
+    }
+    crate::velo::verify_with(public_key, payload.as_bytes(), sig).ok()?;
+    serde_json::from_str(payload).ok()
+}
+
+fn update_reads(change: impl FnOnce(&mut ReadAccess)) {
+    let mut access = READS.lock_or_recover();
+    let before = access.enabled;
+    change(&mut access);
+    if before != access.enabled {
+        if let Some(app) = APP.get() {
+            let _ = app.emit("lastfm-reads", access.enabled && available());
+        }
+    }
+}
+
+pub(crate) fn configure_reads(value: &serde_json::Value) {
+    let grant = read_grant(value);
+    update_reads(|access| access.apply(grant));
+}
+
+#[tauri::command]
+pub fn lastfm_reads_enabled() -> bool {
+    available() && READS.lock_or_recover().enabled
+}
+
+fn exempt(method: &str) -> bool {
+    matches!(method, "auth.getToken" | "auth.getSession" | "auth.getMobileSession"
+        | "track.scrobble" | "track.updateNowPlaying" | "track.removeNowPlaying")
+}
+
+fn authorize(method: &str, gate: &Mutex<ReadAccess>) -> Result<Option<u64>, CallError> {
+    if exempt(method) {
+        return Ok(None);
+    }
+    let access = gate.lock_or_recover();
+    if access.enabled {
+        Ok(Some(access.revision))
+    } else {
+        Err(CallError::Net("Last.fm lookups paused".into()))
+    }
+}
+
 fn now_ms() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0)
 }
@@ -163,6 +258,7 @@ fn sign(params: &[(String, String)]) -> String {
 /// One signed POST. Every method we use is signed (auth, now playing, scrobble).
 async fn call(method: &str, mut params: Vec<(String, String)>) -> Result<serde_json::Value, CallError> {
     let Some(key) = API_KEY else { return Err(CallError::Net("no API key in this build".into())) };
+    let read_revision = authorize(method, &READS)?;
     params.push(("method".into(), method.into()));
     params.push(("api_key".into(), key.into()));
     let sig = sign(&params);
@@ -185,6 +281,9 @@ async fn call(method: &str, mut params: Vec<(String, String)>) -> Result<serde_j
     let status = resp.status().as_u16();
     let json: serde_json::Value = resp.json().await.map_err(|_| CallError::Net(format!("HTTP {status}, not JSON")))?;
     if let Some(code) = json.get("error").and_then(as_int) {
+        if let (33, Some(revision)) = (code, read_revision) {
+            update_reads(|access| access.refused(revision));
+        }
         let msg = json.get("message").and_then(|m| m.as_str()).unwrap_or("").to_string();
         return Err(CallError::Api(code, msg));
     }
@@ -751,6 +850,11 @@ fn max_age(asked: Option<i64>) -> i64 {
     asked.map_or(LISTENERS_TTL_MS, |a| a.clamp(MIN_MAX_AGE_MS, LISTENERS_TTL_MS))
 }
 
+// UI cache only. The Library filter reads historical listener counts directly.
+fn displayable(fetched_at: i64, now: i64) -> bool {
+    fetched_at > now - LISTENERS_TTL_MS
+}
+
 pub fn init_tables(conn: &rusqlite::Connection) -> rusqlite::Result<()> {
     conn.execute_batch(
         "CREATE TABLE IF NOT EXISTS listen_counts (
@@ -924,9 +1028,15 @@ pub async fn lastfm_listeners(
     if let Some(c) = hit {
         let unfed = facts == Some(true) && c.state == "have" && c.tags.is_none();
         let old_form = forms.len() > 1 && c.fetched_at < FORMS_SINCE_MS;
+        if !lastfm_reads_enabled() {
+            return Ok((displayable(c.fetched_at, now_ms()) && !old_form).then_some(c));
+        }
         if now_ms() - c.fetched_at < max_age(max_age_ms) && !unfed && !old_form {
             return Ok(Some(c));
         }
+    }
+    if !lastfm_reads_enabled() {
+        return Ok(None);
     }
     // Track not found: an answer, cached like one.
     let mut count = ListenCount { state: "none", listeners: 0, playcount: 0, url: None, tags: None, wiki: None, fetched_at: now_ms() };
@@ -956,7 +1066,9 @@ pub async fn lastfm_listeners(
 
 /// A song row's pill (LISTENERS.md §10): the kept counts of many songs in one read, no call.
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct KeptCount {
+    fetched_at: i64,
     state: String,
     listeners: i64,
     playcount: i64,
@@ -971,13 +1083,14 @@ pub async fn lastfm_listen_counts(ids: Vec<String>, two_forms: Vec<String>, app:
     crate::db_thread::run(&app, move |db| {
         let conn = db.lock();
         let mut read = conn
-            .prepare_cached("SELECT state, listeners, playcount FROM listen_counts WHERE track_id = ?1 AND fetched_at >= ?2")
+            .prepare_cached("SELECT state, listeners, playcount, fetched_at FROM listen_counts WHERE track_id = ?1 AND fetched_at > ?2")
             .map_err(|e| e.to_string())?;
         let mut out = HashMap::new();
         for id in ids {
             let since = if two_forms.contains(&id) { month.max(FORMS_SINCE_MS) } else { month };
             let row = read.query_row(rusqlite::params![id, since], |r| {
                 Ok(KeptCount {
+                    fetched_at: r.get(3)?,
                     state: r.get(0)?,
                     listeners: r.get::<_, Option<i64>>(1)?.unwrap_or(0),
                     playcount: r.get::<_, Option<i64>>(2)?.unwrap_or(0),
@@ -1008,7 +1121,7 @@ pub struct TopTrack {
 #[tauri::command]
 pub async fn lastfm_artist_top(artist: String) -> Result<Vec<TopTrack>, String> {
     let artist = artist.trim().to_string();
-    if API_KEY.is_none() || artist.is_empty() {
+    if !lastfm_reads_enabled() || artist.is_empty() {
         return Ok(vec![]);
     }
     let params = vec![("artist".into(), artist), ("limit".into(), "1000".into()), ("autocorrect".into(), "1".into())];
@@ -1178,6 +1291,9 @@ pub async fn lastfm_artist_info(name: String, max_age_ms: Option<i64>, app: AppH
     }
     let k = key.clone();
     let hit = crate::db_thread::run(&app, move |db| Ok(cached_artist(&db.lock(), &k))).await?;
+    if !lastfm_reads_enabled() {
+        return Ok(hit.filter(|a| displayable(a.fetched_at, now_ms())));
+    }
     if let Some(a) = hit {
         if now_ms() - a.fetched_at < max_age(max_age_ms) {
             return Ok(Some(a));
@@ -1314,6 +1430,9 @@ pub async fn lastfm_album_info(
     }
     let k = key.clone();
     let hit = crate::db_thread::run(&app, move |db| Ok(cached_album(&db.lock(), &k))).await?;
+    if !lastfm_reads_enabled() {
+        return Ok(hit.filter(|a| displayable(a.fetched_at, now_ms())));
+    }
     if let Some(a) = hit {
         if now_ms() - a.fetched_at < max_age(max_age_ms) {
             return Ok(Some(a));
@@ -1359,6 +1478,64 @@ pub async fn lastfm_album_info(
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn display_cache_expires_at_thirty_days() {
+        let t = 1_800_000_000_000;
+        assert!(displayable(t, t + LISTENERS_TTL_MS - 1));
+        assert!(!displayable(t, t + LISTENERS_TTL_MS));
+        assert!(!displayable(t, t + LISTENERS_TTL_MS + 1));
+    }
+
+    #[test]
+    fn verify_signed_read_switch_and_reject_tampering() {
+        // npm run lastfm:reads -- --fixture, ephemeral key, no account credentials.
+        let public = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDRFODMwOTI0NDU3Q0VCNUQKUldSZDYzeEZKQW1EVGwrWXlnUlNmbnNPSHpwRVZnMWZOZ3FDK29XaGRTZ3FJODYyelc1Y2hHREIK";
+        let mut value = json!({ "payload": r#"{"deetsmusicLastfmReads":true,"revision":1}"#, "sig": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZDYzeEZKQW1EVHFVZ1lYSjVXZmI4ZEJHeWFPWnVuUW1peVMvTU1nRTI2ekRzNHdNbVVzTGJKeVpQTTc1M0NiaE5yOTRSL2x3SDV3U0lMbWwxcmxFY25CdTREL2EwWkFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDY3NjU3CWZpbGU6cmVhZHMuanNvbgpxVmtoN1JJa2dZbFNEdnoxQ2VWYTdDTDlVWFRRSUU2dE9vU0ZlenJjbzJoMC9pQ0h5TUUyZ0xEcDBxcitidXgzQUR6VmFZKzhYZFU2WjRhWlJERllEUT09Cg==" });
+        let gate = Mutex::new(ReadAccess::default());
+        gate.lock_or_recover().apply(verify_grant(&value, public));
+        assert!(matches!(authorize("track.getInfo", &gate), Ok(Some(1))));
+        assert!(read_grant(&value).is_none());
+        value["payload"] = json!(r#"{"deetsmusicLastfmReads":true,"revision":2}"#);
+        gate.lock_or_recover().apply(verify_grant(&value, public));
+        assert!(authorize("artist.getInfo", &gate).is_err());
+        assert!(matches!(authorize("track.scrobble", &gate), Ok(None)));
+    }
+
+    #[test]
+    fn paused_reads_leave_auth_and_scrobbling_available() {
+        let gate = Mutex::new(ReadAccess::default());
+        for method in ["auth.getToken", "auth.getSession", "auth.getMobileSession", "track.scrobble",
+                       "track.updateNowPlaying", "track.removeNowPlaying"] {
+            assert!(matches!(authorize(method, &gate), Ok(None)));
+        }
+        for method in ["track.getInfo", "artist.getInfo", "album.getInfo", "artist.getTopTracks", "unknown"] {
+            assert!(authorize(method, &gate).is_err());
+        }
+    }
+
+    #[test]
+    fn a_refusal_stops_fallbacks_until_a_new_grant() {
+        let mut a = ReadAccess::default();
+        assert!(!a.enabled);
+        let grant = |revision| Some(ReadGrant { enabled: true, revision });
+        a.apply(grant(1));
+        assert!(a.enabled);
+        a.refused(1);
+        a.apply(grant(1));
+        assert!(!a.enabled);
+        a.apply(grant(2));
+        a.refused(1);
+        assert!(a.enabled);
+        a.apply(Some(ReadGrant { enabled: false, revision: 3 }));
+        a.apply(grant(2));
+        assert!(!a.enabled);
+        a.apply(grant(4));
+        a.apply(read_grant(&json!({"payload": r#"{"deetsmusicLastfmReads":true,"revision":5}"#, "sig":"invalid"})));
+        assert!(!a.enabled);
+        assert!(read_grant(&json!(true)).is_none());
+        assert!(serde_json::from_value::<ReadGrant>(json!({"mode":"report","versions":["*"]})).is_err());
+    }
 
     // `track.getInfo`'s tags come as a list, one object, or not at all (LISTENERS.md §8,
     // 2026-10-17: the shapes a song's `toptags` was seen in).

@@ -14,6 +14,7 @@
 import { handleUnpin } from "./pins";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { toggleInfoBox } from "./listeners";
+import { onReadAccess, readsEnabled } from "./lastfm-reads";
 import { infoBoxAt, openInfoBoxMenu } from "./info-box-menu";
 import { notesOpenIn, openNotes, openPresent, type NotesViewData } from "./present";
 import { currentSurface } from "./surface";
@@ -2629,6 +2630,12 @@ export function initCollectionCard(opts: CardOptions): CollectionCardHandle {
   // 2026-10-17). On: hero-slide.ts brings back a box it parked; a level drawn with the row off
   // has none parked, so it asks now. *Notes from*: the About is drawn again from the answers in
   // hand. Off is hero-slide's alone. A tick later, so hero-slide's own move goes first.
+  const offReadAccess = onReadAccess(() => {
+    const ctx = cur()?.ctx;
+    if (!readsEnabled() || !ctx?.asideRefresh) return;
+    ctx.asideRefresh();
+    heroAside(ctx);
+  });
   const offBoxRows = onSettingsChange((key) => {
     if (key === "showListeners" || key === "listenCount") return reload(); // the pills and the Stats column (LISTENERS.md §10)
     if (key !== "showArtistInfo" && key !== "showAlbumInfo" && key !== "showSongInfo" && key !== "notesSource") return;
@@ -2761,6 +2768,7 @@ export function initCollectionCard(opts: CardOptions): CollectionCardHandle {
       document.removeEventListener("scroll", onPopAway, true);
       window.removeEventListener("resize", onPopAway);
       document.removeEventListener("keydown", onDocKey);
+      offReadAccess();
       offBoxRows();
       unwireKeys();
       document.removeEventListener("pointerdown", onDocDown);

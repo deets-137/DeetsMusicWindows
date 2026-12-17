@@ -617,6 +617,7 @@ pub fn run() {
             lastfm::lastfm_auth_status,
             lastfm::lastfm_cancel_auth,
             lastfm::lastfm_disconnect,
+            lastfm::lastfm_reads_enabled,
             lastfm::lastfm_status,
             lastfm::lastfm_open_profile,
             lastfm::lastfm_heard,

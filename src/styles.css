@@ -3221,6 +3221,12 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 .artist-info__sec--tour  { grid-area: tour; }
 .artist-info__sec--links { grid-area: links; }
 .artist-info__sec--about { grid-area: tour; } /* the album's bottom-left cell, where the artist's On tour sits */
+/* With only an Apple note, use one row. Beside a cover the box still
+   stretches to the cover column. Below it only the note takes space. */
+.artist-info-wrap .artist-info:has(> .artist-info__sec--about:only-child) {
+  grid-template: "tour" auto / minmax(0, 1fr);
+  align-content: start;
+}
 /* The album's About (LISTENERS.md §7): the wiki's first two sentences, clamped to a fixed
    number of lines in a block of that fixed height, so a short summary and a long one draw the
    same box and nothing moves when it lands (his ask, 2026-10-13). */

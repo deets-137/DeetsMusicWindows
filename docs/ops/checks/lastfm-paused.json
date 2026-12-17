@@ -1,0 +1,419 @@
+{
+  "desk_test": "features/LISTENERS.md",
+  "made": "2026-12-16",
+  "pass": "No failed probes or unhandled errors. Check the saved album statistics if still within 30 days and compare About at both widths.",
+  "run": "node scripts/shots.mjs --list docs/ops/checks/lastfm-paused.json --out shots/lastfm-paused --noise 80",
+  "about": "Last.fm paused. Max dev app with Search, cached Greatest Hits and HUMBLE. from the December 16 desk test. Never sends a play.",
+  "shots": [
+    {
+      "id": "paused-cache",
+      "source": "dev",
+      "kind": "still",
+      "covers": "features/LISTENERS.md",
+      "steps": [
+        {
+          "probe": "(async()=>{const call=window.__TAURI_INTERNALS__.invoke;if(await call('lastfm_reads_enabled'))throw Error('requires paused reads');const track=(trackId)=>call('lastfm_listeners',{trackId,artist:'Kendrick Lamar',title:'HUMBLE.',facts:true,maxAgeMs:60000});const state=await call('lastfm_status');return JSON.stringify({key:state.available,hit:((await track('1440882165'))?.playcount??null)===((await call('lastfm_listen_counts',{ids:['1440882165'],twoForms:[]}))['1440882165']?.playcount??null),expired:(await track('6790420347'))===null,missing:(await track('missing-test-id'))===null,artist:(await call('lastfm_artist_info',{name:'Michael Giacchino'}))===null,album:(await call('lastfm_album_info',{artist:'Bon Iver',album:'For Emma, Forever Ago',forms:[['Bon Iver','For Emma, Forever Ago']]}))===null,top:(await call('lastfm_artist_top',{artist:'Kendrick Lamar'})).length})})()",
+          "name": "real SQLite and access state",
+          "expect": {
+            "key": true,
+            "hit": true,
+            "expired": true,
+            "missing": true,
+            "artist": true,
+            "album": true,
+            "top": 0
+          }
+        }
+      ],
+      "about": "real SQLite and access state"
+    },
+    {
+      "id": "paused-album",
+      "source": "dev",
+      "kind": "still",
+      "covers": "features/LISTENERS.md",
+      "steps": [
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));(await mod('go-to')).requestAlbumPane({id:'202271826',name:'Greatest Hits',artistName:'Fleetwood Mac'})})()"
+        },
+        {
+          "wait": 2400
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));const b=document.querySelector('.search [data-info-box=album]');if(b?.dataset.open==='0')b.querySelector('button').click()})()"
+        },
+        {
+          "wait": 650
+        },
+        {
+          "snap": "facts"
+        },
+        {
+          "probe": "(async()=>{const cached=await window.__TAURI_INTERNALS__.invoke('lastfm_album_info',{artist:'Fleetwood Mac',album:'Greatest Hits',forms:[['Fleetwood Mac','Greatest Hits']]});return JSON.stringify({stats:!!document.querySelector('.search [data-present]')===(cached?.state==='have'),pending:!!document.querySelector('.search [data-info-pending]')})})()",
+          "name": "fresh cache",
+          "expect": {
+            "stats": true,
+            "pending": false
+          }
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));document.querySelector('.search [data-present]')?.click()})()"
+        },
+        {
+          "wait": 980
+        },
+        {
+          "snap": "stats"
+        },
+        {
+          "probe": "JSON.stringify(({open:!!document.querySelector('.present')===!!document.querySelector('.search [data-present]'),poll:window.__diag.events().filter(e=>e.tag==='present:read').length}))",
+          "name": "presentation",
+          "expect": {
+            "open": true,
+            "poll": 0
+          }
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));document.querySelector('[data-present-close]')?.click()})()"
+        },
+        {
+          "wait": 950
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));const p=document.querySelector('.search .listen-pill');p?.scrollIntoView({block:'center'});window.dispatchEvent(new Event('online'))})()"
+        },
+        {
+          "wait": 1100
+        }
+      ],
+      "about": "fresh cache, presentation"
+    },
+    {
+      "id": "paused-artist",
+      "source": "dev",
+      "kind": "still",
+      "covers": "features/LISTENERS.md",
+      "steps": [
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));(await mod('go-to')).requestArtistPane({id:'368183298',name:'Kendrick Lamar'})})()"
+        },
+        {
+          "wait": 2100
+        },
+        {
+          "probe": "JSON.stringify(({name:document.querySelector('.search .lib-hero__title')?.textContent,box:!!document.querySelector('.search [data-info-box=artist]')}))",
+          "name": "Apple artist with no Last.fm facts",
+          "expect": {
+            "name": "Kendrick Lamar",
+            "box": false
+          }
+        }
+      ],
+      "about": "Apple artist with no Last.fm facts"
+    },
+    {
+      "id": "paused-settings",
+      "source": "dev",
+      "kind": "still",
+      "covers": "features/LISTENERS.md",
+      "steps": [
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));(await mod('layout-bus')).requestSetting('listeners')})()"
+        },
+        {
+          "wait": 1400
+        },
+        {
+          "probe": "JSON.stringify(({shown:document.body.innerText.includes('Last.fm information is temporarily unavailable')}))",
+          "name": "notice",
+          "expect": {
+            "shown": true
+          }
+        }
+      ],
+      "about": "notice"
+    },
+    {
+      "id": "paused-connection",
+      "source": "dev",
+      "kind": "still",
+      "covers": "features/LISTENERS.md",
+      "steps": [
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));(await mod('layout-bus')).requestSetting('lastfmscrobble')})()"
+        },
+        {
+          "wait": 1400
+        },
+        {
+          "probe": "JSON.stringify(({send:document.body.innerText.includes('Scrobble plays'),now:document.body.innerText.includes('Show now playing')}))",
+          "name": "scrobbling controls remain",
+          "expect": {
+            "send": true,
+            "now": true
+          }
+        }
+      ],
+      "about": "scrobbling controls remain"
+    },
+    {
+      "id": "paused-song",
+      "source": "dev",
+      "kind": "still",
+      "covers": "features/LISTENERS.md",
+      "steps": [
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));const track=(await mod('queue-rows')).resolveEntry((await mod('queue')).getCurrent());(await mod('go-to')).requestSongPane({track})})()"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));const b=document.querySelector('.search [data-info-box=song]');if(b?.dataset.open==='0')b.querySelector('button').click()})()"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "probe": "JSON.stringify(({ready:!!document.querySelector('.search .lib-hero__title'),pending:!!document.querySelector('.search [data-info-pending]')}))",
+          "name": "credits load",
+          "expect": {
+            "ready": true,
+            "pending": false
+          }
+        }
+      ],
+      "about": "credits load"
+    },
+    {
+      "id": "paused-miss",
+      "source": "dev",
+      "kind": "still",
+      "covers": "features/LISTENERS.md",
+      "steps": [
+        {
+          "invoke": {
+            "lastfm_artist_top": {
+              "delay": 1
+            },
+            "lastfm_listeners": {
+              "delay": 1
+            }
+          }
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));const track=(await mod('track-store')).tracks()[0];(await mod('go-to')).requestSongPane({track})})()"
+        },
+        {
+          "wait": 2300
+        },
+        {
+          "snap": "credits"
+        },
+        {
+          "probe": "JSON.stringify({song:!!document.querySelector('.search .lib-hero__title'),pending:!!document.querySelector('.search [data-info-pending]')})",
+          "expect": {
+            "song": true,
+            "pending": false
+          }
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));(await mod('layout-bus')).requestCard('playlists')})()"
+        },
+        {
+          "wait": 1050
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));(await mod('playlists')).requestOpenPlaylist('local:14')})()"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));window.dispatchEvent(new Event('online'))})()"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "probe": "JSON.stringify(({rows:document.querySelectorAll('.listen-pill').length>0,asked:window.__diag.events().filter(e=>e.tag==='listen:asked').length,top:window.__shotsInvoke.calls.lastfm_artist_top??0,pending:!!document.querySelector('.search [data-info-pending]'),errors:window.__diag.events().filter(e=>e.tag==='unhandled').length}))",
+          "name": "no retry after reconnect",
+          "expect": {
+            "top": 0,
+            "pending": false,
+            "errors": 0,
+            "rows": true,
+            "asked": 0
+          }
+        }
+      ],
+      "about": "no retry after reconnect",
+      "settings": {
+        "maxCards": "4"
+      }
+    },
+    {
+      "id": "paused-settings-off",
+      "source": "dev",
+      "kind": "still",
+      "covers": "features/LISTENERS.md",
+      "settings": {
+        "showListeners": false,
+        "showSongInfo": false
+      },
+      "steps": [
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));(await mod('layout-bus')).requestSetting('listeners')})()"
+        },
+        {
+          "wait": 1400
+        },
+        {
+          "probe": "JSON.stringify(({pills:[...document.querySelectorAll('.listen-pill')].filter(p=>p.checkVisibility()).length,notice:document.body.innerText.includes('Last.fm information is temporarily unavailable')}))",
+          "name": "off hides counts",
+          "expect": {
+            "pills": 0,
+            "notice": true
+          }
+        }
+      ],
+      "about": "off hides counts"
+    },
+    {
+      "id": "about-4",
+      "source": "dev",
+      "kind": "still",
+      "covers": "features/LISTENERS.md",
+      "settings": {
+        "maxCards": "4"
+      },
+      "steps": [
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));(await mod('go-to')).requestAlbumPane({id:'1737442320',name:'empathogen',artistName:'WILLOW'})})()"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));const w=document.querySelector('.search [data-info-box=album]');if(w?.dataset.open==='0')w.querySelector('button').click();})()"
+        },
+        {
+          "wait": 650
+        },
+        {
+          "hover": ".panel:has(.search) .panel__head"
+        },
+        {
+          "snap": "album"
+        },
+        {
+          "name": "album note alone",
+          "probe": "(()=>{let e=document.querySelector('.search .artist-info--album');const a=e?.querySelector('.artist-info__sec--about:only-child');const b=e?.closest('.lib-hero')?.querySelector('.lib-hero__main');return JSON.stringify({note:!!a,top:!!a&&Math.abs(a.getBoundingClientRect().top-e.getBoundingClientRect().top-parseFloat(getComputedStyle(e).paddingTop)-parseFloat(getComputedStyle(e).borderTopWidth))<1,rows:e?getComputedStyle(e).gridTemplateRows.split(' ').length:0,aligned:!!b&&e.offsetHeight<b.offsetHeight,height:e?.offsetHeight})})()",
+          "expect": {
+            "note": true,
+            "rows": 1,
+            "aligned": true,
+            "top": true
+          }
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));const t=(await mod('track-store')).tracks().find(t=>t.artistName==='WILLOW'&&t.title.toLowerCase().includes('know that face'));if(!t)return 'no track';(await mod('go-to')).requestSongPane({track:t});await new Promise(r=>setTimeout(r,1500));const box=document.querySelector('.search .artist-info-wrap');if(box?.dataset.open==='0')box.querySelector('button').click();await new Promise(r=>setTimeout(r,500));let p=box?.closest('.panel');return [t.title,box?.innerText,p?.getBoundingClientRect().toJSON(),p?.className,box?.querySelector('.artist-info')?.offsetHeight]})()"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));const w=document.querySelector('.search [data-info-box=song]');if(w?.dataset.open==='0')w.querySelector('button').click();})()"
+        },
+        {
+          "wait": 650
+        },
+        {
+          "hover": ".panel:has(.search) .panel__head"
+        },
+        {
+          "snap": "song"
+        },
+        {
+          "name": "song note alone",
+          "probe": "(()=>{let e=document.querySelector('.search .artist-info--song');const a=e?.querySelector('.artist-info__sec--about:only-child');const b=e?.closest('.lib-hero')?.querySelector('.lib-hero__main');return JSON.stringify({note:!!a,top:!!a&&Math.abs(a.getBoundingClientRect().top-e.getBoundingClientRect().top-parseFloat(getComputedStyle(e).paddingTop)-parseFloat(getComputedStyle(e).borderTopWidth))<1,rows:e?getComputedStyle(e).gridTemplateRows.split(' ').length:0,aligned:!!b&&e.offsetHeight<b.offsetHeight,height:e?.offsetHeight})})()",
+          "expect": {
+            "note": true,
+            "rows": 1,
+            "aligned": true,
+            "top": true
+          }
+        }
+      ],
+      "about": "album note alone, song note alone"
+    },
+    {
+      "id": "about-1",
+      "source": "dev",
+      "kind": "still",
+      "covers": "features/LISTENERS.md",
+      "settings": {
+        "maxCards": "1"
+      },
+      "steps": [
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));(await mod('go-to')).requestAlbumPane({id:'1737442320',name:'empathogen',artistName:'WILLOW'})})()"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));const w=document.querySelector('.search [data-info-box=album]');if(w?.dataset.open==='0')w.querySelector('button').click();})()"
+        },
+        {
+          "wait": 650
+        },
+        {
+          "hover": ".panel:has(.search) .panel__head"
+        },
+        {
+          "snap": "album"
+        },
+        {
+          "name": "album note alone",
+          "probe": "(()=>{let e=document.querySelector('.search .artist-info--album');const a=e?.querySelector('.artist-info__sec--about:only-child');const b=e?.closest('.lib-hero')?.querySelector('.lib-hero__main');return JSON.stringify({note:!!a,top:!!a&&Math.abs(a.getBoundingClientRect().top-e.getBoundingClientRect().top-parseFloat(getComputedStyle(e).paddingTop)-parseFloat(getComputedStyle(e).borderTopWidth))<1,rows:e?getComputedStyle(e).gridTemplateRows.split(' ').length:0,aligned:!!b&&Math.abs(b.offsetHeight-e.offsetHeight)<2,height:e?.offsetHeight})})()",
+          "expect": {
+            "note": true,
+            "rows": 1,
+            "aligned": true,
+            "top": true
+          }
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));const t=(await mod('track-store')).tracks().find(t=>t.artistName==='WILLOW'&&t.title.toLowerCase().includes('know that face'));if(!t)return 'no track';(await mod('go-to')).requestSongPane({track:t});await new Promise(r=>setTimeout(r,1500));const box=document.querySelector('.search .artist-info-wrap');if(box?.dataset.open==='0')box.querySelector('button').click();await new Promise(r=>setTimeout(r,500));let p=box?.closest('.panel');return [t.title,box?.innerText,p?.getBoundingClientRect().toJSON(),p?.className,box?.querySelector('.artist-info')?.offsetHeight]})()"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "eval": "(async()=>{const mod=async name=>import(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/src/'+name+'.ts')).at(-1)??('/src/'+name+'.ts'));const w=document.querySelector('.search [data-info-box=song]');if(w?.dataset.open==='0')w.querySelector('button').click();})()"
+        },
+        {
+          "wait": 650
+        },
+        {
+          "hover": ".panel:has(.search) .panel__head"
+        },
+        {
+          "snap": "song"
+        },
+        {
+          "name": "song note alone",
+          "probe": "(()=>{let e=document.querySelector('.search .artist-info--song');const a=e?.querySelector('.artist-info__sec--about:only-child');const b=e?.closest('.lib-hero')?.querySelector('.lib-hero__main');return JSON.stringify({note:!!a,top:!!a&&Math.abs(a.getBoundingClientRect().top-e.getBoundingClientRect().top-parseFloat(getComputedStyle(e).paddingTop)-parseFloat(getComputedStyle(e).borderTopWidth))<1,rows:e?getComputedStyle(e).gridTemplateRows.split(' ').length:0,aligned:!!b&&Math.abs(b.offsetHeight-e.offsetHeight)<2,height:e?.offsetHeight})})()",
+          "expect": {
+            "note": true,
+            "rows": 1,
+            "aligned": true,
+            "top": true
+          }
+        }
+      ],
+      "about": "album note alone, song note alone"
+    }
+  ]
+}

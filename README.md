@@ -178,7 +178,10 @@ to keep a copy in Apple Music.
 
 **Last.fm lookups.** Play counts and artist, album and song information are on by default.
 To retrieve missing or expired information, DeetsMusic can send artist names, album names and
-song titles to Last.fm, including the current song. This works without a Last.fm account.
+song titles to Last.fm, including the current song. You do not need a Last.fm account for
+these lookups. [Last.fm requires Pro](https://support.last.fm/t/api-update-pro-will-not-be-required-to-use-scrobbling-methods/121188)
+on the account that owns the app’s API key. If that subscription lapses, cached counts
+and facts may still appear, but they cannot refresh. Scrobbling still works without Pro.
 You can turn off play counts and each information panel separately in **Settings › Playback**.
 
 **Optional sharing.** Scrobbling records plays in your Last.fm account when you enable it.

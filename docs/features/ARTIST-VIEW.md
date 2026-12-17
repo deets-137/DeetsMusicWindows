@@ -3,7 +3,7 @@ status: shipped
 shipped_in: 0.6.0
 desk_test: passed 2026-10-27
 sources: [src/artist-view.ts, src/media-levels.ts, src/collection-card.ts, src/collection-window.ts, src/library-card.ts, src/search-card.ts, src-tauri/src/apple.rs, web/apple-catalog.ts]
-updated: 2026-11-05
+updated: 2026-12-16
 ---
 # Artist view — hero, Featured Playlists, Your Playlists
 
@@ -177,8 +177,11 @@ One order for Library and Search. A rule can change it by condition. [LAYOUT.md]
 His design: in both artist views the round photo moves to the left and a box sits on its
 right, Last.fm's tags and an *On tour* marker in one column, the artist's plays and listeners
 in the other. The hero takes an `aside` (`Hero.aside`, `heroHTML`) and becomes a wrapping row.
-The data, the cache, the markup and the desk test are [LISTENERS.md §6](LISTENERS.md). Top
-tracks and similar artists, the next two reads, are an idea he designs: ideas/LastfmArtist.md.
+See [LISTENERS.md §6](LISTENERS.md) for the cache and desk test. Fresh
+facts require Pro for the key owner (see [Last.fm access](../integrations/LASTFM.md#api-access-since-2026-12-01)). On error 33
+the facts box can be absent even with artist info enabled. Apple’s artist
+page still opens. Play counts already use top tracks. Visible rankings and
+similar artists are [planned](../ideas/LastfmArtist.md).
 
 ## 10. One code path for the Apple pages (decided 2026-10-12, built 2026-10-13)
 

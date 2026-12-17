@@ -683,7 +683,14 @@ pub async fn usage_send(kind: String, body: Option<serde_json::Value>, app: taur
         if let Some(key) = crate::apple::build_key() {
             req = req.header(crate::apple::BUILD_HEADER, key);
         }
-        let status = req.body(text).send().await.map_err(|e| format!("usage: {kind} not sent: {e}"))?.status();
+        let response = req.body(text).send().await.map_err(|e| format!("usage: {kind} not sent: {e}"))?;
+        let status = response.status();
+        if status.is_success() && route == "day" {
+            if let Some(header) = response.headers().get("X-Deets-Lastfm-Reads") {
+                let value = serde_json::from_slice(header.as_bytes()).unwrap_or_default();
+                crate::lastfm::configure_reads(&value);
+            }
+        }
         if !status.is_success() {
             return Err(format!("usage: {kind} not sent: the worker answered {}", status.as_u16()));
         }

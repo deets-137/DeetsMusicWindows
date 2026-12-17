@@ -27,6 +27,7 @@ pub async fn donate_total() -> Result<Option<u64>, String> {
         return Err(format!("donate: the worker answered {}", resp.status().as_u16()));
     }
     let body: serde_json::Value = resp.json().await.map_err(|e| format!("donate: not JSON: {e}"))?;
+    crate::lastfm::configure_reads(&body["config"]["lastfmReads"]);
     Ok(total_in(&body))
 }
 

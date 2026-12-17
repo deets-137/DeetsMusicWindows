@@ -13,8 +13,10 @@ import { setting } from "./settings-store";
 import { WEB_ROOMS } from "./platform";
 import * as diag from "./diag";
 import { esc } from "./dom";
+import { countExpired, onReadAccess, readsEnabled } from "./lastfm-reads";
 
 interface Known {
+  fetchedAt: number;
   playcount: number;
   listeners: number;
 }
@@ -41,6 +43,15 @@ let retry = 0;
 let pumping = false;
 let wired = false;
 
+onReadAccess(() => {
+  window.clearTimeout(retry);
+  waiting.clear();
+  missed.clear();
+  tops.clear();
+  for (const [key, value] of known) if (!value) known.delete(key);
+  if (wired) look();
+});
+
 const hint = (c: Known): string =>
   `${c.playcount.toLocaleString()} plays and ${c.listeners.toLocaleString()} listeners on Last.fm`;
 
@@ -53,6 +64,8 @@ export function listenPillHTML(t: Track): string {
   if (!key || t.unreleased || !listenPillsOn()) return "";
   wire();
   tracks.set(key, t);
+  const saved = known.get(key);
+  if (saved && countExpired(saved.fetchedAt)) known.delete(key);
   const c = known.get(key);
   if (c === undefined) look();
   return `<span class="listen-pill" data-listen="${esc(key)}"${c ? ` title="${esc(hint(c))}"` : ""}>${c ? pillCount(c.playcount) : ""}</span>`;
@@ -107,8 +120,8 @@ function land(key: string, c: Known | null): void {
   });
 }
 
-const counted = (state: string, playcount: number, listeners: number): Known | null =>
-  state === "have" && playcount > 0 ? { playcount, listeners } : null;
+type Kept = Known & { state: string };
+const counted = (c: Kept): Known | null => c.state === "have" && c.playcount > 0 ? c : null;
 
 async function scan(): Promise<void> {
   if (!listenPillsOn()) return;
@@ -118,15 +131,15 @@ async function scan(): Promise<void> {
     const t = tracks.get(k);
     return !!t && askForms(t.artistName ?? "", t.title).length > 1;
   });
-  const kept = await invoke<Record<string, { state: string; listeners: number; playcount: number }>>("lastfm_listen_counts", { ids: keys, twoForms }).catch(
-    () => ({}) as Record<string, { state: string; listeners: number; playcount: number }>,
-  );
+  const kept = await invoke<Record<string, Kept>>("lastfm_listen_counts", { ids: keys, twoForms }).catch(() => null);
+  if (!kept) return;
   for (const key of keys) {
     const c = kept[key];
-    if (c) land(key, counted(c.state, c.playcount, c.listeners));
+    if (c) land(key, counted(c));
+    else if (!readsEnabled()) land(key, null);
     else waiting.add(key);
   }
-  void pump();
+  if (readsEnabled()) void pump();
 }
 
 const artistOf = (t: Track): string => mainArtist(t.artistName ?? "").toLowerCase();
@@ -157,7 +170,7 @@ async function fillFrom(artist: string, top: Map<string, TopTrack>): Promise<voi
   await invoke("lastfm_keep_counts", { rows }).catch(() => undefined);
   for (const row of rows) {
     waiting.delete(row.id);
-    land(row.id, { playcount: row.playcount, listeners: row.listeners });
+    land(row.id, { playcount: row.playcount, listeners: row.listeners, fetchedAt: Date.now() });
   }
   diag.log("listen:artist", { filled: rows.length });
 }
@@ -175,7 +188,7 @@ async function fillByArtist(): Promise<void> {
     byArtist.set(artist, { name: mainArtist(t.artistName), songs: (had?.songs ?? 0) + 1 });
   }
   for (const [artist, { name, songs }] of byArtist) {
-    if (!listenPillsOn()) return;
+    if (!readsEnabled() || !listenPillsOn()) return;
     if (!tops.has(artist) && songs < ARTIST_MIN_SONGS) continue;
     const top = tops.get(artist) ?? (await topOf(artist, name));
     if (top) await fillFrom(artist, top);
@@ -186,17 +199,19 @@ async function fillByArtist(): Promise<void> {
  *  (200 to 400 ms a call) is not added to the gap. A song with two name forms is two calls, so it
  *  takes two gaps. A song scrolled away by its turn waits for the next look. */
 async function pump(): Promise<void> {
-  if (pumping) return;
+  if (pumping || !readsEnabled()) return;
   pumping = true;
   await fillByArtist();
   let asked = 0;
   for (const key of [...waiting]) {
+    if (!readsEnabled()) break;
     waiting.delete(key);
     const t = tracks.get(key);
     if (!listenPillsOn() || !t || known.has(key) || !emptyOnScreen().includes(key)) continue;
     asked++;
     void listenersFor(t).then((c) => {
-      if (c) return land(key, counted(c.state, c.playcount, c.listeners));
+      if (c) return land(key, counted(c));
+      if (!readsEnabled()) return;
       missed.set(key, Date.now());
       window.clearTimeout(retry);
       retry = window.setTimeout(look, RETRY_MS + REST_MS);

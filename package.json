@@ -21,6 +21,7 @@
     "version:check": "node scripts/version.mjs --check",
     "errors:where": "node scripts/errors-where.mjs",
     "csp:relax": "node scripts/csp-relax.mjs",
+    "lastfm:reads": "node scripts/lastfm-reads.mjs",
     "tokens": "node scripts/tokens.mjs",
     "happy:art": "node scripts/happy-art.mjs",
     "docs:check": "node scripts/docs-check.mjs",

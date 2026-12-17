@@ -2,7 +2,7 @@
 status: sop
 desk_test: none
 sources: [src/toast.ts, src/player.ts, scripts/shots.mjs, scripts/sign.mjs, src/perf.ts, src/room.ts, src/dropdown.ts]
-updated: 2026-11-21
+updated: 2026-12-16
 ---
 # DeetsMusic — Handoff
 
@@ -110,8 +110,21 @@ extension's icons are LANCZOS resizes of the same file.
 
 ## Open now
 
+**Next release · Last.fm pause.** Replace the draft heading above 1.5.3 in
+[release notes](ops/RELEASE-NOTES.md) with the chosen version and release date
+when setting the version. Keep Start open and Show after update. App reads
+default off. The daily response header needs the owner's DeetsSupport deploy.
+Launch and Donate use the existing route. See [restore steps](integrations/LASTFM.md#pausing-and-restoring-lookups).
+
+
 **Up next · Last.fm discovery · Aditya's build order, 2026-12-16.** Planning
 only. Start the next design sitting with the Artist decisions in §4.
+
+**Live reads blocked on 2026-12-16.** The dev app received error 33 for
+`artist.getInfo`. [Last.fm requires Pro for the key owner](integrations/LASTFM.md#api-access-since-2026-12-01)
+to refresh shipped counts and facts and to fetch data for all three plans.
+Confirm a fresh read before live probes. Cached facts and successful
+scrobbles cannot confirm read access. Design work can continue.
 
 1. **[Last.fm Artist](ideas/LastfmArtist.md)** first. Start with the similar
    names already returned with artist facts. Decide placement and navigation

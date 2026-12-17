@@ -164,6 +164,7 @@ const H: Record<string, Handler> = {
   play_events_since: () => [],
   playlist_names: () => ({}),
   play_counts: () => [],
+  lastfm_reads_enabled: () => false,
   lastfm_heard: () => false,
   favorites_cached: () => [],
   favorites_known: () => [],

@@ -3,9 +3,14 @@ status: shipped
 shipped_in: 0.27.0
 desk_test: passed 2026-10-13
 sources: [src/usage.ts, src/usage-rules.ts, src/usage-keys.ts, src-tauri/src/usage.rs, scripts/usage-keys.mjs, scripts/usage-r2.mjs, docs/ops/checks/usage-worker.mjs, src/settings-store.ts, src/agent-settings.ts, src/settings-card.ts, src/updater.ts, src-tauri/src/apple_calls.rs, src-tauri/src/log.rs, src-tauri/src/watchdog.rs, src-tauri/src/dbhealth.rs, src-tauri/src/apple.rs, README.md, src/error-fp.ts, src/diag.ts, src-tauri/src/gpu.rs, src/license-watch.ts, scripts/errors-where.mjs, vite.config.ts, src/report-draft.ts, src/stats.ts, src/rewind.ts]
-updated: 2026-11-23
+updated: 2026-12-16
 ---
 # DeetsMusic — Usage counts: how many people use the app, and how
+
+The daily POST can receive a public [Last.fm switch](../integrations/LASTFM.md#pausing-and-restoring-lookups)
+in the response header (2026-12-16, pending worker deploy). The 204 body stays
+empty. No report data, timing or consent changes. A failed config read leaves
+the header out and cannot cause a retry.
 
 **The owner can see how many installs are active, which versions they run, which settings they
 pick, and how healthy the app is on their PCs. No one can find out who any of those people

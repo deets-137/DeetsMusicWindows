@@ -3,7 +3,7 @@ status: shipped
 shipped_in: 0.8.0
 desk_test: passed 2026-09-16
 sources: [scripts/release-check.mjs, src-tauri/src/lastfm.rs, src/stats.ts, src/lastfm.ts, src/settings-card.ts, src/agent-settings.ts]
-updated: 2026-10-13
+updated: 2026-12-16
 ---
 # Last.fm scrobbling
 
@@ -19,6 +19,61 @@ a badge on Now Playing, Settings › Playback › *Show play counts from Last.FM
 - **Session key:** the permanent key that Last.fm gives the app after the user clicks Allow once.
 - **API key and shared secret:** the two values of the Last.fm API account "DeetsMusic". The
   secret signs every call.
+
+## API access since 2026-12-01
+
+[Last.fm’s November 26 announcement](https://support.last.fm/t/api-update-pro-will-not-be-required-to-use-scrobbling-methods/121188)
+requires active Pro on the **account that owns the API key** for new keys
+and all API calls except the six below. DeetsMusic uses one key across
+installs. Listeners do not need their own Pro subscriptions.
+
+| With an existing key | Methods | Key owner needs Pro |
+|---|---|---|
+| Connect and send plays in DeetsMusic | `auth.getToken`, `auth.getSession`, `track.updateNowPlaying`, `track.scrobble` | No |
+| Other exemptions, unused here | `auth.getMobileSession`, `track.removeNowPlaying` | No |
+| Refresh [counts and facts](../features/LISTENERS.md) | `track.getInfo`, `album.getInfo`, `artist.getInfo`, `artist.getTopTracks` | Yes |
+| Planned discovery | Similar artists, tag lists and tag weights | Yes |
+
+**Error 33 (Pro Required).** On 2026-12-16 the dev app logged this for
+`artist.getInfo` on Kendrick Lamar. Check the key owner's subscription.
+Reconnecting the listener cannot fix this. Release check 7 verifies the
+key is present. A successful scrobble or a cached count also leaves read
+access untested. To verify access, confirm a fresh lookup succeeds in the
+dev log. Keep the cache intact.
+
+The Rust reads return an error on 33. They do not save a missing result
+as they can for error 6. A usable cache entry can still appear until a
+refresh is due. A failed refresh does not guarantee a stale value will show.
+
+### Pausing and restoring lookups
+
+> **Part:** built · 2026-12-16 · pending app release and daily header deployment.
+
+Each process starts with reads off. Rust checks the six exemptions above before
+consulting the switch. Connect, Now Playing, radio, the saved session and the
+scrobble queue work independently. Error 33 stops subsequent reads for that
+revision in this process. A newer signed revision can restore them. No lookup
+timer checks for access. The next launch starts from the published decision.
+
+- Release builds use the existing launch request to DeetsSupport. Opening Donate
+  also reads `/config?app=deetsmusic`. Dev builds skip the launch request.
+- The existing daily install and listening report can return the same value
+  in `X-Deets-Lastfm-Reads`. No new request, report field or change to consent.
+  With reporting off, only launch and Donate supply the switch.
+- A missing config row, invalid signature or malformed grant pauses reads.
+  An absent daily header (including an old worker) leaves the current state
+  alone. An older signed revision cannot override a newer one in this run.
+- The D1 row is `deetsmusic` / `lastfmReads`. Its value is an object with
+  `payload` and `sig`. The signed JSON string contains `deetsmusicLastfmReads`
+  (boolean) and `revision` (generation time in Unix milliseconds).
+- After the key owner has Pro, run `npm run lastfm:reads -- on` to sign locally
+  with the updater key. Use `off` to pause. The script only prints the D1
+  command. The owner decides when to apply it from the DeetsSupport repo.
+  No private key goes to the worker. Use `--fixture` for a disposable test key.
+- Check Settings › Playback and a fresh artist lookup after restoration.
+  [Desk checks](../ops/checks/lastfm-paused.json) cover the paused state.
+  The [listener guide](../features/LISTENERS.md) describes the saved data.
+
 
 ## 1. Decisions (2026-09-16)
 

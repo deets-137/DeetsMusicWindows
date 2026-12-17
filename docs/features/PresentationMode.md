@@ -3,9 +3,13 @@ status: shipped
 shipped_in: 0.27.0
 desk_test: passed 2026-10-13
 sources: [src/present.ts, src/info-box.ts, src/listeners.ts, src-tauri/src/lastfm.rs, src/card-grow.ts, src/collection-card.ts, src/media-levels.ts, src/full-player.ts, docs/features/LISTENERS.md, docs/cards/CARD-GROW.md, docs/integrations/ROOMS.md, docs/integrations/FRIENDS.md]
-updated: 2026-10-13
+updated: 2026-12-16
 ---
 # Presentation mode — the listening stats take over the card
+
+> **[Last.fm access](../integrations/LASTFM.md#api-access-since-2026-12-01).** The key owner needs Pro for live refreshes.
+> A cached count on open does not confirm that the five-minute refresh
+> succeeded. Check the timestamp and the dev log for error 33.
 
 > **Opened 2026-10-13** from the owner's ask, drawn on a screenshot of the album view
 > (*Inventing - Single*, Matilda Mann; the *Listening Stats* cell of the album facts box

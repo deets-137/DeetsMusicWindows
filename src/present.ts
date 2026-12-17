@@ -17,6 +17,7 @@ import { ICON_SHRINK, clipOpen, collapseGrow, fillCard, grownState, hostOf, onGr
 import { currentSurface, onSurfaceChange } from "./surface";
 import { onSettingsChange, setting } from "./settings-store";
 import { albumInfoFresh, albumInfoNow, artistInfoFresh, artistInfoNow, songInfoByKey, songInfoFresh } from "./listeners";
+import { countExpired, onReadAccess, readsEnabled } from "./lastfm-reads";
 import { appleNotesWanted, notesByAlbum } from "./album-notes";
 import { parseNote, shortText, type Block } from "./album-notes-parse";
 import { openContextMenu, type MenuItem } from "./context-menu";
@@ -149,6 +150,10 @@ function paint(o: Open, c: Counts): void {
 }
 
 function paintAge(o: Open): void {
+  if (!readsEnabled() && countExpired(o.counts.fetchedAt) && open === o && !closing) {
+    void closePresent("expired");
+    return;
+  }
   const age = o.el.querySelector<HTMLElement>(".present__age");
   if (age) age.textContent = ageText(o.counts.fetchedAt);
 }
@@ -234,7 +239,8 @@ export async function openPresent(cell: HTMLElement): Promise<void> {
     back: "[data-present]",
     read,
     counts: { playcount: now.playcount, listeners: now.listeners, fetchedAt: now.fetchedAt },
-    poll: window.setInterval(() => void refresh(o, "poll"), POLL_MS),
+    poll: 0,
+    offExtra: onReadAccess(() => syncPoll(o)),
     tick: window.setInterval(() => paintAge(o), AGE_TICK_MS),
     // Anything that ends this card's grow (an outside click, Esc from elsewhere, the full
     // player) ends the view too, with no motion of its own: the grow's motion is the one.
@@ -269,6 +275,13 @@ export async function openPresent(cell: HTMLElement): Promise<void> {
     anim.onfinish = anim.oncancel = end;
   }
   el.classList.add("is-in");
+  syncPoll(o);
+}
+
+function syncPoll(o: Open): void {
+  window.clearInterval(o.poll);
+  if (!readsEnabled() || open !== o || closing) return;
+  o.poll = window.setInterval(() => void refresh(o, "poll"), POLL_MS);
   void refresh(o, "open");
 }
 

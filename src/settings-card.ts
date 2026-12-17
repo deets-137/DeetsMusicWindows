@@ -19,6 +19,7 @@ import { applyCss } from "./dom";
 import type { AirplayCapture, RustSettings } from "./rust-settings";
 import { listen } from "@tauri-apps/api/event";
 import { lastfmStatus, type LastfmStatus } from "./lastfm";
+import { onReadAccess, readsEnabled } from "./lastfm-reads";
 import { HIDEABLE_CARDS, HIDE_LOCK_HINT, canHide } from "./layout-rules";
 import { REVEAL_CARDS } from "./reveal-wave";
 import { setting, setSetting as writeSetting, ownSetting, effective, onOwnChange, onSettingsChange, RULE_KEYS, onOwnedSettingChange, isFreshInstall, DEFAULTS, adaptiveUnhidden, recordSetting, type RuleKey, type Settings, type SettingSource } from "./settings-store";
@@ -1827,6 +1828,11 @@ function mountSettings(
           options: [{ value: "library", label: "Library" }, { value: "noop", label: "Nothing" }],
         },
         storeToggle("historyday", "Show the day in History", "historyShowDay", () => "Each row says Today, Yesterday or the date, next to the artist"),
+        {
+          kind: "html", id: "lastfmreads",
+          when: () => !readsEnabled(),
+          html: () => '<div class="set__status"><b>Last.fm information is temporarily unavailable</b><br>Saved information remains visible for up to 30 days. You can still scrobble songs. Your settings will be preserved.</div>',
+        },
         // The Last.fm counts badge (LISTENERS.md §4; his calls 2026-10-12: Playback, on by default).
         storeToggle("listeners", "Show play counts from Last.FM", "showListeners", () => "Now Playing and the song rows of albums and playlists show how many plays a song has on Last.fm. Off: Last.fm is not asked"),
         {
@@ -3398,6 +3404,7 @@ function mountSettings(
       })
       .catch((e) => console.warn("[settings] lastfm", e));
   const lastfmUnlisten = listen("lastfm-changed", paintLastfm);
+  const offReadAccess = onReadAccess(() => { if (alive) render(); });
   paintLastfm();
   invoke<boolean>("autostart_get")
     .then((v) => { autostart = v; render(); })
@@ -3570,6 +3577,7 @@ function mountSettings(
       unsubOwned();
       unsubUpdate();
       unsubLook();
+      offReadAccess();
       void lastfmUnlisten.then((un) => un());
       unsubRequest();
       unsubOrder();

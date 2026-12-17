@@ -2,9 +2,39 @@
 status: sop
 desk_test: none
 sources: []
-updated: 2026-11-21
+updated: 2026-12-16
 ---
 # DeetsMusic — Work log
+
+## 2026-12-16 — Last.fm release note
+
+- Made the approved [release note](ops/RELEASE-NOTES.md) a visible draft.
+  Keep the paragraph expanded on the first open after the update.
+  The version, build and publish steps are still pending.
+
+
+## 2026-12-16 — Pause Last.fm lookups
+
+- Reads default off. [Signed access](integrations/LASTFM.md#pausing-and-restoring-lookups)
+  uses launch, Donate and the existing daily report. The DeetsSupport change
+  is local. No live config, worker deploy or app release. The approved release
+  text is above 1.5.3 in [release notes](ops/RELEASE-NOTES.md).
+- Keep 30 days of facts on screen and older counts for filters. The Settings
+  notice follows access. Keep scrobbling and the queue independent of reads.
+  The dev account was disconnected. Tested the send permissions in Rust
+  without submitting a play. Verified signatures with a disposable key.
+- [Dev checks](ops/checks/lastfm-paused.json) include the Fleetwood Mac cache,
+  expired records, a playlist reconnect, and WILLOW’s Apple note on the album
+  and song. With only About, remove the empty row and align the note at the top
+  beside the cover. The wide box still matches the cover column.
+
+
+## 2026-12-16 — Last.fm read access
+
+- The dev app logged error 33 on Kendrick Lamar’s artist page. Documented
+  [the Pro requirement](integrations/LASTFM.md#api-access-since-2026-12-01)
+  for fresh reads and the exemptions for Connect, Now Playing and scrobbling.
+  Updated the feature guides and discovery plans. No app changes.
 
 ## 2026-12-16 — Last.fm discovery is next
 

@@ -7,6 +7,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import * as diag from "./diag";
 import { toast } from "./toast";
+import { initReadAccess } from "./lastfm-reads";
 
 export interface LastfmStatus {
   /** The build carries a Last.fm API key. */
@@ -38,6 +39,7 @@ const CONNECT_MS = 5 * 60 * 1000 + 5000;
 const POLL_MS = 1000;
 
 export function initLastfm(): void {
+  void initReadAccess().catch((e) => diag.warn("lastfm:reads", { e: String(e) }));
   const btn = document.getElementById("lastfm-action") as HTMLButtonElement | null;
   const icon = document.getElementById("lastfm-icon");
   const note = document.getElementById("lastfm-status");

@@ -12,6 +12,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { Track } from "./library";
 import { setting } from "./settings-store";
 import { albumForms, songForms } from "./lastfm-names";
+import { countExpired, onReadAccess, readsEnabled } from "./lastfm-reads";
 
 export interface ListenCount {
   /** "have" — Last.fm knows the song. "none" — it does not. */
@@ -45,6 +46,11 @@ const keyOf = (t: Track) => {
 export const askForms = (artist: string, title: string) => songForms(artist, title, exactCount());
 
 const held = new Map<string, Promise<ListenCount | null>>();
+const dates = new Map<string, number>();
+onReadAccess(() => {
+  held.clear();
+  dates.clear();
+});
 
 /**
  * The Last.fm counts for a song. `null` when this build has no Last.fm key, the song has
@@ -54,11 +60,19 @@ const held = new Map<string, Promise<ListenCount | null>>();
 export function listenersFor(t: Track): Promise<ListenCount | null> {
   const key = keyOf(t);
   if (!key) return Promise.resolve(null);
+  if (dates.has(key) && countExpired(dates.get(key)!)) {
+    held.delete(key);
+    dates.delete(key);
+  }
   let p = held.get(key);
   if (!p) {
     p = invoke<ListenCount | null>("lastfm_listeners", { trackId: key, artist: t.artistName ?? "", title: t.title, forms: askForms(t.artistName ?? "", t.title) })
+      .then((v) => {
+        if (v && held.get(key) === p) dates.set(key, v.fetchedAt);
+        return v;
+      })
       .catch(() => {
-        held.delete(key); // a miss is not an answer: ask again next time
+        if (held.get(key) === p) held.delete(key);
         return null;
       });
     held.set(key, p);
@@ -97,20 +111,42 @@ export interface AlbumInfo {
  * in the FIRST paint: the hero does not draw centered and then jump (his ask, 2026-10-13: no
  * jitter). Only the very first open of a name waits for the answer.
  */
-function asker<T>() {
+function asker<T extends { fetchedAt: number }>() {
   const held = new Map<string, Promise<T | null>>();
   const known = new Map<string, T | null>();
+  onReadAccess(() => {
+    if (!readsEnabled()) return;
+    for (const key of held.keys()) {
+      if (!known.get(key)) {
+        held.delete(key);
+        known.delete(key);
+      }
+    }
+  });
+  const now = (key: string) => {
+    const v = known.get(key);
+    if (v && countExpired(v.fetchedAt)) {
+      known.delete(key);
+      held.delete(key);
+      return undefined;
+    }
+    return v;
+  };
   return {
     ask(key: string, run: () => Promise<T | null>): Promise<T | null> {
+      now(key);
       let p = held.get(key);
       if (!p) {
         p = run().then(
           (v) => {
-            known.set(key, v);
+            if (held.get(key) === p) known.set(key, v);
             return v;
           },
           () => {
-            held.delete(key); // a miss is not an answer: ask again next time
+            if (held.get(key) === p) {
+              held.delete(key);
+              known.set(key, null); // settle the current view, allow another ask
+            }
             return null;
           },
         );
@@ -118,7 +154,7 @@ function asker<T>() {
       }
       return p;
     },
-    now: (key: string): T | null | undefined => known.get(key),
+    now,
     /** A fresh answer (presentation mode's re-read) replaces the kept one. */
     keep(key: string, v: T): void {
       known.set(key, v);

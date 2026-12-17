@@ -2,7 +2,7 @@
 status: designed
 desk_test: none
 sources: [src-tauri/src/apple_calls.rs, src-tauri/src/apple.rs, src-tauri/src/lastfm.rs, src-tauri/src/report.rs, src-tauri/src/usage.rs, src-tauri/src/update.rs, src-tauri/src/velo.rs, src-tauri/src/sotd/discord.rs, src/perf.ts, src/player.ts, src/room.ts, src/friends.ts, src/presence.ts, src/mosaic-worker.ts, src/album-color.ts]
-updated: 2026-10-18
+updated: 2026-12-16
 ---
 # Net calls — one counter for every call the app makes outside the PC
 
@@ -74,6 +74,8 @@ more services.
 - **The Last.fm classes.** Last.fm sends its own error codes in the JSON body. They map onto the
   same eight classes: 4, 9, 14, 15 (auth) → `401`; 6 (not found) → `404`; 29 (rate limit) →
   `429`; 11, 16 (service down) → `5xx`; any other code → `4xx`.
+  Error 33 belongs to `4xx`. It means the API key owner needs Pro
+  (see [Last.fm access](../integrations/LASTFM.md#api-access-since-2026-12-01)). Retrying after a rate limit delay cannot restore access.
 - **The Last.fm groups:** `scrobble`, `nowplaying`, `info` (the three `getInfo` methods),
   `auth`.
 - **The `deets` groups:** `mint`, `update`, `report`, `usage`. **`discord`:** `webhook`.

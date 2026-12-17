@@ -6,6 +6,10 @@ updated: 2026-12-16
 ---
 # Search by Last.fm tag
 
+> **[Last.fm access](../integrations/LASTFM.md#api-access-since-2026-12-01).** The key owner needs Pro for all three tag
+> methods. A cached tag can be visible even when its results cannot load.
+> Treat error 33 as unavailable data. Do not cache it as an empty tag page.
+
 > **An idea, opened 2026-11-09** from the owner's ask: "Can we query last.fm by tags in
 > deetsmusic? I noticed a fun album I like has a couple tags I'd love to search by."
 > §2 is what he decided and is fixed. §3 is the data. §4 is Claude's proposal for the mechanics.
@@ -89,7 +93,7 @@ takes a list of types, so an album lookup can use the same path.
 ## 3. What the probe found (2026-11-09, live)
 
 The album was *A Real Romantic* by ELIZA. Its tags on Last.fm: *2018 single*, *alternative rnb*,
-*bossa nova*, *funky*, *eliza*. All the calls need the API key only, with no user session.
+*bossa nova*, *funky*, *eliza*. No listener session is required.
 `limit=1000` works on the three tag calls.
 
 | Tag | Albums | Calls to read all | Albums with no cover on Last.fm | First rows |

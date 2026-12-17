@@ -12,6 +12,7 @@ import { makeSlider } from "./slider";
 import { mountVinyl } from "./vinyl";
 import { setting, onSettingsChange } from "./settings-store";
 import { listenersFor, fmtCount, type ListenCount } from "./listeners";
+import { onReadAccess } from "./lastfm-reads";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { ICON_VOL, ICON_MUTE } from "./volume-icons";
 import { wireWheelVolume } from "./wheel-volume";
@@ -443,6 +444,10 @@ export const nowPlayingCard: CardDef = {
     };
     listenCover?.addEventListener("click", openListen);
     listenMeta?.addEventListener("click", openListen);
+    const offReadAccess = onReadAccess(() => {
+      listenKey = "\0";
+      refreshListen();
+    });
     const unsubListenState = onPlayerState(refreshListen);
     const unsubListenSetting = onSettingsChange((k) => {
       if (k !== "showListeners" && k !== "listenCount") return;
@@ -729,6 +734,7 @@ export const nowPlayingCard: CardDef = {
         unsubAddTracks();
         unsubAddToggle();
         unsubListenState();
+        offReadAccess();
         unsubListenSetting();
         unsubFavState();
         unsubFavChange();

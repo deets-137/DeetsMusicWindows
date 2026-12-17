@@ -3,9 +3,18 @@ status: shipped
 shipped_in: 0.30.0
 desk_test: passed 2026-10-17
 sources: [src/album-notes.ts, src/album-notes-parse.ts, src/info-box.ts, src/present.ts, src/media-levels.ts, src/collection-card.ts, src-tauri/src/notes.rs, src-tauri/src/apple.rs, src/library-model.ts, src/listeners.ts, src-tauri/src/model.rs]
-updated: 2026-11-01
+updated: 2026-12-16
 ---
 # Album notes — Apple's editorial notes in the album's facts box
+
+> **[Last.fm access](../integrations/LASTFM.md#api-access-since-2026-12-01).** Fresh Last.fm wiki text needs Pro for the API
+> key owner. Apple editorial notes use a separate service. With *Last.fm only*
+> selected, the About cell can be empty on error 33 even if Apple has notes.
+
+**About alone, 2026-12-16.** On the album and song pages, when only the
+Apple note remains, show one row. Beside the cover, start the note at the
+top and keep the box level with the cover column. Below the cover, use only
+the height of the note row. Keep both rows when other facts are available.
 
 > **BUILT 2026-10-17, desk test passed (§8.3, run by Claude on his dev app).** §8 is the as-built
 > record: read it first; where it differs from the design above it, it is the code.

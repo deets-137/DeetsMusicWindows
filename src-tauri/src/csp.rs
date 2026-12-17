@@ -128,6 +128,7 @@ pub fn refresh() {
             _ => return, // offline or a worker fault: keep what is saved
         };
         let Some(config) = body.get("config").filter(|c| c.is_object()) else { return };
+        crate::lastfm::configure_reads(&config["lastfmReads"]);
         let path = dir.join(FILE);
         let saved: Option<Signed> = std::fs::read_to_string(&path).ok().and_then(|t| serde_json::from_str(&t).ok());
         match config.get("csp") {

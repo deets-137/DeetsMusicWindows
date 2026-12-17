@@ -25,6 +25,8 @@ describing a feature to a listener. See [Open now](../HANDOFF.md) for active wor
 
 [Next build](../HANDOFF.md#open-now) · Last.fm Artist first, then Tags and Web Vibe together.
 
+All three plans need [Pro for the API key owner](../integrations/LASTFM.md#api-access-since-2026-12-01) for fresh data.
+
 - [Last.fm artist view](LastfmArtist.md) — show top tracks and similar artists.
 - [Last.fm tags](LastfmTags.md) — search by tag and explore the results.
 - [Playlist web](WebVibe.md) — use Last.fm tags to match the feel of the music.
