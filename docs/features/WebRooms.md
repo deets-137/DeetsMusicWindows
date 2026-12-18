@@ -1,7 +1,7 @@
 ---
 status: built
 desk_test: passed 2026-10-17
-sources: [web/app.ts, web/listen.ts, web/handlers.ts, web/apple-catalog.ts, web/tauri-shim.ts, vite.listen.config.ts, src/platform.ts, src/room.ts, src/room-panel.ts, src/history-card.ts, src/media-menu.ts, src/now-playing-card.ts, src/search-card.ts, src/player.ts, src-tauri/src/apple.rs, tests/web-catalog.test.ts, tests/web-commands.test.ts, docs/integrations/ROOMS.md, docs/integrations/FRIENDS.md, docs/features/WEB-DEMO.md, ../DeetsSolutions/docs/radio.md, ../DeetsSolutions/radio/dev-token.js]
+sources: [web/app.ts, web/listen.ts, web/handlers.ts, web/apple-catalog.ts, web/tauri-shim.ts, vite.listen.config.ts, src/platform.ts, src/room.ts, src/room-panel.ts, src/history-card.ts, src/media-menu.ts, src/now-playing-card.ts, src/search-card.ts, src/player.ts, src-tauri/src/apple.rs, tests/web-catalog.test.ts, tests/web-commands.test.ts, docs/integrations/ROOMS.md, docs/integrations/FRIENDS.md, docs/features/WEB-DEMO.md, ../DeetsSolutions/docs/archive/radio.md, ../DeetsSolutions/radio/dev-token.js]
 updated: 2026-10-17
 ---
 # Rooms on the web — a friend on a Mac tunes in from deets.solutions
