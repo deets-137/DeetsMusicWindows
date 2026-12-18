@@ -72,7 +72,7 @@ body {
   text-underline-offset: var(--title-underline-offset);
 }
 .app-title:hover { background: var(--surface-hover); }
-.app-title:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.app-title:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 /* Mini says "DM" (his call, 2026-10-11): the full name left the title bar no room to drag
    the window. The button's aria-label keeps the full name. */
 .app-title__short { display: none; }
@@ -98,13 +98,13 @@ body {
 .cog__btn {
   width: var(--cog-btn-size); height: var(--cog-btn-size);
   padding: 0; border: none; background: none;
-  color: var(--subtext); cursor: pointer;
+  color: var(--muted-icon); cursor: pointer;
   display: grid; place-items: center;
   transition: color var(--dur-fast) var(--ease-ui);
 }
-.cog__btn:hover { color: var(--title); }
+.cog__btn:hover { color: var(--accent); }
 .cog__btn svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.cog__btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.cog__btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .cog__btn svg { transform: rotate(var(--cog-angle, 0deg)); transition: transform var(--cog-spin); }
 :root[data-motion="reduced"] .cog__btn svg { transition: none; }
 
@@ -124,7 +124,7 @@ body {
   display: flex; flex-direction: column; align-items: stretch;
   gap: var(--space-2);
   padding: var(--quick-panel-pad);
-  background: var(--menu-surface);
+  color-scheme: var(--menu-scheme, inherit); background: var(--menu-surface);
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border: 1px solid var(--border);
@@ -143,17 +143,17 @@ body {
 .quick__logo, .quick__all {
   box-sizing: border-box; height: var(--quick-logo-size);
   font-family: var(--font-body); font-size: var(--fs-subtext); line-height: 1;
-  color: var(--text); background: var(--surface);
-  border: 1px solid var(--panel-border);
+  color: var(--text); background: var(--control-background);
+  border: 1px solid var(--control-edge);
   border-radius: var(--sound-chip-radius);
   padding: var(--space-1) var(--space-2);
   cursor: pointer;
 }
-.quick__logo { width: var(--quick-logo-size); padding: 0; display: grid; place-items: center; }
+.quick__logo { color-scheme: var(--control-scheme, inherit); width: var(--quick-logo-size); padding: 0; display: grid; place-items: center; }
 .quick__right { margin-left: auto; }   /* the right cluster (Updates and bugs, Reset, the cog) sits apart */
 .quick__logo:hover { background: var(--surface-hover); }
-.quick__logo[aria-pressed="true"] { background: var(--picked); border-color: var(--title); color: var(--title); }
-.quick__logo:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.quick__logo[aria-pressed="true"] { background: var(--picked); border-color: var(--accent); color: var(--accent); }
+.quick__logo:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .quick__mark { display: block; width: var(--quick-mark-size); height: var(--quick-mark-size); }
 /* The app's own icons (Window, the brush, the cog): stroked in the ink, --text, and --title
    when pressed. The Window icon's back pane stays --subtext so it reads as behind. */
@@ -161,10 +161,15 @@ body {
   display: block; width: var(--quick-mark-size); height: var(--quick-mark-size);
   fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
 }
-.quick__glyph-back { stroke: var(--subtext); }
+.quick__glyph-back { stroke: var(--muted-icon); }
 .quick__glyph-fill { fill: currentColor; stroke: none; }   /* the Reset ring's two arrowheads */
 .quick__mark--apple { fill: var(--apple-music-mark); }   /* official asset: black or white only */
 .quick__mark--discord { fill: var(--discord-mark); }     /* official asset: black or white here */
+/* The pressed background wins over hover, including while the pointer stays on it. */
+@supports (color: contrast-color(currentColor)) {
+  .quick__logo:hover .quick__mark { fill: var(--quick-hover-mark); }
+  .quick__logo[aria-pressed="true"] .quick__mark { fill: var(--quick-selected-mark); }
+}
 .quick__body { display: flex; flex-direction: column; gap: var(--space-2); }
 /* The Tips pointer over the row: the account row's text link (.account__link), a line of
    --subtext that underlines and goes --title on hover. */
@@ -174,8 +179,8 @@ body {
   font-family: var(--font-body); font-size: var(--fs-subtext);
   color: var(--subtext); text-decoration: underline; cursor: pointer;
 }
-.quick__tips:hover { color: var(--title); }
-.quick__tips:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.quick__tips:hover { color: var(--accent); }
+.quick__tips:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 /* The New badge (QUICK-SETTINGS.md §8, §10): a yellow dot (his design, 2026-09-26: the N
    disc became a dot of the rule chip's kind, RULES.md §9). On a quick panel square's top right
    corner until its first press, ringed in the panel's own surface so it stands off the square's
@@ -236,7 +241,7 @@ body {
 .rule-chip svg { width: 100%; height: 100%; }
 .rule-chip[data-kind="hand"] { cursor: pointer; color: var(--rule-chip-hand); }
 .rule-chip[data-kind="hand"]:hover { transform: var(--hover-lift); }
-.rule-chip:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.rule-chip:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 
 /* ── Settings menu + flyout ─────────────────────────────────── */
 .menu {
@@ -245,7 +250,7 @@ body {
   left: 0;
   margin-top: 0;
   min-width: var(--menu-min-w);
-  background: var(--menu-surface);          /* opaque under most skins; Glass frosts */
+  color-scheme: var(--menu-scheme, inherit); background: var(--menu-surface);          /* opaque under most skins; Glass frosts */
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border: 1px solid var(--border);
@@ -272,7 +277,7 @@ body {
   cursor: default;
 }
 .menu__row:hover { background: var(--surface-hover); }
-.menu__chev { color: var(--subtext); }
+.menu__chev { color: var(--muted-icon); }
 
 /* Toggle row (e.g. Always on Top): a clickable row whose right gutter shows the
    active dot, mirroring the theme flyout's selection indicator. */
@@ -281,7 +286,7 @@ body {
   width: 0.9em;
   text-align: center;
   line-height: 1;
-  color: var(--title);
+  color: var(--accent);
 }
 .menu__row--toggle[aria-checked="true"] .menu__dot::after { content: "•"; }
 
@@ -290,7 +295,7 @@ body {
   top: calc(-1 * var(--space-1));
   left: 100%;                   /* touches the menu edge — no hover gap */
   min-width: var(--menu-min-w);
-  background: var(--menu-surface);
+  color-scheme: var(--menu-scheme, inherit); background: var(--menu-surface);
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border: 1px solid var(--border);
@@ -416,7 +421,7 @@ body {
   text-decoration: underline;
   cursor: pointer;
 }
-.account__link:hover { color: var(--title); }
+.account__link:hover { color: var(--accent); }
 /* Inside a sentence ("Connected as <name>"): the Last.fm profile link. */
 .account__link--inline { display: inline; margin-top: 0; }
 .account__btn {
@@ -426,9 +431,9 @@ body {
   gap: var(--space-2);
   width: 100%;
   text-align: left;
-  background: var(--surface-hover);
-  color: var(--title);
-  border: 1px solid var(--border);
+  background: var(--control-square);
+  color: var(--accent);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
   padding: var(--space-2) var(--space-3);
   font-family: var(--font-body);
@@ -447,7 +452,7 @@ body {
   width: var(--icon-sm); height: var(--icon-sm);
   border-radius: 50%;
   border: var(--spinner-w) solid var(--border);
-  border-top-color: var(--title);
+  border-top-color: var(--accent);
   animation: acct-spin var(--dur-spin) linear infinite;
 }
 @keyframes acct-spin { to { transform: rotate(360deg); } }
@@ -463,7 +468,7 @@ body {
 .sleep__btn {
   width: var(--sleep-btn-size); height: var(--sleep-btn-size);
   padding: 0; border: none; background: none;
-  color: var(--subtext); cursor: pointer;
+  color: var(--muted-icon); cursor: pointer;
   display: grid; place-items: center;
   transition: color var(--dur-fast) var(--ease-ui);
 }
@@ -474,9 +479,9 @@ body {
   content: ""; position: absolute;
   inset: calc(-1 * var(--title-hit-y)) calc(-1 * var(--title-hit-x));
 }
-.sleep__btn[data-armed] { color: var(--title); }
+.sleep__btn[data-armed] { color: var(--accent); }
 .sleep__btn svg { width: 100%; height: 100%; }
-.sleep__btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.sleep__btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 
 .sleep__panel {
   position: absolute; top: 100%; right: 0;
@@ -485,7 +490,7 @@ body {
   display: flex; flex-direction: column; align-items: stretch;
   gap: var(--space-2);
   padding: var(--sleep-panel-pad);
-  background: var(--menu-surface);
+  color-scheme: var(--menu-scheme, inherit); background: var(--menu-surface);
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border: 1px solid var(--border);
@@ -512,7 +517,7 @@ body {
   user-select: none;
 }
 .sleep__dial[data-dragging] { cursor: grabbing; }
-.sleep__dial:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.sleep__dial:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .sleep__face { width: 100%; height: 100%; display: block; overflow: visible; }
 .sleep__ring {
   transform-origin: 100px 100px; /* raw: SVG user units, the dial's 200-unit viewBox, not layout px */
@@ -522,9 +527,9 @@ body {
 .sleep__dial[data-dragging] .sleep__ring { transition: none; }
 .sleep__tick { stroke: color-mix(in srgb, var(--subtext) 55%, transparent); stroke-width: var(--sleep-tick-w); }
 .sleep__tick--med { stroke: var(--subtext); stroke-width: var(--sleep-tick-w); }
-.sleep__tick--major { stroke: var(--title); stroke-width: var(--sleep-tick-major-w); }
-.sleep__num { fill: var(--title); font-family: var(--font-body); font-size: var(--sleep-num-fs); }
-.sleep__mark { fill: var(--title); }
+.sleep__tick--major { stroke: var(--icons); stroke-width: var(--sleep-tick-major-w); }
+.sleep__num { fill: var(--icons); font-family: var(--font-body); font-size: var(--sleep-num-fs); }
+.sleep__mark { fill: var(--accent); }
 .sleep__center {
   position: absolute; inset: 0;
   display: grid; place-content: center; text-align: center;
@@ -548,17 +553,17 @@ body {
 .sleep__chips { display: flex; gap: var(--space-1); }
 .sleep__chip, .sleep__pill, .sleep__off, .sleep__step {
   font-family: var(--font-body); font-size: var(--fs-subtext); line-height: 1;
-  color: var(--text); background: var(--surface);
-  border: 1px solid var(--panel-border);
+  color: var(--text); background: var(--control-background);
+  border: 1px solid var(--control-edge);
   border-radius: var(--sleep-chip-radius);
   padding: var(--space-1) var(--space-2);
   cursor: pointer;
 }
 .sleep__chip { flex: 1 1 0; }
 .sleep__chip:hover, .sleep__pill:hover, .sleep__off:hover, .sleep__step:hover { background: var(--surface-hover); }
-.sleep__chip[aria-pressed="true"] { background: var(--picked); border-color: var(--title); color: var(--title); }
+.sleep__chip[aria-pressed="true"] { background: var(--picked); border-color: var(--accent); color: var(--accent); }
 .sleep__chip:focus-visible, .sleep__pill:focus-visible, .sleep__off:focus-visible, .sleep__step:focus-visible {
-  outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off);
+  outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off);
 }
 .sleep__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .sleep__row[hidden] { display: none; }
@@ -582,7 +587,7 @@ body {
 .room__btn {
   width: var(--room-btn-size); height: var(--room-btn-size);
   padding: 0; border: none; background: none;
-  color: var(--subtext); cursor: pointer;
+  color: var(--muted-icon); cursor: pointer;
   display: grid; place-items: center;
   position: relative;
   transition: color var(--dur-fast) var(--ease-ui);
@@ -593,8 +598,8 @@ body {
   inset: calc(-1 * var(--title-hit-y)) calc(-1 * var(--title-hit-x));
 }
 .room__btn svg { width: 100%; height: 100%; }
-.room__btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
-.room__btn[data-in] { color: var(--title); }
+.room__btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
+.room__btn[data-in] { color: var(--accent); }
 /* In a room the figure in front fills — the AirPlay square's idiom. The two behind
    stay line work: they are partial shapes, and filling them made slivers. They step
    back a little instead, so the filled figure reads as the one that is listening.
@@ -627,7 +632,7 @@ body {
   display: flex; flex-direction: column; align-items: stretch;
   gap: var(--space-2);
   padding: var(--room-panel-pad);
-  background: var(--menu-surface);
+  color-scheme: var(--menu-scheme, inherit); background: var(--menu-surface);
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border: 1px solid var(--border);
@@ -673,9 +678,9 @@ body {
 .room__stage {
   position: relative;
   height: var(--room-stage-h);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--room-radius);
-  background: var(--surface);
+  background: var(--control-background);
   overflow: hidden;
 }
 /* The backdrop behind the figures: a light grid, drawn from the panel's own border
@@ -702,7 +707,7 @@ body {
   transform-origin: 50% 100%;
 }
 .room__figure, .room__stage-more { z-index: 1; }
-.room__figure--you { color: var(--title); opacity: 1; }
+.room__figure--you { color: var(--accent); opacity: 1; }
 .room__figure svg { display: block; width: 100%; height: auto; overflow: visible; }
 /* Only the head moves. One transform, on its own line, so the bob is compositor work. */
 .room__figure-head {
@@ -743,8 +748,8 @@ body {
 .room__field, .room__chip {
   box-sizing: border-box; height: var(--icon-lg);
   font-family: var(--font-body); font-size: var(--fs-subtext); line-height: 1;
-  color: var(--text); background: var(--surface);
-  border: 1px solid var(--panel-border);
+  color: var(--text); background: var(--control-background);
+  border: 1px solid var(--control-edge);
   border-radius: var(--room-radius);
   padding: var(--space-1) var(--space-2);
 }
@@ -752,22 +757,22 @@ body {
 /* *Your name* is required (FRIENDS.md §16.7): Start a room, Join and Add all wait for it.
    An empty field is MARKED, not alarming — the accent the panel already uses, so it reads
    as "this one first" rather than as an error, and no new color role is needed. */
-.room__field--name[data-empty] { border-color: var(--title); }
-.room__field--name[data-empty]::placeholder { color: var(--title); opacity: 0.75; }
+.room__field--name[data-empty] { border-color: var(--accent); }
+.room__field--name[data-empty]::placeholder { color: var(--accent); opacity: 0.75; }
 /* The code is typed into the wide half of its row; Join keeps its own width. */
 .room__field--code { flex: 1 1 auto; letter-spacing: var(--room-code-space); text-transform: uppercase; }
-.room__field:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.room__field:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .room__chip {
   min-width: var(--room-chip-min-w); white-space: nowrap; text-align: center;
   cursor: pointer; flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .room__chip:hover:not(:disabled) { background: var(--surface-hover); }
-.room__chip:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.room__chip:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .room__chip:disabled { opacity: var(--room-dim); cursor: default; }
 .room__chip--wide { width: 100%; }
 .room__chip--small { height: auto; min-width: 0; padding: var(--space-half) var(--space-1); }
-.room__chip--leave { color: var(--title); border-color: var(--title); background: transparent; }
+.room__chip--leave { color: var(--accent); border-color: var(--accent); background: transparent; }
 .room__chip--leave:hover:not(:disabled) { background: var(--picked); }
 .room__row--copies { gap: var(--space-1); }
 .room__row--copies .room__chip { flex: 1 1 0; min-width: 0; }
@@ -796,7 +801,7 @@ body {
 }
 .room__member { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); min-height: var(--icon-lg); }
 .room__who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.room__tag { color: var(--title); }
+.room__tag { color: var(--accent); }
 /* Host, the friend control and Remove, together at the row's end (FRIENDS.md §18). */
 .room__member-end { display: flex; align-items: center; gap: var(--space-1); flex: none; }
 
@@ -821,14 +826,14 @@ body {
   width: 100%; box-sizing: border-box; text-align: left;
   padding: var(--space-1);
   font-family: var(--font-body); font-size: var(--fs-subtext); line-height: 1.25;
-  color: var(--text); background: var(--surface);
-  border: 1px solid var(--panel-border);
+  color: var(--text); background: var(--control-background);
+  border: 1px solid var(--control-edge);
   border-radius: var(--friend-radius);
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
 }
-.friend__box:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--title); }
-.friend__box:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.friend__box:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--accent); }
+.friend__box:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 /* Disabled is the ordinary state here — offline is not a failure — so it dims rather than
    greys out, and the box keeps its menu and its pointer. */
 .friend__box:disabled { cursor: default; }
@@ -836,7 +841,7 @@ body {
 .friend__art {
   flex: 0 0 auto; width: var(--friend-art); height: var(--friend-art);
   border-radius: calc(var(--friend-radius) - var(--friend-art-inset));
-  background: var(--surface-hover);
+  background: var(--control-square);
   overflow: hidden;
 }
 .friend__img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -845,7 +850,7 @@ body {
 .friend__song { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .friend__song--quiet, .friend__sub { color: var(--subtext); }
 .friend__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.friend__tag { flex: 0 0 auto; color: var(--title); font-size: var(--fs-subtext); }
+.friend__tag { flex: 0 0 auto; color: var(--accent); font-size: var(--fs-subtext); }
 /* Your own code: large enough to read out loud, and a button because it copies. */
 .friend__code {
   font-family: var(--font-title); font-weight: var(--fw-title);
@@ -854,11 +859,11 @@ body {
   padding: 0 var(--space-1); margin-left: auto; cursor: pointer;
 }
 .friend__code:hover { text-decoration: underline; }
-.friend__code:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.friend__code:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 /* A link inside a sentence, not a chip: it sits in running text and must not become a
    second control family (UI-ARCHITECTURE §2a). */
 .friend__inline {
-  font: inherit; color: var(--title); background: none; border: 0; padding: 0;
+  font: inherit; color: var(--accent); background: none; border: 0; padding: 0;
   text-decoration: underline; cursor: pointer;
 }
 .friend__quiet { text-align: center; }
@@ -876,7 +881,7 @@ body {
 .room__fold-btn:hover { color: var(--text); }
 .room__fold-btn::before { content: "›"; display: inline-block; margin-right: var(--space-1); transition: transform var(--dur-fast) var(--ease-ui); }
 .room__fold-btn[aria-expanded="true"]::before { transform: rotate(90deg); }
-.room__fold-btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.room__fold-btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 /* A top-level part of the panel — Friends, DeetsRooms — as a fold (his call, 2026-09-20).
    Same button family as Permissions, so the panel has ONE idiom for "this opens": the
    part heading is only a fold button that reads like a section heading, and its body is
@@ -904,21 +909,21 @@ body {
 .room__pill {
   box-sizing: border-box; height: var(--icon-lg);
   display: grid; grid-template-columns: 1fr 1fr; flex: 0 0 auto;
-  border: 1px solid var(--panel-border); border-radius: var(--room-radius);
+  border: 1px solid var(--control-edge); border-radius: var(--room-radius);
   overflow: hidden;
 }
 .room__half {
   font-family: var(--font-body); font-size: var(--fs-subtext); line-height: 1;
-  color: var(--subtext); background: var(--surface);
+  color: var(--subtext); background: var(--control-background);
   border: none; border-radius: 0;
   padding: var(--space-1) var(--room-half-pad-x);
   cursor: pointer; white-space: nowrap;
   transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
 }
-.room__half + .room__half { border-left: 1px solid var(--panel-border); }
+.room__half + .room__half { border-left: 1px solid var(--control-edge); }
 .room__half:hover { color: var(--text); }
-.room__half[aria-pressed="true"] { background: var(--picked); color: var(--title); }
-.room__half:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: calc(-1 * var(--focus-ring-w)); }
+.room__half[aria-pressed="true"] { background: var(--picked); color: var(--accent); }
+.room__half:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: calc(-1 * var(--focus-ring-w)); }
 
 /* No bob at all: the primitive's rule, and room-panel.ts stops writing the value. */
 :root[data-motion="reduced"] .room__figure-head { transition: none; transform: none; }
@@ -941,15 +946,15 @@ body {
 .sound__btn {
   width: var(--sound-btn-size); height: var(--sound-btn-size);
   padding: 0; border: none; background: none;
-  color: var(--subtext); cursor: pointer;
+  color: var(--muted-icon); cursor: pointer;
   display: grid; place-items: center;
   transition: color var(--dur-fast) var(--ease-ui);
 }
 .sound__btn:hover { color: var(--text); }
-.sound__btn[data-armed] { color: var(--title); }
+.sound__btn[data-armed] { color: var(--accent); }
 .sound__btn svg { width: 100%; height: 100%; }
 .sound__btn svg rect { transition: y var(--sound-glide) var(--pop-ease); }
-.sound__btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.sound__btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 
 .sound__panel {
   position: absolute; top: 100%; right: 0;
@@ -962,7 +967,7 @@ body {
   display: flex; flex-direction: column; align-items: stretch;
   gap: var(--space-2);
   padding: var(--sound-panel-pad);
-  background: var(--menu-surface);
+  color-scheme: var(--menu-scheme, inherit); background: var(--menu-surface);
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border: 1px solid var(--border);
@@ -979,8 +984,8 @@ body {
 .sound__tabs {
   box-sizing: border-box; height: var(--icon-lg); align-items: stretch;
   display: flex; padding: var(--sound-tabs-pad);
-  background: var(--surface-hover);
-  border: 1px solid var(--border);
+  background: var(--control-square);
+  border: 1px solid var(--control-border);
   border-radius: var(--sound-chip-radius);
 }
 .sound__tab {
@@ -992,8 +997,8 @@ body {
   transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
 }
 .sound__tab:hover { color: var(--text); }
-.sound__tab[aria-selected="true"] { background: var(--surface); border-color: var(--panel-border); color: var(--title); }
-.sound__tab:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.sound__tab[aria-selected="true"] { background: var(--control-background); border-color: var(--control-edge); color: var(--accent); }
+.sound__tab:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .sound__view { display: flex; flex-direction: column; gap: var(--space-2); }
 .sound__row-end { display: flex; align-items: center; gap: var(--space-1); }
 /* A part: label and pill on one line (the pill never moves), the status box under both. */
@@ -1009,15 +1014,15 @@ body {
   box-sizing: border-box; height: var(--icon-lg);
   display: inline-flex; align-items: center;
   font-family: var(--font-body); font-size: var(--fs-subtext); line-height: 1;
-  color: var(--title); background: transparent;
-  border: 1px solid var(--title);
+  color: var(--playback-accent); background: transparent;
+  border: 1px solid var(--playback-accent);
   border-radius: var(--sound-chip-radius);
   padding: var(--space-1) var(--space-2);
   cursor: pointer; user-select: none; touch-action: none;
   transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
 }
 .sound__compare:hover { background: var(--picked); }
-.sound__compare[data-held] { background: var(--title); color: var(--surface); }
+.sound__compare[data-held] { background: var(--playback-accent); color: var(--playback-accent-ink); }
 
 .sound__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .sound__label { color: var(--subtext); }
@@ -1026,8 +1031,8 @@ body {
 
 .sound__pill, .sound__chip, .sound__step, .sound__icon-btn, .sound__fold-btn {
   font-family: var(--font-body); font-size: var(--fs-subtext); line-height: 1;
-  color: var(--text); background: var(--surface);
-  border: 1px solid var(--panel-border);
+  color: var(--text); background: var(--control-background);
+  border: 1px solid var(--control-edge);
   border-radius: var(--sound-chip-radius);
   padding: var(--space-1) var(--space-2);
   cursor: pointer;
@@ -1037,11 +1042,11 @@ body {
 /* Reset turns into Undo in place: one width for both words, so nothing moves */
 .sound__row-end .sound__chip { min-width: var(--sound-reset-w); }
 .sound__pill:hover, .sound__chip:hover:not(:disabled), .sound__step:hover, .sound__icon-btn:hover, .sound__fold-btn:hover { background: var(--surface-hover); }
-.sound__pill[aria-pressed="true"] { background: var(--picked); border-color: var(--title); color: var(--title); }
+.sound__pill[aria-pressed="true"] { background: var(--picked); border-color: var(--accent); color: var(--accent); }
 .sound__chip:disabled { opacity: var(--sound-dim); cursor: default; }
 .sound__pill:focus-visible, .sound__chip:focus-visible, .sound__step:focus-visible, .sound__icon-btn:focus-visible,
 .sound__fold-btn:focus-visible, .sound__compare:focus-visible, .sound__handle:focus-visible, .sound__fader:focus-visible {
-  outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off);
+  outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off);
 }
 .sound__icon-btn { padding: var(--space-1); min-width: var(--sound-icon-btn); }
 .sound__step { padding: var(--space-1) var(--sound-step-pad); }
@@ -1053,7 +1058,7 @@ body {
   height: var(--sound-graph-h);
   border-radius: var(--sound-graph-radius);
   background: var(--eq-plot-bg);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   overflow: hidden;
   cursor: crosshair;
   touch-action: none;
@@ -1145,15 +1150,15 @@ body {
   transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
 }
 .sound__zone-btn:hover { color: var(--text); background: var(--surface-hover); }
-.sound__zone-btn[data-held] { color: var(--surface); background: var(--title); }
-.sound__zone-btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.sound__zone-btn[data-held] { color: var(--playback-accent-ink); background: var(--playback-accent); }
+.sound__zone-btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .sound__ends { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--sound-axis-fs); color: var(--subtext); }
 .sound__legend { display: flex; gap: var(--space-2); }
 .sound__key::before { content: ""; display: inline-block; vertical-align: middle; margin-right: var(--space-1); }
 .sound__key--song::before { width: var(--sound-key-size); height: var(--sound-key-size); background: var(--eq-song); border-radius: var(--sound-key-radius); }
 .sound__key--heard::before { width: var(--sound-key-line); height: 0; border-top: var(--sound-heard-w) dashed var(--eq-heard); }
 .sound__head-end { display: flex; align-items: center; gap: var(--space-1); }
-.sound__info[aria-expanded="true"] { border-color: var(--title); background: var(--picked); }
+.sound__info[aria-expanded="true"] { border-color: var(--accent); background: var(--picked); }
 .sound__reading { margin: 0; color: var(--text); }
 .sound__balance { display: flex; flex-direction: column; gap: var(--space-1); }
 .sound__balance-row { display: grid; grid-template-columns: var(--sound-balance-label-w) 1fr var(--sound-readout-min-w); align-items: center; gap: var(--space-2); }
@@ -1175,12 +1180,12 @@ body {
 .sound__input {
   flex: 1 1 auto; min-width: 0;
   padding: var(--space-1) var(--space-2);
-  background: var(--canvas); color: var(--text);
-  border: 1px solid var(--border); border-radius: var(--radius-control);
+  background: var(--field-background); color: var(--text);
+  border: 1px solid var(--control-border); border-radius: var(--radius-control);
   font-family: var(--font-body); font-size: var(--fs-subtext);
   outline: none;
 }
-.sound__input:focus-visible { border-color: var(--title); }
+.sound__input:focus-visible { border-color: var(--focus-ink); }
 
 .sound__status { color: var(--subtext); line-height: var(--sound-status-lh); }
 
@@ -1202,9 +1207,9 @@ body {
   box-sizing: border-box;
   overflow: hidden;
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--sound-chip-radius);
-  background: var(--surface);
+  background: var(--control-background);
   transition: height var(--sound-grow) var(--pop-ease);
 }
 .sound__box[data-snap] { transition: none; }
@@ -1224,7 +1229,7 @@ body {
 .web-top__btn {
   width: var(--web-top-btn-size); height: var(--web-top-btn-size);
   padding: 0; border: none; background: none;
-  color: var(--subtext); cursor: pointer;
+  color: var(--muted-icon); cursor: pointer;
   display: grid; place-items: center;
   position: relative;
   transition: color var(--dur-fast) var(--ease-ui);
@@ -1239,7 +1244,7 @@ body {
   fill: none; stroke: currentColor; stroke-width: var(--web-icon-stroke);
   stroke-linecap: round; stroke-linejoin: round;
 }
-.web-top__btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.web-top__btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .web {
   position: fixed;                  /* JS sets top/left under the button */
   margin-top: var(--space-1);       /* the gap under the button — JS reads it back */
@@ -1251,7 +1256,7 @@ body {
   display: flex; flex-direction: column; align-items: stretch;
   gap: var(--space-2);
   padding: var(--web-panel-pad);
-  background: var(--menu-surface);
+  color-scheme: var(--menu-scheme, inherit); background: var(--menu-surface);
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border: 1px solid var(--border);
@@ -1272,8 +1277,8 @@ body {
 /* The title row and its i, and the "How Web picks songs" fold under it: the Sound panel's
    (.sound__head, .sound__info, .sound__fold, .sound__why), his ask 2026-10-19. */
 .web__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.web__info[aria-expanded="true"] { border-color: var(--title); background: var(--picked); }
-.web__info:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.web__info[aria-expanded="true"] { border-color: var(--accent); background: var(--picked); }
+.web__info:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .web__fold {
   flex: 0 0 auto;  /* never squeezed: while it grows (overflow hidden) the full panel shrank it to
                       the room left, and it jumped to its height at the end (the shots, 2026-10-19) */
@@ -1287,26 +1292,26 @@ body {
 .web__input {
   min-width: 0;
   padding: var(--space-1) var(--space-2);
-  background: var(--canvas);
-  border: 1px solid var(--border);
+  background: var(--field-background);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
   color: var(--text);
   font-family: var(--font-body); font-size: var(--fs-text);
   outline: none;
 }
 .web__input::placeholder { color: var(--subtext); }
-.web__input:focus-visible { border-color: var(--title); }
+.web__input:focus-visible { border-color: var(--focus-ink); }
 /* The seed field's well (SEARCH-FIELDS.md §3): the input's own box moves out to it, so the
    shared × sits inside the same border. */
 .web__field {
   display: flex; align-items: center; gap: var(--space-2);
   min-width: 0;
   padding: var(--space-1) var(--space-2);
-  background: var(--canvas);
-  border: 1px solid var(--border);
+  background: var(--field-background);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
 }
-.web__field:focus-within { border-color: var(--title); }
+.web__field:focus-within { border-color: var(--focus-ink); }
 .web__field .web__input { flex: 1 1 auto; padding: 0; border: none; background: transparent; }
 /* The artist field's list: a search, not free text. The marked row (.is-active) is what
    Enter picks; the picked artist ([data-picked]) wears the picked look. */
@@ -1320,14 +1325,15 @@ body {
   color: var(--text); font-family: var(--font-body); font-size: var(--fs-text); text-align: left;
   cursor: pointer;
 }
-.web__hit:hover, .web__hit.is-active { background: var(--surface-hover); }
-.web__hit[data-picked] { background: var(--picked); border-color: var(--title); cursor: default; }
-.web__hit-art { flex: 0 0 auto; width: var(--web-hit-art); height: var(--web-hit-art); border-radius: 50%; object-fit: cover; background: var(--surface); }
+.web__hit:hover { background: var(--surface-hover); }
+.web__hit.is-active { background: var(--option-fill); }
+.web__hit[data-picked] { background: var(--picked); border-color: var(--accent); cursor: default; }
+.web__hit-art { flex: 0 0 auto; width: var(--web-hit-art); height: var(--web-hit-art); border-radius: 50%; object-fit: cover; background: var(--default-surface); }
 .web__hit-art--glyph { display: grid; place-items: center; background: transparent; }
 .web__hit-art--cover { border-radius: var(--web-cover-radius); } /* a song's or album's cover (§9) */
 .web__hit-glyph { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .web__hit-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.web__hit--search .web__hit-name { color: var(--title); }
+.web__hit--search .web__hit-name { color: var(--accent); }
 .web__hit-sub { flex: 0 0 auto; font-size: var(--fs-subtext); color: var(--subtext); white-space: nowrap; }
 /* A song's or album's artist line: it gives way to the title and ends in an ellipsis. */
 .web__hit-sub--line { flex: 0 1 auto; min-width: 0; max-width: var(--web-hit-line-max-w); overflow: hidden; text-overflow: ellipsis; }
@@ -1337,18 +1343,18 @@ body {
 .web__chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .web__opt, .web__chip, .web__make, .credit__chip {
   font-family: var(--font-body); font-size: var(--fs-subtext); line-height: 1;
-  color: var(--text); background: var(--surface);
-  border: 1px solid var(--panel-border);
+  color: var(--text); background: var(--control-background);
+  border: 1px solid var(--control-edge);
   border-radius: var(--web-chip-radius);
   padding: var(--space-1) var(--space-2);
   cursor: pointer;
 }
 .web__opt { min-width: var(--web-opt-min-w); }
 .web__opt:hover, .web__chip:hover, .web__make:hover:not(:disabled), .credit__chip:hover { background: var(--surface-hover); }
-.credit__chip:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
-.web__opt[aria-pressed="true"], .web__chip[aria-pressed="true"] { background: var(--picked); border-color: var(--title); color: var(--title); }
+.credit__chip:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
+.web__opt[aria-pressed="true"], .web__chip[aria-pressed="true"] { background: var(--picked); border-color: var(--accent); color: var(--accent); }
 .web__opt:focus-visible, .web__chip:focus-visible, .web__make:focus-visible, .web__hit:focus-visible {
-  outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off);
+  outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off);
 }
 .web__chip-n { color: var(--subtext); font-variant-numeric: tabular-nums; }
 .web__status {
@@ -1358,12 +1364,12 @@ body {
 /* Retry / Read again: a quiet text action at the end of the status line. */
 .web__again {
   font-family: var(--font-body); font-size: var(--fs-subtext); line-height: 1;
-  color: var(--title); background: transparent; border: none; padding: 0;
+  color: var(--accent); background: transparent; border: none; padding: 0;
   text-decoration: underline; text-underline-offset: var(--web-link-offset);
   cursor: pointer;
 }
-.web__again:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
-.web__make { padding: var(--space-2); color: var(--title); }
+.web__again:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
+.web__make { padding: var(--space-2); color: var(--accent); }
 .web__make:disabled, .web__opt[aria-disabled] { opacity: 0.6; cursor: default; }
 /* Keep · Temp | N days under Make playlist (PLAYLIST-WEB.md §10.4): two choices of equal width;
    Temp and its days button are one joined choice, split by the Temp button's right edge. */
@@ -1375,7 +1381,7 @@ body {
 .web__temp > .web__days { flex: 0 0 auto; min-width: var(--web-days-min-w); border-left: none; border-top-left-radius: 0; border-bottom-left-radius: 0; font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; }
 /* Keep picked: the days half is gone and Temp is a whole button again. */
 .web__temp:has(> .web__days[hidden]) > .web__opt:first-child { border-radius: var(--web-chip-radius); }
-.web__opt[aria-disabled]:hover { background: var(--surface); }
+.web__opt[aria-disabled]:hover { background: var(--default-surface); }
 
 /* ── Volume pill + flyout ───────────────────────────────────────────────────
    The pill is a level meter: a tinted --title fill (strength is a skin token)
@@ -1397,9 +1403,9 @@ body {
   width: var(--vol-pill-grown-w);
   padding: 0 var(--vol-pill-pad);
   gap: var(--space-1);
-  border: 1px solid var(--panel-border);  /* defined edge (vs the faint --border) */
+  border: 1px solid var(--control-edge);  /* defined edge (vs the faint --border) */
   border-radius: var(--vol-pill-radius);
-  background: var(--surface);
+  background: var(--control-background);
   color: var(--text);
   font-family: var(--font-body);
   font-size: var(--vol-pill-fs);
@@ -1427,14 +1433,14 @@ body {
 [data-vol-under] { transition: opacity var(--vol-grow) var(--pop-ease); }
 [data-vol-under="on"] { opacity: 0; pointer-events: none; }
 :root[data-motion="reduced"] [data-vol-under] { transition: none; }
-.vol__pill:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.vol__pill:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 
 /* The fill sweeps the WHOLE pill, under the glyph squares, so 100 % reaches the far end.
    The slider is the pill itself, so the fill and the pointer agree. */
 .vol__pill-fill {
   position: absolute; left: 0; top: 0; bottom: 0;
   width: var(--slider-fill, 0%);
-  background: color-mix(in srgb, var(--title) var(--vol-fill-strength), transparent);
+  background: color-mix(in srgb, var(--playback-accent) var(--vol-fill-strength), transparent);
   pointer-events: none;
 }
 .vol__track { position: relative; flex: 1 1 auto; align-self: stretch; display: grid; place-items: center; pointer-events: none; }
@@ -1454,7 +1460,7 @@ body {
 }
 .vol--shrink .vol__pill:not(.is-grown) :is(.vol__mute, .vol__airplay) { display: none; }
 .vol__mute svg { width: 100%; height: 100%; fill: currentColor; }
-.vol__mute:focus-visible, .vol__airplay:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.vol__mute:focus-visible, .vol__airplay:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .vol__airplay svg { width: 100%; height: 100%; }
 :root[data-motion="reduced"] .vol__pill { transition: none; }
 
@@ -1485,7 +1491,7 @@ body {
   position: fixed;                  /* portaled to <body>; JS sets top/left (airplay.ts) */
   margin-top: var(--space-1);       /* the gap under the square — JS reads it back */
   width: var(--ap-panel-w);
-  background: var(--menu-surface);
+  color-scheme: var(--menu-scheme, inherit); background: var(--menu-surface);
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border: 1px solid var(--border);
@@ -1529,7 +1535,7 @@ body {
    sections had gaps beside the names, not squares (desk test, 2026-10-17). A card set to
    instant with every loading motion off (`data-instant`, 7.12) shows each cover the frame
    it loads, as before. */
-img[data-art-wait], img[data-art-held] { background: var(--surface-hover); object-position: -100000px 0; }
+img[data-art-wait], img[data-art-held] { background: var(--art-placeholder); object-position: -100000px 0; }
 [data-instant] img[data-art-wait] { background: none; object-position: 50% 50%; }
 img.art-in { animation: art-in var(--art-in) var(--pop-ease) var(--reveal-d, 0s) both; }
 @keyframes art-in { from { opacity: var(--art-in-from); } }
@@ -1597,7 +1603,7 @@ body .reveal-in { animation: pop-row-in var(--pop-in) var(--pop-ease) both; tran
 .ap__row[disabled] { opacity: 0.6; cursor: default; }
 .ap__name { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
 .ap__model { color: var(--subtext); font-size: var(--fs-subtext); }
-.ap__dot { width: var(--ap-dot); text-align: center; line-height: 1; color: var(--title); }
+.ap__dot { width: var(--ap-dot); text-align: center; line-height: 1; color: var(--accent); }
 .ap__row[aria-checked="true"] .ap__dot::after { content: "✓"; }
 .ap__row[data-pending="true"] .ap__dot::after { content: "…"; }
 .ap__state {
@@ -1630,8 +1636,8 @@ body .reveal-in { animation: pop-row-in var(--pop-in) var(--pop-ease) both; tran
   box-sizing: border-box; height: var(--icon-lg); min-width: var(--ap-ask-btn-w);
   display: inline-flex; align-items: center; justify-content: center;
   padding: var(--space-1) var(--space-2);
-  background: var(--surface);
-  border: 1px solid var(--panel-border);
+  background: var(--control-background);
+  border: 1px solid var(--control-edge);
   border-radius: var(--ap-ask-radius);
   color: var(--text);
   font-family: var(--font-body); font-size: var(--fs-subtext); line-height: 1;
@@ -1639,9 +1645,9 @@ body .reveal-in { animation: pop-row-in var(--pop-in) var(--pop-ease) both; tran
   transition: background var(--dur-fast) var(--ease-ui);
 }
 .ap__ask-btn:hover { background: var(--surface-hover); }
-.ap__ask-btn.is-go { color: var(--title); border-color: var(--title); background: transparent; }
+.ap__ask-btn.is-go { color: var(--accent); border-color: var(--accent); background: transparent; }
 .ap__ask-btn.is-go:hover { background: var(--picked); }
-.ap__ask-btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.ap__ask-btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 
 /* ── Traffic lights ─────────────────────────────────────────── */
 .lights { display: flex; gap: var(--traffic-gap); }
@@ -1659,18 +1665,18 @@ body .reveal-in { animation: pop-row-in var(--pop-in) var(--pop-ease) both; tran
 }
 .light:hover  { filter: brightness(1.08); }
 .light:active { filter: brightness(0.92); }
-.light:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.light:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 
-.light--max   { background: var(--go); }
-.light--min   { background: var(--pause); }
-.light--close { background: var(--stop); }
+.light--max   { background: var(--window-go);    --symbol: var(--glyph-go, var(--traffic-glyph)); }
+.light--min   { background: var(--window-pause); --symbol: var(--glyph-pause, var(--traffic-glyph)); }
+.light--close { background: var(--window-stop);  --symbol: var(--glyph-stop, var(--traffic-glyph)); }
 
 /* Stroked SVG sigils — pixel-centered, crisp at any size. */
 .sigil {
   width: 58%;
   height: 58%;
   fill: none;
-  stroke: var(--traffic-glyph);
+  stroke: var(--symbol, var(--traffic-glyph));
   stroke-width: 1.4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1997,7 +2003,7 @@ body .reveal-in { animation: pop-row-in var(--pop-in) var(--pop-ease) both; tran
   height: var(--edge-h);
 }
 .album-wave__edge {
-  border: var(--panel-border-width) solid var(--card-edge, var(--panel-border));
+  border: var(--panel-border-width) solid var(--card-edge, var(--card-border));
   border-radius: var(--panel-radius);
   box-shadow: var(--shadow-card);
 }
@@ -2158,7 +2164,7 @@ body .reveal-in { animation: pop-row-in var(--pop-in) var(--pop-ease) both; tran
   -webkit-backdrop-filter: var(--panel-backdrop);  /* none under most skins; Glass frosts */
   backdrop-filter: var(--panel-backdrop);
   isolation: var(--panel-isolation);
-  border: var(--panel-border-width) solid var(--card-edge, var(--panel-border));
+  border: var(--panel-border-width) solid var(--card-edge, var(--card-border));
   border-radius: var(--panel-radius);
   box-shadow: var(--shadow-card);   /* none under Vanilla; Press prints a plate, Ocean/Glass lift */
   padding: var(--panel-pad);
@@ -2245,7 +2251,7 @@ html[data-boot="lift"] .panel::after  { --sand-speck: linear-gradient(transparen
   flex-direction: column;
   gap: var(--space-1);
   padding: var(--space-1);
-  background: var(--menu-surface);
+  color-scheme: var(--menu-scheme, inherit); background: var(--menu-surface);
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border: 1px solid var(--border);
@@ -2310,14 +2316,14 @@ html[data-boot="lift"] .panel::after  { --sand-speck: linear-gradient(transparen
   padding: 0;
   display: grid;
   place-items: center;
-  background: var(--surface-hover);
+  background: var(--control-square);
   background-image: var(--control-paint);       /* none; a skin's texture over the family's fill (Metal) */
   background-size: var(--control-paint-size);
   background-blend-mode: var(--control-blend);
   box-shadow: var(--control-shadow);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
-  color: var(--title);
+  color: var(--icons);
   cursor: pointer;
 }
 /* A header action that says a word instead of drawing a glyph (Rewind's SOTD button). The
@@ -2335,7 +2341,7 @@ html[data-boot="lift"] .panel::after  { --sand-speck: linear-gradient(transparen
 /* Pressed = the board it opens is the one showing. Scoped to the worded action, so the
    glyph squares that already carry aria-pressed (np__shuffle) keep their own rule. The
    pressed look is the app's own: --picked, with the title's ink on the border and the word. */
-.panel__action--text[aria-pressed="true"] { background: var(--picked); border-color: var(--title); color: var(--action-text-ink, var(--title)); }
+.panel__action--text[aria-pressed="true"] { background: var(--picked); border-color: var(--accent); color: var(--action-text-ink, var(--accent)); }
 .panel__action:hover { filter: brightness(0.97); }
 .panel__action[disabled] { opacity: 0.6; cursor: default; }
 .panel__action[hidden] { display: none; } /* class sets display:grid, which would beat [hidden] */
@@ -2476,10 +2482,10 @@ html[data-boot="lift"] .panel::after  { --sand-speck: linear-gradient(transparen
   margin-right: var(--space-1);
   display: grid;
   place-items: center;
-  background: var(--surface-hover);
-  border: 1px solid var(--border);
+  background: var(--control-square);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
-  color: var(--title);
+  color: var(--icons);
   cursor: pointer;
 }
 .panel__back[hidden] { display: none; }
@@ -2531,12 +2537,12 @@ html[data-boot="lift"] .panel::after  { --sand-speck: linear-gradient(transparen
   justify-content: space-between;
   gap: var(--space-1);
   padding: var(--space-1) var(--space-3);
-  background: var(--surface);
+  background: var(--control-background);
   background-image: var(--control-paint);       /* none; a skin's texture over the family's fill (Metal) */
   background-size: var(--control-paint-size);
   background-blend-mode: var(--control-blend);
   box-shadow: var(--control-shadow);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--lib-pill-radius);
   color: var(--text);
   font-family: var(--font-body);
@@ -2564,9 +2570,9 @@ html[data-boot="lift"] .panel::after  { --sand-speck: linear-gradient(transparen
 }
 /* Lit when a query is active, so the filter is visible while collapsed. */
 .lib-pill.is-active {
-  background: var(--surface-hover);
-  border-color: var(--title);
-  color: var(--title);
+  background: var(--option-fill);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* Popover for the Sort/View pills. Portaled to <body> (src/collection-card.ts) and
@@ -2580,7 +2586,7 @@ html[data-boot="lift"] .panel::after  { --sand-speck: linear-gradient(transparen
      from its bottom-left corner when it opens above the pill. */
   --pop-origin: top left;
   margin-top: var(--space-1);
-  background: var(--menu-surface);
+  color-scheme: var(--menu-scheme, inherit); background: var(--menu-surface);
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border: 1px solid var(--border);
@@ -2616,7 +2622,7 @@ html[data-boot="lift"] .panel::after  { --sand-speck: linear-gradient(transparen
   cursor: pointer;
 }
 .lib-pop__opt:hover { background: var(--surface-hover); }
-.lib-pop__opt.is-active { background: var(--surface-hover); color: var(--title); font-weight: 600; }
+.lib-pop__opt.is-active { background: var(--option-fill); color: var(--accent); font-weight: 600; }
 /* A shelf choice's count (the artist page's Albums filter, ARTIST-VIEW.md §12), at the row's end. */
 .lib-pop__opt:has(.lib-pop__count) { display: flex; justify-content: space-between; gap: var(--space-3); }
 .lib-pop__count { color: var(--subtext); font-weight: normal; font-variant-numeric: tabular-nums; }
@@ -2646,13 +2652,13 @@ html[data-boot="lift"] .panel::after  { --sand-speck: linear-gradient(transparen
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-control);
-  color: var(--subtext);
+  color: var(--muted-icon);
   cursor: pointer;
 }
 .lib-pop__dir:hover { background: var(--surface-hover); }
-.lib-pop__dir.is-active { background: var(--surface-hover); border-color: var(--border); color: var(--title); }
+.lib-pop__dir.is-active { background: var(--option-fill); border-color: var(--control-border); color: var(--accent); }
 /* The keyboard's place in the pop (arrow keys, collection-card.ts `openPop`): the menu row's ring. */
-.lib-pop__opt:focus-visible, .lib-pop__dir:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: calc(-1 * var(--focus-ring-off)); }
+.lib-pop__opt:focus-visible, .lib-pop__dir:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: calc(-1 * var(--focus-ring-off)); }
 .lib-pop__dir svg {
   width: var(--icon-sm); height: var(--icon-sm);
   fill: none; stroke: currentColor; stroke-width: 1.6;
@@ -2676,14 +2682,14 @@ html[data-boot="lift"] .panel::after  { --sand-speck: linear-gradient(transparen
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
-  background: var(--canvas);
-  border: 1px solid var(--border);
+  background: var(--field-background);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
 }
 .lib-search__icon {
   flex: 0 0 auto;
   width: var(--icon-sm); height: var(--icon-sm);
-  fill: none; stroke: var(--subtext); stroke-width: 1.6;
+  fill: none; stroke: var(--muted-icon); stroke-width: 1.6;
   stroke-linecap: round; stroke-linejoin: round;
 }
 .lib-search__input {
@@ -2747,7 +2753,7 @@ html[data-boot="lift"] .panel::after  { --sand-speck: linear-gradient(transparen
 [data-list-keys] [data-idx]:focus,
 [data-list-keys] .qrow:focus,
 [data-list-keys] .rulez__rule:focus,
-[data-list-keys] [role="button"]:focus { outline: var(--focus-ring-w) solid var(--title); outline-offset: calc(-1 * var(--focus-ring-w)); }
+[data-list-keys] [role="button"]:focus { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: calc(-1 * var(--focus-ring-w)); }
 
 /* ── Row drag (src/row-drag.ts, DRAG-DROP.md §4) ──
    The ghost is a copy of the pressed row on <body> (inside display:contents shells, so the
@@ -2789,7 +2795,7 @@ html[data-boot="lift"] .panel::after  { --sand-speck: linear-gradient(transparen
   bottom: var(--space-1);
   padding: 0 var(--space-2);
   border-radius: var(--radius-control);
-  background: var(--title);
+  background: var(--accent);
   color: var(--canvas);
   font-size: var(--fs-subtext);
   white-space: nowrap;
@@ -2808,7 +2814,7 @@ html.is-drag-nodrop,
 html.is-drag-nodrop * { cursor: no-drop !important; }
 /* A drop target under the pointer: a playlist row, a card, a list. */
 .is-drop-target.is-drop-target {
-  outline: var(--drop-line-w) solid var(--title);
+  outline: var(--drop-line-w) solid var(--accent);
   outline-offset: calc(-1 * var(--drop-line-w));
 }
 /* The now mark (NOW-MARK.md): the playing song's mark, in the row's left padding. `.coll-viewport`
@@ -2844,7 +2850,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   right: 0;
   height: var(--drop-line-w);
   border-radius: var(--drop-line-w);
-  background: var(--title);
+  background: var(--accent);
   pointer-events: none;
   z-index: 3;
 }
@@ -2875,7 +2881,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 :root[data-motion="reduced"] .is-holding, :root[data-motion="reduced"] .set__section.is-holding .set__head { transform: none; }
 /* The Settings header's search button, while the field holds text (the pill idiom's
    `is-active`, in the icon-square family this header already uses). */
-.panel__action.is-active { background: var(--picked); border-color: var(--title); color: var(--title); }
+.panel__action.is-active { background: var(--picked); border-color: var(--accent); color: var(--accent); }
 
 /* Picked rows (multi-select, NEXT-VERSION §19). A FILL, not the outline: `is-selected`
    already owns the outline, and it means something else — the one row you drilled in
@@ -2895,7 +2901,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 .lib-tile.is-selected,
 .lib-row.is-context,        /* right-clicked row while its menu is open */
 .lib-tile.is-context {
-  outline: var(--focus-ring-w) solid var(--title);
+  outline: var(--focus-ring-w) solid var(--focus-ink);
   outline-offset: calc(-1 * var(--focus-ring-off));
   border-radius: var(--radius-control);
 }
@@ -2908,7 +2914,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   z-index: 100;
   min-width: var(--menu-min-w);
   padding: var(--space-1);
-  background: var(--menu-surface);
+  color-scheme: var(--menu-scheme, inherit); background: var(--menu-surface);
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border: 1px solid var(--border);
@@ -2931,7 +2937,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   transition: background var(--dur-fast) var(--ease-ui);
 }
 .ctx-menu__item:hover { background: var(--surface-hover); }
-.ctx-menu__item:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: calc(-1 * var(--focus-ring-off)); }
+.ctx-menu__item:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: calc(-1 * var(--focus-ring-off)); }
 .ctx-menu__item:disabled { opacity: 0.5; cursor: default; }
 /* Text-input menu item (New Playlist name; later Add-to-Playlist ▸ "New Playlist…") —
    the same canvas well as .lib-search / .search__field, sitting inside the menu shell.
@@ -2940,8 +2946,8 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   display: flex;
   align-items: center;
   padding: var(--space-1) var(--space-2);
-  background: var(--canvas);
-  border: 1px solid var(--border);
+  background: var(--field-background);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
 }
 .ctx-menu__input {
@@ -2982,7 +2988,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
    Reveal is JS-latched in context-menu.ts (not :hover) so a flyout text field
    survives typing; side-flip (.is-left) + vertical clamp are measured there too. */
 .ctx-menu__sub { position: relative; }
-.ctx-menu__chev { color: var(--subtext); }
+.ctx-menu__chev { color: var(--muted-icon); }
 /* What a row is currently set to (SubmenuItem.badge), and the tick on the chosen row
    inside its flyout. `margin-left: auto` keeps it beside the chevron rather than adrift
    in the middle of a space-between row. */
@@ -3006,7 +3012,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   max-height: calc(100vh - 12px); /* raw: 2× the viewport clamp pad, which is context-menu.ts PAD (6); one number with two homes until PAD reads a token */
   overflow-y: auto;
   padding: var(--space-1);
-  background: var(--menu-surface);
+  color-scheme: var(--menu-scheme, inherit); background: var(--menu-surface);
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border: 1px solid var(--border);
@@ -3042,12 +3048,12 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   background: transparent;
   border: none;
   border-radius: var(--radius-control);
-  color: var(--subtext);
+  color: var(--muted-icon);
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
 }
-.ctx-menu__quick-btn:hover { background: var(--surface-hover); color: var(--title); }
-.ctx-menu__quick-btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: calc(-1 * var(--focus-ring-off)); }
+.ctx-menu__quick-btn:hover { background: var(--surface-hover); color: var(--accent); }
+.ctx-menu__quick-btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: calc(-1 * var(--focus-ring-off)); }
 .ctx-menu__quick-btn:disabled { opacity: 0.5; cursor: default; }
 .ctx-menu__quick-btn svg {
   width: var(--menu-quick-icon); height: var(--menu-quick-icon);
@@ -3056,7 +3062,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 }
 /* Play is a solid triangle, as on the Library's Play button; ♥ and the pin fill when on. */
 .ctx-menu__quick-btn[data-quick="play"] svg { fill: currentColor; stroke: none; }
-.ctx-menu__quick-btn.is-on { color: var(--title); }
+.ctx-menu__quick-btn.is-on { color: var(--accent); }
 .ctx-menu__quick-btn.is-on svg { fill: currentColor; }
 /* Add to Library's ✓ (held): a stroke, as on the + square, and a mark, not a button. */
 .ctx-menu__quick-btn[data-quick="library"].is-on svg { fill: none; }
@@ -3071,7 +3077,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   height: var(--lib-row-art);
   border-radius: var(--lib-row-art-radius);
   object-fit: cover;
-  background: var(--surface-hover);
+  background: var(--art-placeholder);
 }
 .lib-row__art--round { border-radius: 50%; }
 .lib-row__art--empty {
@@ -3125,7 +3131,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: var(--lib-tile-radius);
-  background: var(--surface-hover);
+  background: var(--art-placeholder);
   display: block;
 }
 .lib-tile__cover--round { border-radius: 50%; }
@@ -3186,7 +3192,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
     transition: color var(--dur-fast) var(--ease-ui);
   }
   .artist-info__toggle:hover, .artist-info__toggle:hover .artist-info__h { color: var(--text); }
-  .artist-info__toggle:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+  .artist-info__toggle:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
   .artist-info__toggle::after {
     content: "›"; display: inline-block; font-size: var(--fs-text); line-height: 1;
     transition: transform var(--artist-info-fold-dur) var(--ease-ui);
@@ -3214,8 +3220,8 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   grid-template-areas: "tags stats" "tour links";
   gap: var(--artist-info-row-gap) var(--artist-info-col-gap);
   padding: var(--artist-info-pad);
-  background: var(--surface);
-  border: 1px solid var(--panel-border);
+  background: var(--card-inset);
+  border: 1px solid var(--card-border);
   border-radius: var(--artist-info-radius);
   text-align: left; min-width: 0; max-width: 100%;
 }
@@ -3250,8 +3256,8 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 /* A tag is a chip of the web panel's family (.web__chip): the one chip idiom in the app. */
 .artist-info__tag {
   font-family: var(--font-body); font-size: var(--fs-subtext); line-height: 1;
-  color: var(--text); background: var(--surface-hover);
-  border: 1px solid var(--panel-border); border-radius: var(--web-chip-radius);
+  color: var(--text); background: var(--control-square);
+  border: 1px solid var(--control-edge); border-radius: var(--web-chip-radius);
   padding: var(--space-1) var(--space-2);
   white-space: nowrap;
   /* One line, as every chip: a long tag ends in an ellipsis inside the tags column instead of
@@ -3269,11 +3275,11 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 /* The Last.fm link: a bare text button in the title ink. */
 .artist-info__link {
   appearance: none; background: none; border: none; padding: 0; margin: 0;
-  font: inherit; font-size: var(--fs-subtext); font-weight: var(--fw-title); color: var(--title);
+  font: inherit; font-size: var(--fs-subtext); font-weight: var(--fw-title); color: var(--accent);
   cursor: pointer; white-space: nowrap;
 }
 .artist-info__link:hover { text-decoration: underline; }
-.artist-info__link:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.artist-info__link:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .artist-info__count { display: flex; align-items: baseline; gap: var(--space-1); }
 .artist-info__count b { font-family: var(--font-title); font-weight: var(--fw-title); font-size: var(--fs-text); color: var(--title); }
 /* Presentation mode (present.ts, PresentationMode.md): in Max the stats cell is a press. */
@@ -3285,8 +3291,8 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   container-type: size;
   display: flex; flex-direction: column; gap: var(--present-gap);
   padding: var(--present-pad);
-  background: var(--surface);
-  border: 1px solid var(--panel-border);
+  background: var(--card-inset);
+  border: 1px solid var(--card-border);
   border-radius: inherit;
   overflow: hidden;
 }
@@ -3313,7 +3319,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
    openNotes), in the stats cell's idiom. */
 .artist-info__about[data-notes] { cursor: pointer; }
 .artist-info__about[data-notes]:hover { filter: brightness(var(--hero-cover-hover)); }
-.artist-info__about[data-notes]:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.artist-info__about[data-notes]:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 /* The full note: the stats view's box with words. In Midi and Mini its top is set under the
    hero (present.ts notesTop), so it covers the song list inside the card. */
 .present--notes { gap: var(--notes-gap); }
@@ -3335,7 +3341,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 .notes__song {
   display: flex; align-items: center; gap: var(--space-2);
   width: 100%; margin: 0; padding: var(--space-1) var(--space-2);
-  font: inherit; text-align: left; color: var(--title);
+  font: inherit; text-align: left; color: var(--accent);
   background: none; border: 0; border-radius: var(--radius-control);
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease-ui), transform var(--dur-fast) var(--ease-ui);
@@ -3343,13 +3349,13 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 .notes__song:hover { background: var(--surface-hover); transform: var(--hover-lift); }
 .notes__num { min-width: 2ch; color: var(--subtext); font-variant-numeric: tabular-nums; }
 .notes__name { flex: 1 1 auto; min-width: 0; font-family: var(--font-title); font-weight: var(--fw-title); }
-.notes__play { display: inline-flex; color: var(--subtext); }
+.notes__play { display: inline-flex; color: var(--muted-icon); }
 .notes__play svg { width: var(--icon-sm); height: var(--icon-sm); fill: currentColor; }
-.notes__song:hover .notes__play { color: var(--title); }
+.notes__song:hover .notes__play { color: var(--accent); }
 /* A mention in a sentence: the Last.fm link's bare text button (.artist-info__link) inline. */
-.notes__mention { font-weight: var(--fw-title); color: var(--title); cursor: pointer; }
+.notes__mention { font-weight: var(--fw-title); color: var(--accent); cursor: pointer; }
 .notes__mention:hover { text-decoration: underline; }
-.notes__song:focus-visible, .notes__mention:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.notes__song:focus-visible, .notes__mention:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .notes__from { margin: 0; font-size: var(--fs-subtext); color: var(--subtext); }
 :root[data-motion="reduced"] .notes__song { transition: none; }
 /* Play / Shuffle (NEXT-VERSION §13): two half-width buttons under the hero (or at the top of
@@ -3360,7 +3366,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   flex: 1 1 0; min-width: 0;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
   padding: var(--space-2) var(--space-3);
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--lib-pill-radius);
+  background: var(--control-background); border: 1px solid var(--control-border); border-radius: var(--lib-pill-radius);
   color: var(--text); font-family: var(--font-body); font-size: var(--fs-text); cursor: pointer;
   background-image: var(--control-paint); background-size: var(--control-paint-size);
   background-blend-mode: var(--control-blend); box-shadow: var(--control-shadow);
@@ -3368,11 +3374,11 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 .lib-action:hover { background-color: var(--surface-hover); }
 /* Nothing to play yet (a new playlist): the row keeps its place, quietened and unpressable. */
 .lib-action:disabled { opacity: var(--disabled-alpha); cursor: default; }
-.lib-action:disabled:hover { background-color: var(--surface); }
-.lib-action--play:disabled:hover { background-color: var(--title); filter: none; }
+.lib-action:disabled:hover { background-color: var(--control-background); }
+.lib-action--play:disabled:hover { background-color: var(--playback-accent); filter: none; }
 /* the accent fill: the title ink, with a skin's polished face over it (--accent-sheen; Metal) */
-.lib-action--play { background-color: var(--title); background-image: var(--accent-sheen); background-blend-mode: var(--accent-sheen-blend); background-size: var(--accent-sheen-size); border-color: var(--title); color: var(--surface); box-shadow: none; }
-.lib-action--play:hover { background-color: var(--title); filter: brightness(1.12); }
+.lib-action--play { background-color: var(--playback-accent); background-image: var(--accent-sheen); background-blend-mode: var(--accent-sheen-blend); background-size: var(--accent-sheen-size); border-color: var(--playback-accent); color: var(--playback-accent-ink); box-shadow: none; }
+.lib-action--play:hover { background-color: var(--playback-accent); filter: brightness(1.12); }
 /* The count row (multi-select, NEXT-VERSION §19): while rows are picked, the same slot
    says how many, then Play and Shuffle. There is no Clear button — a click on any row, or
    Escape, already drops the picks.
@@ -3456,7 +3462,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   width: var(--hero-cover); height: var(--hero-cover);
   border-radius: var(--lib-tile-radius);
   object-fit: cover; display: block;
-  background: var(--surface-hover);
+  background: var(--art-placeholder);
   margin-bottom: var(--space-1);
 }
 .lib-hero__cover--empty { display: grid; place-items: center; color: var(--subtext); font-size: var(--fs-title); }
@@ -3471,8 +3477,8 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 .lib-hero__cover-btn > * { pointer-events: none; }
 .lib-hero__cover-btn .lib-hero__cover { margin-bottom: 0; }
 .lib-hero__cover-btn:hover { filter: brightness(var(--hero-cover-hover)); }
-.lib-hero__cover-btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
-.lib-hero__cover-btn.is-drop { outline: var(--focus-ring-w) dashed var(--title); outline-offset: var(--focus-ring-off); filter: brightness(var(--hero-cover-hover)); }
+.lib-hero__cover-btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
+.lib-hero__cover-btn.is-drop { outline: var(--focus-ring-w) dashed var(--accent); outline-offset: var(--focus-ring-off); filter: brightness(var(--hero-cover-hover)); }
 .lib-hero__title {
   font-family: var(--font-title); font-weight: var(--fw-title); font-size: var(--fs-title);
   color: var(--title); line-height: 1.2; overflow-wrap: anywhere;
@@ -3484,8 +3490,8 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   display: inline-flex; align-items: center; gap: var(--space-1);
   transition: color var(--dur-fast) var(--ease-ui);
 }
-.lib-hero__sub--link:hover { color: var(--title); }
-.lib-hero__chev { color: var(--subtext); }
+.lib-hero__sub--link:hover { color: var(--accent); }
+.lib-hero__chev { color: var(--muted-icon); }
 .lib-hero__meta { color: var(--subtext); font-size: var(--fs-subtext); }
 
 /* An album's line rows: the track number sits in the cover's slot. */
@@ -3535,8 +3541,8 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 .lib-tile__subrow .lib-src-badge { margin-top: -0.08em; } /* optical lift: glyph mass reads a hair low */
 /* Explicit: a filled square with the letter cut out in the surface color. Inline
    inside a title (Search rows, Now Playing) it sits on the text line. */
-.lib-src-badge--explicit .lib-src-badge__letter { fill: var(--surface); }
-.lib-src-badge--apple-music { fill: var(--apple-music-mark); }   /* official asset: black or white only */
+.lib-src-badge--explicit .lib-src-badge__letter { fill: var(--default-surface); }
+.lib-src-badge--apple-music { color-scheme: var(--card-scheme, inherit); fill: var(--apple-music-mark); }   /* official asset: black or white only */
 .search__song-title .lib-src-badge {
   display: inline-block; vertical-align: -0.15em; margin-left: var(--space-1);
 }
@@ -3562,7 +3568,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 .lib-empty__art {
   flex: 0 0 auto; width: var(--lib-row-art); height: var(--lib-row-art);
   border-radius: var(--lib-row-art-radius);
-  background: var(--surface-hover);
+  background: var(--art-placeholder);
   display: grid; place-items: center;
   color: var(--subtext); font-size: var(--fs-subtext);
 }
@@ -3625,12 +3631,12 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   position: relative; flex: 1 1 auto; min-width: 0;
   display: flex; align-items: center; gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
-  background: var(--canvas); border: 1px solid var(--border);
+  background: var(--field-background); border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
 }
 .search__icon {
   flex: 0 0 auto; width: var(--icon-sm); height: var(--icon-sm);
-  fill: none; stroke: var(--subtext); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  fill: none; stroke: var(--muted-icon); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
 }
 .search__input {
   flex: 1 1 auto; min-width: 0;
@@ -3651,7 +3657,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 .search__filter {
   flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
   padding: var(--space-1);
-  background: var(--surface); border: 1px solid var(--border);
+  background: var(--control-background); border: 1px solid var(--control-border);
   border-radius: var(--lib-pill-radius); color: var(--text); cursor: pointer;
 }
 .search__filter-icon {
@@ -3662,7 +3668,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 .search__filter-pop {
   position: absolute; top: calc(100% + var(--space-1)); right: 0; z-index: 30;
   display: flex; flex-direction: column; gap: var(--space-1);
-  background: var(--menu-surface); border: 1px solid var(--border);
+  color-scheme: var(--menu-scheme, inherit); background: var(--menu-surface); border: 1px solid var(--border);
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border-radius: var(--radius-control); box-shadow: var(--shadow-panel); padding: var(--space-2);
@@ -3675,20 +3681,20 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
 .search__clear {
   position: absolute; right: var(--space-2); top: 50%; transform: translateY(-50%);
   display: grid; place-items: center; width: var(--icon-sm); height: var(--icon-sm);
-  padding: 0; background: none; border: none; color: var(--subtext); cursor: pointer;
+  padding: 0; background: none; border: none; color: var(--muted-icon); cursor: pointer;
 }
 .search__clear svg { width: var(--icon-sm); height: var(--icon-sm); }
-.search__clear:hover { color: var(--title); }
+.search__clear:hover { color: var(--accent); }
 .search__clear[hidden] { display: none; } /* class sets display:grid, which would beat [hidden] */
 /* The shared × (search-field.ts, SEARCH-FIELDS.md §3): the same glyph and colors as the
    Search card's, but in the well's own flex row, so any field takes it without a reserve. */
 .field-x {
   flex: 0 0 auto; display: grid; place-items: center; width: var(--icon-sm); height: var(--icon-sm);
-  padding: 0; background: none; border: none; color: var(--subtext); cursor: pointer;
+  padding: 0; background: none; border: none; color: var(--muted-icon); cursor: pointer;
 }
 .field-x svg { width: var(--icon-sm); height: var(--icon-sm); }
-.field-x:hover { color: var(--title); }
-.field-x:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.field-x:hover { color: var(--accent); }
+.field-x:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .field-x[hidden] { display: none; }
 
 /* busy: a small pulsing dot just LEFT of the clear button while a query is in flight */
@@ -3787,7 +3793,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
    Queue and History rows wear. Tiles too (Search results, the Home and Artist shelves). */
 .search__song:focus-visible, .search__row:focus-visible, .search__tile:focus-visible, .search__artist:focus-visible,
 .search__song.is-context, .search__row.is-context, .search__tile.is-context, .search__artist.is-context {
-  outline: var(--focus-ring-w) solid var(--title);
+  outline: var(--focus-ring-w) solid var(--focus-ink);
   outline-offset: calc(-1 * var(--focus-ring-off));
   border-radius: var(--radius-control);
 }
@@ -3795,7 +3801,7 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   flex: 0 0 auto; width: var(--lib-row-art); height: var(--lib-row-art);
   border-radius: var(--lib-row-art-radius); object-fit: cover;
 }
-.search__song-art--empty { display: grid; place-items: center; background: var(--surface-hover); color: var(--subtext); }
+.search__song-art--empty { display: grid; place-items: center; background: var(--art-placeholder); color: var(--subtext); }
 .search__song-text { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
 /* Add-to-Library square (a .panel__action): space always reserved so titles never
    jump; visible only while the row is hovered or has keyboard focus (or an add is running).
@@ -3836,12 +3842,12 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   width: var(--tile-badge-size); height: var(--tile-badge-size);
   display: grid; place-items: center;
   padding: 0; border: 0; cursor: pointer;
-  background: var(--surface); color: var(--title);
+  background: var(--control-background); color: var(--accent);
   border-radius: var(--tile-badge-radius);
 }
 /* A press unpins: it wears the icon square's hover (a dim by filter) and the one focus ring. */
 .search__tile-badge:hover { filter: brightness(0.97); }
-.search__tile-badge:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.search__tile-badge:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .search__tile-badge svg { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .search__tile-badge svg path:first-child { fill: currentColor; }
 /* The grip bar on a pinned tile (MOVABLE-ROWS.md §5.2, the owner 2026-09-20): a bar over
@@ -3863,8 +3869,8 @@ html.is-drag-nodrop * { cursor: no-drop !important; }
   justify-content: center;
   gap: var(--grip-dot-gap);
   border-radius: var(--grip-radius);
-  background: color-mix(in srgb, var(--surface) var(--grip-bg-alpha), transparent);
-  color: var(--title);
+  background: color-mix(in srgb, var(--default-surface) var(--grip-bg-alpha), transparent);
+  color: var(--icons);
   cursor: grab;
   opacity: 0;
   transition: opacity var(--dur-fast) var(--ease-ui);
@@ -3887,7 +3893,7 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
 .lib-shelves--pins { border-bottom: 1px solid var(--border); margin-bottom: var(--space-2); }
 .search__tile-art { width: var(--tile-art); height: var(--tile-art); border-radius: var(--lib-tile-radius); object-fit: cover; }
 .search__tile-art--round { border-radius: 50%; } /* an artist on a shelf (Home), as .lib-tile__cover--round */
-.search__tile-art--empty { display: grid; place-items: center; background: var(--surface-hover); color: var(--subtext); font-size: var(--np-cover-glyph); }
+.search__tile-art--empty { display: grid; place-items: center; background: var(--art-placeholder); color: var(--subtext); font-size: var(--np-cover-glyph); }
 .search__tile-art--mosaic { overflow: hidden; } /* a playlist with no artwork, on an artist shelf */
 .search__tile-art--mosaic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* A tile that is an OFFER, not a thing you have (the Song of the Day suggestion): the
@@ -3912,7 +3918,7 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
   line-height: var(--tile-friend-h);
   padding: 0 var(--tile-friend-pad);
   box-sizing: border-box;
-  background: var(--surface); color: var(--title);
+  background: var(--control-background); color: var(--title);
   border-radius: var(--tile-friend-radius);
   font-size: var(--fs-subtext);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -3921,7 +3927,7 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
 
 .search__artist { flex: 0 0 auto; width: var(--search-artist-w); display: flex; flex-direction: column; align-items: center; gap: var(--space-1); cursor: pointer; transition: transform var(--dur-fast) var(--ease-ui); }
 .search__artist-art { width: var(--search-artist-art); height: var(--search-artist-art); border-radius: var(--radius-round); object-fit: cover; }
-.search__artist-art--empty { display: grid; place-items: center; background: var(--surface-hover); color: var(--subtext); }
+.search__artist-art--empty { display: grid; place-items: center; background: var(--art-placeholder); color: var(--subtext); }
 .search__artist:hover { transform: var(--hover-lift); }
 .search__artist-name { font-size: var(--fs-subtext); color: var(--text); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
@@ -3931,7 +3937,7 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
 /* One pill cut in two by a divider: the term (re-runs it) | the pin glyph (NEXT-VERSION §1). */
 .search__recent {
   display: inline-flex; align-items: stretch; max-width: 100%;
-  background: var(--surface); border: 1px solid var(--border);
+  background: var(--control-background); border: 1px solid var(--control-border);
   border-radius: var(--lib-pill-radius); overflow: hidden;
 }
 .search__recent-term, .search__recent-pin {
@@ -3941,14 +3947,14 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
 .search__recent-term { padding: var(--space-1) var(--space-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .search__recent-pin {
   display: grid; place-items: center; padding: 0 var(--space-2);
-  border-left: 1px solid var(--border); color: var(--subtext);
+  border-left: 1px solid var(--control-border); color: var(--muted-icon);
 }
 .search__recent-pin svg { width: var(--search-pin-size); height: var(--search-pin-size); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
-.search__recent-pin[aria-pressed="true"] { color: var(--title); }
+.search__recent-pin[aria-pressed="true"] { color: var(--accent); }
 .search__recent-pin[aria-pressed="true"] svg path:first-child { fill: currentColor; }
-.search__recent-term:hover, .search__recent-pin:hover { background: var(--surface-hover); color: var(--title); }
+.search__recent-term:hover, .search__recent-pin:hover { background: var(--surface-hover); color: var(--accent); }
 /* The right-clicked Recent pill while its menu is open: the same outline the result rows wear. */
-.search__recent.is-context { outline: var(--focus-ring-w) solid var(--title); outline-offset: calc(-1 * var(--focus-ring-off)); }
+.search__recent.is-context { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: calc(-1 * var(--focus-ring-off)); }
 
 :root[data-motion="reduced"] .spane { transition: none; }
 :root[data-motion="reduced"] .search__bar--busy .search__busy { animation: none; }
@@ -3991,7 +3997,7 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
 .np .np__scrub .scrub__fill { background: var(--np-accent); }
 .np .ap-square[data-state="on"] { color: var(--np-accent); }
 .np__fav svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
-.np__fav[data-state="on"] { color: var(--np-accent); }
+.np__fav[data-state="on"] { color: var(--favorite-accent, var(--np-accent)); }
 /* The mode squares (NEXT-VERSION §12, §14): "on" FILLS the square. The accent alone was not
    enough — --np-accent falls back to --title (themes.css), which is the square's own off
    color, so in every skin that does not opt into --np-album-text the two states drew the
@@ -4002,7 +4008,7 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
 .np__repeat[data-state="one"] {
   color: var(--np-accent);
   background: var(--picked);
-  border-color: var(--title);
+  border-color: var(--playback-accent);
 }
 /* Cross the wires (2026-09-16): on every Shuffle press the two arrows swing to parallel,
    hold a beat, then re-cross. The rotation lays each wire flat (they sit at ∓45°); the
@@ -4108,11 +4114,11 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
 .scrub { height: var(--scrubber-handle-size); align-items: center; }
 .scrub .scrub__track {
   position: relative; width: 100%; height: var(--scrubber-track-h);
-  border-radius: var(--radius-round); background: var(--panel-border);
+  border-radius: var(--radius-round); background: var(--track-empty);
 }
 .scrub .scrub__fill {
   position: absolute; left: 0; top: 0; height: 100%;
-  width: var(--slider-fill, 0%); background: var(--title); border-radius: var(--radius-round);
+  width: var(--slider-fill, 0%); background: var(--playback-accent); border-radius: var(--radius-round);
   background-image: var(--accent-sheen); background-blend-mode: var(--accent-sheen-blend); background-size: var(--accent-sheen-size);
 }
 .scrub .scrub__handle {
@@ -4127,7 +4133,7 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
    PLAIN handle: what every skin shows with Settings › Look and feel › Fancy scrubber off. */
 .scrub__handle {
   width: var(--scrubber-handle-size); height: var(--scrubber-handle-size);
-  background: var(--title);
+  background: var(--playback-accent);
   -webkit-mask: var(--scrubber-handle) center / contain no-repeat;
   mask: var(--scrubber-handle) center / contain no-repeat;
   pointer-events: none;
@@ -4152,24 +4158,24 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
 }
 
 /* Press — the I-beam: a stroke with a short bar top and bottom, the print shop's text
-   cursor. Thickens under the hand and takes the Press plate shadow (--ink-2). */
+   cursor. Thickens under the hand and takes the Press print shadow. */
 [data-fancy-scrub="on"][data-hook-scrub="nib"] .scrub__handle {
   -webkit-mask: none; mask: none; background: none;
 }
 [data-fancy-scrub="on"][data-hook-scrub="nib"] .scrub__handle::before {   /* the stroke */
   content: ""; position: absolute; left: 50%; top: 0; bottom: 0;
   width: var(--scrub-nib-w); transform: translateX(-50%);
-  background: var(--title);
+  background: var(--playback-accent);
   transition: width var(--dur-fast) var(--ease-ui), box-shadow var(--dur-fast) var(--ease-ui);
 }
 [data-fancy-scrub="on"][data-hook-scrub="nib"] .scrub__handle::after {    /* the two bars */
   content: ""; position: absolute; left: 50%; top: 0; bottom: 0;
   width: var(--scrub-nib-bar); transform: translateX(-50%);
-  background: linear-gradient(var(--title) 0 var(--scrub-nib-w), transparent var(--scrub-nib-w) calc(100% - var(--scrub-nib-w)), var(--title) calc(100% - var(--scrub-nib-w)));
+  background: linear-gradient(var(--playback-accent) 0 var(--scrub-nib-w), transparent var(--scrub-nib-w) calc(100% - var(--scrub-nib-w)), var(--playback-accent) calc(100% - var(--scrub-nib-w)));
   transition: box-shadow var(--dur-fast) var(--ease-ui);
 }
-[data-fancy-scrub="on"][data-hook-scrub="nib"] .scrub:is(:hover, [data-dragging]) .scrub__handle::before { width: var(--scrub-nib-hover-w); box-shadow: 1px 1px 0 var(--ink-2); }
-[data-fancy-scrub="on"][data-hook-scrub="nib"] .scrub:is(:hover, [data-dragging]) .scrub__handle::after { box-shadow: 1px 1px 0 var(--ink-2); }
+[data-fancy-scrub="on"][data-hook-scrub="nib"] .scrub:is(:hover, [data-dragging]) .scrub__handle::before { width: var(--scrub-nib-hover-w); box-shadow: 1px 1px 0 var(--print-shadow); }
+[data-fancy-scrub="on"][data-hook-scrub="nib"] .scrub:is(:hover, [data-dragging]) .scrub__handle::after { box-shadow: 1px 1px 0 var(--print-shadow); }
 
 /* Ocean — the float: a teardrop, point up, on the water. While music plays it bobs and a
    ripple ring spreads from it and fades, every --scrub-bob-dur. Dips under the hand. */
@@ -4178,7 +4184,7 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
 }
 [data-fancy-scrub="on"][data-hook-scrub="float"] .scrub__handle::after {    /* the drop */
   content: ""; position: absolute; inset: 0;
-  background: var(--title);
+  background: var(--playback-accent);
   border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;   /* wider below, a point above */
   transform: rotate(0deg);
   transition: transform var(--dur-fast) var(--ease-ui);
@@ -4186,7 +4192,7 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
 [data-fancy-scrub="on"][data-hook-scrub="float"] .scrub__handle::before {   /* the ripple */
   content: ""; position: absolute; inset: 0;
   border-radius: 50%;
-  border: 1px solid var(--title);
+  border: 1px solid var(--playback-accent);
   opacity: 0;
   transform: scale(1);
 }
@@ -4204,14 +4210,14 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
    No backdrop-filter: over a flat canvas it read as a bead, and it was the frame suspect. */
 [data-fancy-scrub="on"][data-hook-scrub="lens"] .scrub__handle {
   -webkit-mask: none; mask: none;
-  background: color-mix(in srgb, var(--title) 10%, transparent);
+  background: color-mix(in srgb, var(--playback-accent) 10%, transparent);
   border-radius: 50%;
-  border: var(--scrub-lens-ring-w) solid color-mix(in srgb, var(--title) 65%, transparent);
+  border: var(--scrub-lens-ring-w) solid color-mix(in srgb, var(--playback-accent) 65%, transparent);
   box-sizing: border-box;
   box-shadow:
     inset 1px 1px var(--scrub-lens-glint-blur) var(--glint),
-    inset -1px -1px var(--scrub-lens-glint-blur) color-mix(in srgb, var(--title) 45%, transparent),
-    0 1px var(--scrub-lens-shadow-blur) color-mix(in srgb, var(--title) 30%, transparent);
+    inset -1px -1px var(--scrub-lens-glint-blur) color-mix(in srgb, var(--playback-accent) 45%, transparent),
+    0 1px var(--scrub-lens-shadow-blur) color-mix(in srgb, var(--playback-accent) 30%, transparent);
   overflow: hidden;
 }
 /* The flare: a soft light falling across the lens from the top-left, not a hard dot (the
@@ -4229,9 +4235,9 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
 /* Cyber — the bolt, charged: it keeps its mask and breathes a --title glow while music
    plays; a held bolt burns tight and bright, and a release flickers once. */
 [data-fancy-scrub="on"][data-playing="on"][data-hook-scrub="bolt"] .scrub__handle { animation: scrub-breathe var(--scrub-breathe-dur) var(--scrub-breathe-ease-stepped, ease-in-out) infinite alternate; }
-[data-fancy-scrub="on"][data-hook-scrub="bolt"] .scrub[data-dragging] .scrub__handle { animation: none; filter: drop-shadow(0 0 var(--scrub-glow-held) var(--title)) brightness(1.3); }
+[data-fancy-scrub="on"][data-hook-scrub="bolt"] .scrub[data-dragging] .scrub__handle { animation: none; filter: drop-shadow(0 0 var(--scrub-glow-held) var(--playback-accent)) brightness(1.3); }
 [data-fancy-scrub="on"][data-hook-scrub="bolt"] .scrub[data-released] .scrub__handle { animation: scrub-flicker var(--scrub-flicker-dur) steps(2, start) 1; }
-@keyframes scrub-breathe { from { filter: drop-shadow(0 0 var(--scrub-glow-min) var(--title)); } to { filter: drop-shadow(0 0 var(--scrub-glow-max) var(--title)); } }
+@keyframes scrub-breathe { from { filter: drop-shadow(0 0 var(--scrub-glow-min) var(--playback-accent)); } to { filter: drop-shadow(0 0 var(--scrub-glow-max) var(--playback-accent)); } }
 @keyframes scrub-flicker { 50% { opacity: 0.3; } }
 
 :root[data-motion="reduced"] .scrub__handle, :root[data-motion="reduced"] .scrub__handle::before, :root[data-motion="reduced"] .scrub__handle::after { animation: none !important; transition: none; }
@@ -4249,7 +4255,7 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
   min-width: var(--np-cover); min-height: var(--np-cover);
   border-radius: var(--radius-control);
   /* a record clears the square behind it (the corners show the card) */
-  background: color-mix(in srgb, var(--surface-hover) calc((1 - var(--vinyl)) * 100%), transparent);
+  background: color-mix(in srgb, var(--art-placeholder) calc((1 - var(--vinyl)) * 100%), transparent);
   color: var(--subtext);
   font-size: var(--np-cover-glyph);
   overflow: hidden;
@@ -4376,7 +4382,7 @@ html.is-row-dragging .tile-grip { cursor: grabbing; }
 .np__btn {
   background: none; border: none; padding: 0;
   display: grid; place-items: center;
-  color: var(--title);
+  color: var(--playback-accent);
   cursor: pointer;
 }
 .np__btn svg { width: var(--transport-size); height: var(--transport-size); display: block; fill: currentColor; }
@@ -4543,7 +4549,7 @@ body.tray { height: auto; overflow: hidden; }
   width: var(--icon-lg); height: var(--icon-lg);
   display: grid; place-items: center;
   background: none; border: none; padding: 0;
-  color: var(--title); cursor: pointer;
+  color: var(--playback-accent); cursor: pointer;
 }
 .tray__mute svg { width: var(--icon-sm); height: var(--icon-sm); fill: currentColor; display: block; }
 
@@ -4703,7 +4709,7 @@ html[data-boot="lift"] .bento .panel[data-slot="d"]     { transition-delay: calc
   isolation: var(--panel-isolation);
 }
 .grow-shell__edge {
-  border: var(--panel-border-width) solid var(--card-edge, var(--panel-border));
+  border: var(--panel-border-width) solid var(--card-edge, var(--card-border));
   box-shadow: var(--shadow-card);
 }
 .bento .panel.is-shelled {
@@ -4793,10 +4799,10 @@ html[data-boot="lift"] .bento .panel[data-slot="d"]     { transition-delay: calc
   padding: 0;
   display: grid;
   place-items: center;
-  background: var(--surface-hover);
-  border: 1px solid var(--border);
+  background: var(--control-square);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
-  color: var(--title);
+  color: var(--icons);
   cursor: pointer;
 }
 .grow-btn:hover { filter: brightness(0.97); }
@@ -4812,7 +4818,7 @@ html[data-boot="lift"] .bento .panel[data-slot="d"]     { transition-delay: calc
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.grow-btn--pin.is-on { background: var(--title); color: var(--surface); border-color: var(--title); }
+.grow-btn--pin.is-on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
 /* A grown song list (CARD-GROW.md §9a): the rows become columns, with a sticky header row
    right above them (part of the scroll's head block, so the windower measures it). The
@@ -4839,7 +4845,7 @@ html[data-boot="lift"] .bento .panel[data-slot="d"]     { transition-delay: calc
    past the header's end (CARD-GROW.md §9b). */
 .lib-row--cols .lib-row__num { width: auto; min-width: 0; text-align: end; font-variant-numeric: tabular-nums; }
 .lib-row__title .lib-src-badge { display: inline-block; vertical-align: -0.15em; margin-left: var(--space-1); }
-.lib-row__heart-mark { width: var(--icon-sm); height: var(--icon-sm); fill: var(--title); vertical-align: middle; }
+.lib-row__heart-mark { width: var(--icon-sm); height: var(--icon-sm); fill: var(--accent); vertical-align: middle; }
 .lib-cols {
   position: sticky;
   top: 0;
@@ -4868,7 +4874,7 @@ html[data-boot="lift"] .bento .panel[data-slot="d"]     { transition-delay: calc
   text-align: start;
 }
 button.lib-cols__cell { cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-half); }
-button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
+button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--accent); }
 .lib-cols__cell--end    { text-align: end; justify-content: flex-end; }
 .lib-cols__cell--center { text-align: center; justify-content: center; }
 /* An album's "#↑" (CARD-GROW.md §9b): the column is only as wide as the widest track number, so
@@ -5113,6 +5119,7 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
 }
 .bento[data-player="full"] .panel[data-slot="np"][data-np-rows="over"] .np__center {
   --title: var(--np-band-ink);
+  --playback-accent: var(--np-band-ink);
   --text: var(--np-band-ink);
   --subtext: var(--np-band-sub);
   grid-area: 1 / 1;
@@ -5158,6 +5165,7 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
   --np-subtext: var(--np-band-subtext, var(--np-band-sub));
   --np-accent: var(--np-band-accent, var(--np-band-ink));
   --title: var(--np-band-ink);
+  --playback-accent: var(--np-band-ink);
   --text: var(--np-band-ink);
   --subtext: var(--np-band-sub);
   grid-area: 1 / 1;
@@ -5195,6 +5203,7 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
   --np-subtext: inherit;
   --np-accent: inherit;
   --title: inherit;
+  --playback-accent: inherit;
   --text: inherit;
   --subtext: inherit;
   grid-area: 2 / 1;
@@ -5316,23 +5325,23 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
 .split-pill {
   box-sizing: border-box; height: var(--icon-lg);
   display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; flex: 0 0 auto;
-  background: var(--surface-hover);
-  border: 1px solid var(--border); border-radius: var(--split-pill-radius);
+  background: var(--control-square);
+  border: 1px solid var(--control-border); border-radius: var(--split-pill-radius);
   overflow: hidden;
 }
 .split-pill__half {
   font-family: var(--font-body); font-size: var(--split-pill-fs); font-weight: var(--split-pill-weight); line-height: 1;
-  color: var(--title); background: transparent;
+  color: var(--accent); background: transparent;
   border: none; border-radius: 0;
   padding: 0 var(--split-pill-pad);
   cursor: pointer; white-space: nowrap;
   transition: background var(--dur-fast) var(--ease-ui);
 }
-.split-pill__half + .split-pill__half { border-left: 1px solid var(--border); }
+.split-pill__half + .split-pill__half { border-left: 1px solid var(--control-border); }
 .split-pill__half:hover { filter: brightness(0.97); }
 .split-pill__half[aria-pressed="true"] { background: var(--picked); cursor: default; filter: none; }
 .split-pill__half[aria-disabled="true"] { opacity: var(--split-pill-dim); cursor: default; filter: none; }
-.split-pill__half:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: calc(-1 * var(--focus-ring-w)); }
+.split-pill__half:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: calc(-1 * var(--focus-ring-w)); }
 /* A Full | Lib switch waiting for Apple's page: the pressed half breathes (FULL-LIB.md §5). */
 .split-pill__half[aria-busy="true"] { cursor: progress; animation: search-pulse var(--split-pill-busy-dur) var(--pulse-ease) infinite; }
 /* A level with Full | Lib keeps the bar's place (his call, 2026-10-13, FULL-LIB.md §5.2): the
@@ -5421,7 +5430,7 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
 .rulez__fold.is-shut { grid-template-rows: 0fr; }
 .rulez__fold-in { min-height: 0; overflow: hidden; }
 :root[data-motion="reduced"] .rulez__rule, :root[data-motion="reduced"] .rulez__fold { transition: none; }
-.rulez__rule.is-open { border-color: var(--border); background: var(--surface); }
+.rulez__rule.is-open { border-color: var(--border); background: var(--card-inset); }
 .rulez__bar {
   display: grid;
   grid-template-columns: var(--rulez-lead-w) minmax(4em, max-content) minmax(0, 1fr) auto var(--icon-lg);
@@ -5479,10 +5488,10 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
 .rulez__blank {
   max-width: 100%;
   padding: var(--rulez-cell-pad);
-  background: var(--surface-hover);
-  border: 1px solid var(--border);
+  background: var(--control-square);
+  border: 1px solid var(--control-border);
   border-radius: var(--rulez-cell-radius);
-  color: var(--title);
+  color: var(--accent);
   font-family: var(--font-body);
   font-size: var(--fs-subtext);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -5491,8 +5500,8 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
 .rulez__blank:hover { filter: brightness(0.97); }
 .rulez__blank.is-missing, .rulez__blank.is-empty { border-style: dashed; color: var(--subtext); background: transparent; } /* is-empty: an optional prompt in the same clothes (the While line) */
 .rulez__block { display: flex; flex-direction: column; gap: var(--rulez-gap); margin-left: var(--space-2); padding-left: var(--space-3); border-left: var(--rulez-block-line) solid var(--border); }
-.rulez__mark { width: 1em; text-align: center; font-size: var(--fs-subtext); color: var(--subtext); }
-.rulez__mark.is-yes { color: var(--title); }
+.rulez__mark { width: 1em; text-align: center; font-size: var(--fs-subtext); color: var(--muted-icon); }
+.rulez__mark.is-yes { color: var(--accent); }
 .rulez__live { margin: 0; font-size: var(--fs-subtext); color: var(--subtext); font-style: italic; }
 .rulez__blank:focus-visible, .rulez__add:focus-visible, .rulez__more:focus-visible { outline: 1px solid var(--np-accent); outline-offset: 1px; }
 .rulez__add, .rulez__more {
@@ -5502,10 +5511,10 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
   background: none;
   border: 1px solid transparent;
   border-radius: var(--radius-control);
-  color: var(--subtext);
+  color: var(--muted-icon);
   cursor: pointer;
 }
-.rulez__add { border-color: var(--border); border-style: dashed; }
+.rulez__add { border-color: var(--control-border); border-style: dashed; }
 .rulez__add:hover, .rulez__more:hover { background: var(--surface-hover); }
 .rulez__add svg, .rulez__more svg { width: var(--icon-sm); height: var(--icon-sm); fill: currentColor; stroke: currentColor; stroke-width: 1.6; }
 .rulez__add svg { fill: none; }
@@ -5520,7 +5529,7 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
   cursor: pointer;
 }
 .rulez__divider--fold:hover { color: var(--text); }
-.rulez__divider--fold:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.rulez__divider--fold:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .rulez__divider--fold.is-collapsed .lib-shelf__chev { transform: rotate(-90deg); }
 .rulez__empty { margin: var(--space-3) 0; color: var(--subtext); font-size: var(--fs-subtext); }
 .rulez__close svg { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: 2; }
@@ -5539,7 +5548,7 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
 .rulez-log__body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) 0 var(--space-2) calc(6em + var(--space-3)); }
 .rulez-log__rule { color: var(--text); }
 .rulez-log__cond { padding-left: var(--space-3); color: var(--subtext); }
-.rulez-log__cond.is-yes { color: var(--title); }
+.rulez-log__cond.is-yes { color: var(--accent); }
 .rulez-log__facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-3); color: var(--subtext); }
 .rulez-log__fact { display: contents; }
 .rulez-log__fact > span:last-child { color: var(--text); overflow-wrap: anywhere; }
@@ -5561,8 +5570,8 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
   font-family: var(--font-body); font-size: var(--fs-subtext); color: var(--subtext); font-style: italic;
   text-decoration: underline dotted; cursor: pointer;
 }
-.fpop__missing:hover { color: var(--title); }
-.fpop__missing:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.fpop__missing:hover { color: var(--accent); }
+.fpop__missing:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .fpop__acts { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .fpop__acts:empty { display: none; }
 .fpop__chip { border-radius: var(--filter-chip-radius); min-width: var(--filter-chip-min-w); }
@@ -5579,9 +5588,9 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
   transition: background var(--dur-fast) var(--ease-ui);
 }
 .fpop__use:hover { background: var(--surface-hover); }
-.fpop__use:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: calc(-1 * var(--focus-ring-off)); }
-.fpop__row.is-on .fpop__use { background: var(--surface-hover); }
-.fpop__row.is-on .fpop__name { color: var(--title); font-weight: 600; }
+.fpop__use:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: calc(-1 * var(--focus-ring-off)); }
+.fpop__row.is-on .fpop__use { background: var(--option-fill); }
+.fpop__row.is-on .fpop__name { color: var(--accent); font-weight: 600; }
 .fpop__name { font-size: var(--fs-text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fpop__sub { font-size: var(--fs-subtext); color: var(--subtext); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -5653,7 +5662,7 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
   inset: var(--metal-peek-cover-inset);   /* the cover's own box: the turn lands exactly on it */
   pointer-events: none;
   border-radius: var(--radius-control);
-  background: var(--peek-art, none) center / cover no-repeat, var(--surface);
+  background: var(--peek-art, none) center / cover no-repeat, var(--default-surface);
   filter: var(--metal-peek-dim);
   box-shadow: var(--metal-cover-rim), var(--metal-cover-shadow);   /* the cover's own rim and shadow: a cover that lands here hands over pixel for pixel */
 }
@@ -5672,7 +5681,7 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
 [data-hook-material="metal"][data-metal-peek] .np__art .metal-peek[data-blank] {
   background:
     var(--metal-tex-control) 0 0 / var(--metal-size-fine) var(--metal-size-fine),
-    var(--surface);
+    var(--default-surface);
 }
 /* One layer per slot (his report, 2026-10-20): the slot receiving the old cover stays empty
    while that cover is still on its way there; it shows in the frame the old cover is removed. */
@@ -5704,7 +5713,7 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--title); }
 }
 [data-fancy-scrub="on"][data-hook-scrub="wheel"] .scrub .scrub__fill {
   border-radius: var(--metal-slot-radius);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--title), white 35%), var(--title) 55%, color-mix(in srgb, var(--title), black 30%));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--playback-accent), white 35%), var(--playback-accent) 55%, color-mix(in srgb, var(--playback-accent), black 30%));
 }
 [data-fancy-scrub="on"][data-hook-scrub="wheel"] .scrub__handle {
   /* the wheel stays on its slot at both ends instead of hanging half off it (the review) */

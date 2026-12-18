@@ -1,0 +1,356 @@
+{
+  "shots": [
+    {
+      "id": "custom-theme",
+      "source": "dev",
+      "size": "max",
+      "kind": "still",
+      "looks": [
+        {
+          "skin": "press",
+          "theme": "lilac"
+        }
+      ],
+      "settings": {
+        "menuMode": "click",
+        "reduceMotion": true,
+        "sizeMax": "1100x950",
+        "surfaceAutoFlip": false
+      },
+      "steps": [
+        {
+          "eval": "document.querySelector('#appearance-open[aria-expanded=true]')?.click();document.querySelectorAll('.theme-scroll details').forEach(d=>d.open=false)"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "wait": 200
+        },
+        {
+          "name": "editor opens directly",
+          "probe": "!document.querySelector('#theme-edit').hidden && document.querySelector('#theme-reset').disabled && !document.querySelector('#theme-expand')",
+          "expect": true
+        },
+        {
+          "name": "18 shared colors and three Press colors",
+          "probe": "document.querySelectorAll('#theme-colors .theme-color').length===18 && document.querySelectorAll('#theme-decoration .theme-color').length===3 && !!document.querySelector('#sw-print-shadow')",
+          "expect": true
+        },
+        {
+          "eval": "(()=>{for(const [k,v] of Object.entries({title:'#AA4400',accent:'#0055AA','playback-accent':'#8800EE',go:'#000000',pause:'#000000',stop:'#000000','print-shadow':'#789123','card-background':'#FFEEDD',surface:'#EEEEFF'})){const f=document.querySelector('#sw-'+k+' + input');f.value=v;f.dispatchEvent(new Event('input'))}})()"
+        },
+        {
+          "name": "individual inks reach the heading, Play, EQ and Press shadow",
+          "probe": "(()=>{const c=getComputedStyle(document.documentElement),v=k=>c.getPropertyValue('--'+k).trim();return v('title')==='#AA4400' && v('accent')==='#0055AA' && v('eq-curve')==='#8800EE' && v('print-shadow')==='#789123' && v('panel')==='#FFEEDD' && v('surface')==='#EEEEFF' && getComputedStyle(document.querySelector('.np__btn--play')).color==='rgb(136, 0, 238)'})()",
+          "expect": true
+        },
+        {
+          "name": "identical black buttons have white symbols and leave status and record detail alone",
+          "probe": "(()=>{const c=getComputedStyle(document.documentElement),v=k=>c.getPropertyValue('--'+k).trim();return ['max','min','close'].every(k=>getComputedStyle(document.querySelector('#tl-'+k)).backgroundColor==='rgb(0, 0, 0)' && getComputedStyle(document.querySelector('#tl-'+k+' .sigil')).stroke==='rgb(255, 255, 255)') && v('net-bad')===v('paint-purple-cactus-flower') && v('record-detail')===v('paint-dusk-plum')})()",
+          "expect": true
+        },
+        {
+          "click": "#theme-reset"
+        },
+        {
+          "eval": "(()=>{const f=document.querySelector('#sw-surface + input');f.value='#000000';f.dispatchEvent(new Event('input'))})()"
+        },
+        {
+          "name": "a dark menu alone leaves Lilac light",
+          "probe": "getComputedStyle(document.documentElement).colorScheme==='light' && document.documentElement.style.getPropertyValue('--surface')==='#000000'",
+          "expect": true
+        },
+        {
+          "eval": "(()=>{const f=document.querySelector('#sw-canvas + input');f.value='#757575';f.dispatchEvent(new Event('input'))})()"
+        },
+        {
+          "name": "the dark draft reaches Theme but leaves Base skin light",
+          "probe": "getComputedStyle(document.documentElement).colorScheme==='dark' && getComputedStyle(document.querySelector('#appearance-theme')).colorScheme==='dark' && getComputedStyle(document.querySelector('#appearance-skin')).colorScheme==='light'",
+          "expect": true
+        },
+        {
+          "eval": "(()=>{const f=document.querySelector('#sw-canvas + input');f.value='#767676';f.dispatchEvent(new Event('input'))})()"
+        },
+        {
+          "name": "typed gray switches immediately back to light",
+          "probe": "getComputedStyle(document.documentElement).colorScheme==='light'",
+          "expect": true
+        },
+        {
+          "click": "#theme-reset"
+        },
+        {
+          "name": "reset removes all draft scheme and floor overrides",
+          "probe": "!document.documentElement.style.colorScheme && !document.documentElement.style.getPropertyValue('--metal-floor') && !document.documentElement.dataset.themeColors",
+          "expect": true
+        },
+        {
+          "eval": "(()=>{const set=(s,v,e='input')=>{const el=document.querySelector(s);el.value=v;el.dispatchEvent(new Event(e))};set('#sw-canvas + input','#FFEEDD');set('#theme-heading','Cinzel','change');set('#theme-round input','13')})()"
+        },
+        {
+          "name": "only Theme previews color, title font and corners",
+          "probe": "(()=>{const a=getComputedStyle(document.querySelector('#appearance-skin')),b=getComputedStyle(document.querySelector('#appearance-theme'));return a.backgroundColor==='rgb(224, 220, 240)' && b.backgroundColor==='rgb(255, 238, 221)' && a.fontFamily.includes('Anton') && b.fontFamily.includes('Cinzel') && a.borderRadius==='0px' && b.borderRadius==='13px'})()",
+          "expect": true
+        },
+        {
+          "click": "#theme-reset"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "name": "reset restores original palette and shape",
+          "probe": "document.querySelector('#theme-reset').disabled && ['--canvas','--font-title','--radius-control'].every(k=>!document.documentElement.style.getPropertyValue(k)) && getComputedStyle(document.querySelector('#appearance-theme')).backgroundColor==='rgb(224, 220, 240)'",
+          "expect": true
+        },
+        {
+          "click": ".theme-scroll summary"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "click": "#sw-canvas"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "drag": { "from": ".picker-plane", "to": ".picker-hue" }
+        },
+        {
+          "name": "drag below the color square finishes at black and settles on Dark",
+          "probe": "document.querySelector('#sw-canvas + input').value==='#000000' && getComputedStyle(document.documentElement).colorScheme==='dark' && document.querySelector('#appearance-picker output').value==='#000000'",
+          "expect": true
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 180
+        },
+        {
+          "click": "#theme-reset"
+        },
+        {
+          "click": "#sw-title"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "key": "ArrowDown"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 180
+        },
+        {
+          "name": "Escape returns to swatch",
+          "probe": "document.activeElement.id==='sw-title' && !document.querySelector('#theme-edit').hidden",
+          "expect": true
+        },
+        {
+          "eval": "(()=>{const set=(s,v)=>{const el=document.querySelector(s);el.value=v;el.dispatchEvent(new Event('input'))};set('#sw-title + input','#623498');set('#theme-heading','Cinzel');document.querySelector('#theme-heading').dispatchEvent(new Event('change'));set('#theme-corners input',12)})()"
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "name": "3 discarded",
+          "probe": "!document.querySelector('#theme-edit').hidden && !document.documentElement.style.getPropertyValue('--title')",
+          "expect": true
+        },
+        {
+          "wait": 150
+        },
+        {
+          "eval": "(()=>{const set=(s,v)=>{const el=document.querySelector(s);el.value=v;el.dispatchEvent(new Event('input'))};set('#sw-title + input','#623498');set('#theme-round input',12);set('#theme-name','Lilac')})()"
+        },
+        {
+          "name": "duplicate rejected",
+          "probe": "document.querySelector('#theme-save').disabled",
+          "expect": true
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "name": "four or more resumed",
+          "probe": "document.documentElement.style.getPropertyValue('--title')==='#623498' && !document.querySelector('#theme-edit').hidden",
+          "expect": true
+        },
+        {
+          "eval": "(()=>{const f=document.querySelector('#sw-print-shadow + input');f.value='#135790';f.dispatchEvent(new Event('input'))})()"
+        },
+        {
+          "eval": "document.querySelector('#theme-name').value='DM desk test '+Date.now();document.querySelector('#theme-name').dispatchEvent(new Event('input'))"
+        },
+        {
+          "click": "#theme-save"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "name": "saved",
+          "probe": "!!document.documentElement.dataset.customTheme && !document.querySelector('#theme-edit').hidden",
+          "expect": true
+        },
+        {
+          "reload": true
+        },
+        {
+          "wait": 2600
+        },
+        {
+          "name": "reload restores theme",
+          "probe": "!!document.documentElement.dataset.customTheme && document.documentElement.style.getPropertyValue('--title')==='#623498' && document.documentElement.style.getPropertyValue('--print-shadow')==='#135790'",
+          "expect": true
+        },
+        {
+          "click": "#appearance-open"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "click": "#appearance-skin"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "click": "#appearance-skin-list [value=ocean]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "name": "skin keeps overrides",
+          "probe": "document.documentElement.dataset.skin==='ocean' && document.documentElement.style.getPropertyValue('--panel-radius')==='12px' && !!document.querySelector('#sw-sand-color') && !document.querySelector('#sw-print-shadow') && !document.documentElement.style.getPropertyValue('--print-shadow')",
+          "expect": true
+        },
+        {
+          "wait": 150
+        },
+        {
+          "eval": "document.querySelector('#theme-heading').value='Orbitron';document.querySelector('#theme-heading').dispatchEvent(new Event('change'))"
+        },
+        {
+          "click": "#theme-save"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "name": "update without copy",
+          "probe": "JSON.parse(localStorage.getItem('deets.customThemes')).filter(t=>t.id===document.documentElement.dataset.customTheme && t.edits['font-title']==='Orbitron').length===1",
+          "expect": true
+        },
+        {
+          "wait": 150
+        },
+        {
+          "click": "#theme-modes button:last-child"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "click": "#theme-save"
+        },
+        {
+          "wait": 700
+        },
+        {
+          "name": "independent copy",
+          "probe": "JSON.parse(localStorage.getItem('deets.customThemes')).find(t=>t.id===document.documentElement.dataset.customTheme).name.endsWith(' copy')",
+          "expect": true
+        },
+        {
+          "click": "#theme-reset"
+        },
+        {
+          "wait": 160
+        },
+        {
+          "name": "reset leaves saved theme intact",
+          "probe": "!document.documentElement.style.getPropertyValue('--title') && !document.querySelector('#theme-save').disabled && JSON.parse(localStorage.getItem('deets.customThemes')).find(t=>t.id===document.documentElement.dataset.customTheme).edits.title==='#623498'",
+          "expect": true
+        },
+        {
+          "click": "#theme-cancel"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "eval": "(()=>{const h=document.querySelector('#sw-title + input');h.value='#BAD';h.dispatchEvent(new Event('input'))})()"
+        },
+        {
+          "name": "invalid input never reaches the player",
+          "probe": "document.querySelector('#theme-save').disabled && document.documentElement.style.getPropertyValue('--title')==='#623498'",
+          "expect": true
+        },
+        {
+          "eval": "(()=>{const h=document.querySelector('#sw-title + input');h.value='#F2EFFA';h.dispatchEvent(new Event('input'))})()"
+        },
+        {
+          "name": "warning and recovery controls",
+          "probe": "document.querySelector('#appearance-panel').classList.contains('theme-safe') && !!document.querySelector('#theme-warning').textContent",
+          "expect": true
+        },
+        {
+          "click": "#theme-cancel"
+        },
+        {
+          "name": "cancel restores saved values",
+          "probe": "!document.querySelector('#theme-edit').hidden && document.documentElement.style.getPropertyValue('--title')==='#623498'",
+          "expect": true
+        },
+        {
+          "wait": 200
+        },
+        {
+          "click": ".theme-scroll summary"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "name": "fits at default Max",
+          "probe": "['#theme-save','#theme-cancel','#appearance-panel'].every(s=>{const r=document.querySelector(s).getBoundingClientRect();return r.width>0 && r.bottom<=innerHeight && r.right<=innerWidth && r.left>=0})",
+          "expect": true
+        }
+      ]
+    }
+  ]
+}

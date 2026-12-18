@@ -307,7 +307,7 @@
   --sound-readout-min-w:     56px;
   --sound-status-lh:         1.35;
   --sound-status-gap:        2px;
-  --sound-fold-bg:           color-mix(in srgb, var(--surface-hover) 60%, transparent);
+  --sound-fold-bg:           color-mix(in srgb, var(--default-surface-hover) 60%, transparent);
 
   /* -- playlist web (src/web.ts, PLAYLIST-WEB.md) ------------ */
   /* The web button's panel under the Playlists header. Controls share the sleep
@@ -423,7 +423,18 @@
   /* Card fill — which theme surface the cards sit on. This is a
      SKIN decision (does this skin lift cards off the canvas?); the
      theme owns the actual color. Vanilla = flush with the canvas. */
-  --panel:        var(--canvas);
+  --print-shadow: var(--ink-2);
+  --record-detail: var(--default-title);
+  --wallpaper-dots: var(--panel-border);
+  --sand-color: var(--default-border);
+  --grid-color: var(--default-border);
+  --storm-color: var(--default-title);
+  --aurora-one: var(--canvas-go);
+  --aurora-two: var(--canvas-stop);
+  --aurora-three: var(--canvas-pause);
+  --card-glow: var(--go);
+  --card-background: var(--default-canvas);
+  --panel:        var(--card-background);
   --shadow-card:  none;             /* skins add a real card shadow */
   --panel-backdrop: none;           /* frosted-glass blur behind the panel; a skin opts in */
   --scroller-layer: auto;           /* will-change on the card lists: scroll-position gives each list its own compositor layer (a scroll moves it, the card is not repainted). Base auto: on an opaque card a layer turns the list's colour (subpixel) text smoothing into grey smoothing, a visible change, so only the see-through skins opt in — their text is grey-smoothed already (measured 2026-09-16, DEBUGGING.md §Fancy Glass and the Ocean swell). Press and Vanilla opted in too on 2026-10-11, so every skin has the layer: without it a list scrolls on the main thread and drops frames */
@@ -495,7 +506,7 @@
   --ocean-water-top:    var(--canvas);    /* the water at the horizon … */
   --ocean-water-bottom: var(--canvas);    /* … and at the bottom (the deepest) */
   --ocean-deep:         linear-gradient(to bottom, var(--ocean-water-top), var(--ocean-water-bottom));
-  --ocean-swell-ink:    var(--border);    /* the crest line */
+  --ocean-swell-ink:    var(--default-border);    /* the crest line */
   --ocean-trough:       0.35;             /* how much darker a trough is under its crest, on dark water */
   --ocean-trough-light: 0.12;             /* the same on light water (more reads as sand dunes) */
   --ocean-roll-far:     90;               /* s for a band to roll one tile (unitless: steps() needs a number); */
@@ -599,11 +610,11 @@
   --vinyl-hole:         5%;           /* the spindle hole */
   --vinyl-label:        33%;          /* the label edge (a real LP: 100 of 300 mm) */
   --vinyl-ring-w:       1px;
-  --vinyl-ring-ink:     var(--title);
+  --vinyl-ring-ink:     var(--record-detail);
   --vinyl-ring-alpha:   30%;
   --vinyl-groove-pitch: 3px;
   --vinyl-groove-w:     1px;
-  --vinyl-groove-ink:   var(--title);
+  --vinyl-groove-ink:   var(--record-detail);
   --vinyl-groove-alpha: 9%;
   --vinyl-swap-dur:     0.4s;
   --vinyl-swap-ease:    ease-in-out;
@@ -719,7 +730,7 @@
      ROLE. Horizontal position is RUNTIME (--storm-x, re-rolled per
      strike by src/storm.ts) — not a skin token. Base is fully inert. */
   --storm-display: none;            /* cyber opts in */
-  --storm-ink:     var(--title);    /* stroke color — theme role, recolors per theme */
+  --storm-ink:     var(--default-title);    /* stroke color — theme role, recolors per theme */
   --storm-glow:    none;            /* drop-shadow() halo; a skin opts in */
   --storm-w:       2px;             /* stroke width (non-scaling) */
   --storm-path-1:  none;            /* bolt geometry, via CSS d: path(...) */
@@ -1332,7 +1343,8 @@
      keyline is --panel-border (the theme's stronger hairline), not the
      faint --border: at 0 radius a whisper edge reads as a rendering
      artifact rather than a deliberate rule. */
-  --panel:              var(--surface);
+  --card-background: var(--default-surface);
+  --panel:              var(--card-background);
   --panel-border-width: 1px;
   --panel-backdrop:     none;
   --grow-clip-pad:      6px;        /* the plate's offset stays inside the opening clip */
@@ -1347,12 +1359,12 @@
 
   /* menus print too — same plate, one step further off register */
   --menu-surface: var(--surface);
-  --shadow-panel: 5px 5px 0 var(--ink-2);
+  --shadow-panel: 5px 5px 0 var(--print-shadow);
 
   /* stock — a halftone screen, dotted in the theme's hairline. Tighter
      and finer than Desk's old dot grid: at 7px it reads as paper tooth,
      not as a pattern you are meant to look at. */
-  --canvas-bg:        radial-gradient(circle, var(--panel-border) 1.1px, transparent 1.4px);
+  --canvas-bg:        radial-gradient(circle, var(--wallpaper-dots) 1.1px, transparent 1.4px);
   --canvas-bg-size:   7px 7px;
   --canvas-bg-repeat: repeat;
 
@@ -1414,9 +1426,9 @@
    is --ink-2, the plain plate. These sit apart from the block above so the
    wave's copies (.album-wave) work them out from their own neon roles. */
 :is([data-skin="press"], [data-skin="press"] .album-wave) {
-  --plate-core:  color-mix(in oklab, var(--album-neon-core, var(--ink-2)) calc(var(--album-lit) * 100%), var(--ink-2));
-  --plate-bloom: color-mix(in oklab, var(--album-neon-bloom, var(--ink-2)) calc(var(--album-lit) * 100%), var(--ink-2));
-  --card-edge:   color-mix(in oklab, var(--album-neon-bloom, var(--panel-border)) calc(var(--album-lit) * 100%), var(--panel-border));
+  --plate-core:  color-mix(in oklab, var(--album-neon-core, var(--print-shadow)) calc(var(--album-lit) * 100%), var(--print-shadow));
+  --plate-bloom: color-mix(in oklab, var(--album-neon-bloom, var(--print-shadow)) calc(var(--album-lit) * 100%), var(--print-shadow));
+  --card-edge:   color-mix(in oklab, var(--album-neon-bloom, var(--card-border)) calc(var(--album-lit) * 100%), var(--card-border));
   --shadow-card: 2.5px 2.5px 0 -1.5px var(--plate-bloom), 3.5px 3.5px 0 -0.5px var(--plate-core), 4px 4px 0 var(--plate-bloom);
   --vinyl-plate-shadow: var(--shadow-card);
 }
@@ -1444,16 +1456,17 @@
      the skin from the theme's surface (no new theme variable). Settings ›
      Card opacity (src/skin-settings.ts) sets --ocean-card-opacity (0–100)
      on <html>; 100 is the solid sunken card, lower lets the swell through. */
-  --panel:              color-mix(in srgb, color-mix(in srgb, var(--surface), black 18%) calc(var(--ocean-card-opacity, 100) * 1%), transparent);
+  --card-background: color-mix(in srgb, var(--default-surface), black 18%);
+  --panel:              color-mix(in srgb, var(--card-background) calc(var(--ocean-card-opacity, 100) * 1%), transparent);
   /* The Last.fm badge keeps the card color at full strength: with see-through cards the chip
      read as bare ink on the band (seen 2026-10-12, LISTENERS.md §4). */
-  --np-listen-fill:     color-mix(in srgb, var(--surface), black 18%);
+  --np-listen-fill:     var(--card-background);
   /* the card is see-through, so a stuck bar must not paint a second fill over it; it blurs the
      rows under it instead */
   --sticky-bar-backdrop: blur(10px);
   --panel-border-width: 0;
   /* soft border = a diffuse ring in the theme hairline color + depth */
-  --shadow-card: 0 0 8px 1px var(--border), 0 12px 32px rgba(0, 0, 0, 0.16);
+  --shadow-card: 0 0 8px 1px var(--default-border), 0 12px 32px rgba(0, 0, 0, 0.16);
   --grow-clip-pad: 44px;            /* the lift's reach, so the opening clip keeps the shadow */
   /* full player motion (features/fullscreen-player.md §9.4): the grow's values for now */
   --player-dur:          0.34s;
@@ -1472,14 +1485,14 @@
      the bottom, where the album's glow rises. The other values are the
      base block's. */
   --ocean-display:      block;
-  --ocean-water-top:    color-mix(in srgb, var(--canvas), var(--border) 10%);
+  --ocean-water-top:    color-mix(in srgb, var(--canvas), var(--default-border) 10%);
   --ocean-water-bottom: color-mix(in srgb, var(--canvas), black 22%);
   /* The crest line (and the ripples). On a light theme, lifted toward the title
      color so it reads on pale water. On a dark theme, sunk toward the canvas: the
      border lifted toward the title glowed on dark water (his word, 2026-09-23:
      "too bright for dark modes"). light-dark() follows the theme's color-scheme. */
-  --ocean-swell-ink:    light-dark(color-mix(in srgb, var(--border) 80%, var(--title)),
-                                   color-mix(in srgb, var(--border) 55%, var(--canvas)));
+  --ocean-swell-ink:    light-dark(color-mix(in srgb, var(--default-border) 80%, var(--default-title)),
+                                   color-mix(in srgb, var(--default-border) 55%, var(--canvas)));
 
   /* micro-motion — cards float on the surface; a touch buoys them up */
   --hover-lift: translateY(-1px);
@@ -1535,7 +1548,7 @@
   --sand-reach-min: 4px;
   --sand-reach-max: 40px;
   --sand-reach:   calc(var(--sand-reach-min) + (var(--sand-reach-max) - var(--sand-reach-min)) * var(--ocean-sand, 15) / 100);
-  --sand-ink:     color-mix(in srgb, var(--border) 70%, transparent);
+  --sand-ink:     color-mix(in srgb, var(--sand-color) 70%, transparent);
   --shadow-card:  none;
 }
 
@@ -1626,9 +1639,9 @@
   --glass-frost-ground: oklch(from var(--canvas) l calc(c * var(--glass-frost-sat)) h);
   /* the aurora's own hues, saturated the way the live frost's saturate() does (keep the three
      gradients above in step with --aurora-1..3 below) */
-  --glass-frost-go:    oklch(from var(--canvas-go) l calc(c * var(--glass-frost-sat)) h);
-  --glass-frost-stop:  oklch(from var(--canvas-stop) l calc(c * var(--glass-frost-sat)) h);
-  --glass-frost-pause: oklch(from var(--canvas-pause) l calc(c * var(--glass-frost-sat)) h);
+  --glass-frost-go:    oklch(from var(--aurora-one) l calc(c * var(--glass-frost-sat)) h);
+  --glass-frost-stop:  oklch(from var(--aurora-two) l calc(c * var(--glass-frost-sat)) h);
+  --glass-frost-pause: oklch(from var(--aurora-three) l calc(c * var(--glass-frost-sat)) h);
   /* the stuck list bar keeps a real blur in both forms: it frosts the rows under it */
   --sticky-bar-backdrop: blur(14px) saturate(var(--glass-frost-sat));
 
@@ -1638,7 +1651,7 @@
   --glass-light: calc(var(--glass-backlight, 85) / 100);
   --glass-backlight-paint:
     radial-gradient(140% 100% at 50% 0%,
-      color-mix(in srgb, var(--go) calc(60% * var(--glass-light)), transparent),
+      color-mix(in srgb, var(--card-glow) calc(60% * var(--glass-light)), transparent),
       color-mix(in srgb, var(--stop) calc(40% * var(--glass-light)), transparent) 55%,
       color-mix(in srgb, var(--pause) calc(30% * var(--glass-light)), transparent));
 
@@ -1646,16 +1659,17 @@
      shadow (the last --shadow-card entry: a box paints its background, then its inset
      shadows with the last listed lowest, then its content). At 0 the backlight shows
      fully. --panel stays a plain color: album-color.ts reads it for the contrast guard. */
-  --panel:              color-mix(in srgb, var(--surface) var(--glass-tint, 65%), transparent);
+  --card-background: var(--default-surface);
+  --panel:              color-mix(in srgb, var(--card-background) var(--glass-tint, 65%), transparent);
 
   /* the card's shape and depth: a hairline edge, round corners, the halo, a soft drop
      shadow, a top inner sheen (over the tint), then the tint itself */
   --panel-border-width: 1px;
   --panel-radius:       18px;
   --shadow-card:
-    0 0 28px color-mix(in srgb, var(--go) calc(30% * var(--glass-light)), transparent),
+    0 0 28px color-mix(in srgb, var(--card-glow) calc(30% * var(--glass-light)), transparent),
     0 8px 32px rgba(0, 0, 0, 0.18),
-    inset 0 1px 0 color-mix(in srgb, var(--surface) 70%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--card-background) 70%, transparent),
     inset 0 0 0 100vmax var(--panel);
   --grow-clip-pad:      40px;       /* the halo and the drop shadow stay inside the opening clip */
   /* full player motion (features/fullscreen-player.md §9.4): the grow's values for now */
@@ -1716,16 +1730,16 @@
        no abrupt slope change (Mach band) rimming the hotter blobs. */
   --aurora-1:
     radial-gradient(42% 52% at 16% 10%,
-      color-mix(in srgb, var(--canvas-go) min(100%, 50% * var(--glass-glow)), transparent),
-      color-mix(in srgb, var(--canvas-go) min(100%, 20% * var(--glass-glow)), transparent) 45%, transparent 80%);
+      color-mix(in srgb, var(--aurora-one) min(100%, 50% * var(--glass-glow)), transparent),
+      color-mix(in srgb, var(--aurora-one) min(100%, 20% * var(--glass-glow)), transparent) 45%, transparent 80%);
   --aurora-2:
     radial-gradient(46% 56% at 86% 22%,
-      color-mix(in srgb, var(--canvas-stop) min(100%, 44% * var(--glass-glow)), transparent),
-      color-mix(in srgb, var(--canvas-stop) min(100%, 18% * var(--glass-glow)), transparent) 45%, transparent 80%);
+      color-mix(in srgb, var(--aurora-two) min(100%, 44% * var(--glass-glow)), transparent),
+      color-mix(in srgb, var(--aurora-two) min(100%, 18% * var(--glass-glow)), transparent) 45%, transparent 80%);
   --aurora-3:
     radial-gradient(52% 52% at 60% 96%,
-      color-mix(in srgb, var(--canvas-pause) min(100%, 38% * var(--glass-glow)), transparent),
-      color-mix(in srgb, var(--canvas-pause) min(100%, 15% * var(--glass-glow)), transparent) 45%, transparent 82%);
+      color-mix(in srgb, var(--aurora-three) min(100%, 38% * var(--glass-glow)), transparent),
+      color-mix(in srgb, var(--aurora-three) min(100%, 15% * var(--glass-glow)), transparent) 45%, transparent 82%);
   --aurora-display: block;
   --aurora-slack:   64px;            /* blobs 128px oversized; every drift stays within ±64 */
   /* each blob wanders a different way and returns */
@@ -1855,7 +1869,8 @@
      (sharp things don't have soft shadows). The 86% mix leaves the
      panels a touch translucent so a bolt passing behind a card glows
      through dimly, full-bright in the gutters. (Dial: FUTURE-SETTINGS §13.) */
-  --panel:              color-mix(in srgb, var(--canvas) 86%, transparent);
+  --card-background: var(--default-canvas);
+  --panel:              color-mix(in srgb, var(--card-background) 86%, transparent);
   /* the stuck toolbar row matches this see-through card; a blur keeps the rows under it from reading through */
   --sticky-bar-backdrop: blur(10px);
   --panel-border-width: 1px;
@@ -1871,8 +1886,8 @@
   /* canvas — a faint circuit grid under the bolts, ruled in the theme
      hairline (same role Press's halftone screen uses) */
   --canvas-bg:
-    linear-gradient(var(--border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
   --canvas-bg-size:   28px 28px;
   --canvas-bg-repeat: repeat;
 
@@ -1923,10 +1938,10 @@
    secondary at its loop seam (--storm-album, storm.ts), so it is set on the strike box and the
    glow follows it. No album or the slider at 0: --panel-border and --title, the plain skin. */
 :is([data-skin="cyber"], [data-skin="cyber"] .album-wave) {
-  --card-edge: color-mix(in oklab, var(--album-neon-bloom, var(--panel-border)) calc(var(--album-lit) * 100%), var(--panel-border));
+  --card-edge: color-mix(in oklab, var(--album-neon-bloom, var(--card-border)) calc(var(--album-lit) * 100%), var(--card-border));
 }
 [data-skin="cyber"] .storm__strike {
-  --storm-ink:  color-mix(in oklab, var(--storm-album, var(--title)) calc(var(--album-lit) * 100%), var(--title));
+  --storm-ink:  color-mix(in oklab, var(--storm-album, var(--storm-color)) calc(var(--album-lit) * 100%), var(--storm-color));
   --storm-glow: drop-shadow(0 0 6px color-mix(in srgb, var(--storm-ink) 60%, transparent));
 }
 
@@ -1975,16 +1990,18 @@
   --panel-border:       var(--metal-edge);
 
   /* the material: the theme's metal, a floor under it, and controls a step lighter */
-  --panel:         var(--metal);
-  --border:        var(--metal-edge);
+  --card-background: var(--metal);
+  --panel:         var(--card-background);
+  --default-border:        var(--metal-edge);
   /* dark controls a small step up: the grain lifts them as it lifts the plate, and at 7 % the
      light text on them fell under 4.5:1 (the readability check, 2026-10-20) */
-  --surface:       light-dark(color-mix(in srgb, var(--metal), white 40%), color-mix(in srgb, var(--metal), white 3%));
-  --surface-hover: light-dark(color-mix(in srgb, var(--metal), white 62%), color-mix(in srgb, var(--metal), white 9%));
+  --default-surface:       light-dark(color-mix(in srgb, var(--default-metal), white 40%), color-mix(in srgb, var(--default-metal), white 3%));
+  --default-surface-hover: light-dark(color-mix(in srgb, var(--default-metal), white 62%), color-mix(in srgb, var(--default-metal), white 9%));
   --picked-strength: 5%;   /* a picked row or pressed word is a lighter tint (its border still says it): the title's ink on a 14 % tint of itself, over the lifted plate, fell to ~3:1 */
   --action-text-ink:   var(--text);   /* a worded header action (SOTD) in the text's ink; its border still takes the title when pressed */
   --vol-fill-strength: 20%; /* the volume's tint, so the small pill's word reads over it on the dark metals */
   --canvas:        var(--metal-floor);
+  --field-background: var(--default-floor);
   /* the grain over a plate lit a little at the top: no diagonal reflection (his call, 2026-10-19:
      "old school app design") */
   --panel-paint:
@@ -2123,7 +2140,8 @@
   /* see-through cards (his call H3 b): the sky shows through; Settings › Skin settings ›
      Card opacity sets --card-opacity (skin-settings.ts). The sticky bars blur what scrolls
      under them, as Ocean's do. */
-  --panel:               color-mix(in srgb, var(--surface) calc(var(--card-opacity) * 1%), transparent);
+  --card-background: var(--default-surface);
+  --panel:               color-mix(in srgb, var(--card-background) calc(var(--card-opacity) * 1%), transparent);
   --sticky-bar-backdrop: blur(10px);
 
   /* the scene (art-template/happy/; npm run happy:art copies it here) */

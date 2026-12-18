@@ -13,8 +13,8 @@ sources: [src/styles/palette.css, src/styles/themes.css, src/styles/skin.css]
 | Tier | File | Count |
 |---|---|---|
 | Palette (raw paints) | palette.css | 83 |
-| Theme (color roles) | themes.css | 73 roles · 6 themes (lilac, green, sepia, moonlight, black-yellow, black-red) |
-| Skin (everything else) | skin.css base block | 859 tokens · overrides: vanilla 4, press 71, ocean 46, glass 73, cyber 69, metal 68, happy 48 |
+| Theme (color roles) | themes.css | 81 roles · 6 themes (lilac, green, sepia, moonlight, black-yellow, black-red) |
+| Skin (everything else) | skin.css base block | 870 tokens · overrides: vanilla 4, press 72, ocean 47, glass 74, cyber 70, metal 70, happy 49 |
 
 ## Theme roles
 
@@ -22,16 +22,24 @@ The value is the `:root` fallback when a theme does not map the role. *Set by* l
 
 | Role | `:root` | Set by | Meaning |
 |---|---|---|---|
+| `--window-go` | `var(--go)` | — | Window edits must never tint status messages or album effects. |
+| `--window-stop` | `var(--stop)` | — |  |
+| `--window-pause` | `var(--pause)` | — |  |
+| `--glyph-dark` | `var(--paint-apple-music-black)` | — |  |
+| `--glyph-light` | `var(--paint-apple-music-white)` | — |  |
 | `--album-bg` | `var(--surface)` | — |  |
 | `--album-c1` | `var(--go)` | — |  |
 | `--album-c2` | `var(--stop)` | — |  |
 | `--np-title` | `var(--title)` | — | Album-colored NP text (NEXT-VERSION §7): JS sets guarded per-track values inline on the card in skins that opt in (--np-album-text); these fallbacks ARE today's look, so no palette (or no opt-in) means the plain theme roles. |
 | `--np-subtext` | `var(--subtext)` | — |  |
-| `--np-accent` | `var(--title)` | — |  |
+| `--np-accent` | `var(--playback-accent)` | — |  |
 | `--ink-2` | `var(--go)` | every theme | Second-plate fallback: a theme that never names --ink-2 still prints Press's offset in its own "go" accent. |
-| `--picked` | `color-mix(in srgb, var(--title) var(--picked-strength), transparent)` | black-red | Picked rows (multi-select, NEXT-VERSION §19): a picked row fills with the theme's own --title ink at the strength the SKIN sets, so a block of picks reads as one shape in every theme. Derived once here; Black-Red alone softens it (its block says why). |
+| `--picked-weight` | `var(--picked-strength)` | black-red | Picked rows (multi-select, NEXT-VERSION §19): a picked row fills with the theme's own accent at the strength the SKIN sets, so a block of picks reads as one shape in every theme. Derived once here; Black-Red alone softens it (its block says why). |
+| `--picked` | `color-mix(in srgb, var(--accent) var(--picked-weight), transparent)` | — |  |
 | `--apple-music-mark` | `light-dark(var(--paint-apple-music-black), var(--paint-apple-music-white))` | — | Apple Music icon fill: Apple's black file on light themes, the white file on dark. light-dark() follows each theme's own color-scheme, so no theme block repeats it. |
 | `--discord-mark` | `var(--apple-music-mark)` | — | Discord's symbol (the quick panel): its brand kit has the same black and white files, and the same rule, so it follows the Apple Music mark. |
+| `--quick-hover-mark` | `contrast-color(var(--surface-hover))` | — | Hover replaces the button fill. Selection tints the menu underneath it. |
+| `--quick-selected-mark` | `contrast-color(color-mix(in srgb, var(--accent) var(--picked-weight), var(--surface)))` | — |  |
 | `--new-badge` | `light-dark(var(--paint-amber-glow), var(--paint-hazard))` | — | The mark dots (his design, 2026-09-26). Yellow: the New badge (QUICK-SETTINGS.md §8) — warm amber on a light theme, where plain yellow fades into the menu; hi-vis yellow on a dark one. Green: a rule set the value; scarlet: your pick holds (the rule chip, RULES.md §9). The deep paint on a light theme, the brighter one of the pair on a dark theme. |
 | `--rule-chip-rule` | `light-dark(var(--paint-forest), var(--paint-fern))` | — |  |
 | `--rule-chip-hand` | `light-dark(var(--paint-blood), var(--paint-siren))` | — |  |
@@ -43,24 +51,24 @@ The value is the `:root` fallback when a theme does not map the role. *Set by* l
 | `--net-bad` | `var(--stop)` | — |  |
 | `--net-none` | `color-mix(in srgb, var(--subtext) var(--sound-grid-strength), transparent)` | — |  |
 | `--split-rule` | `color-mix(in srgb, var(--subtext) var(--split-rule-strength), transparent)` | — | The line between a split pill's halves (settings.css): the subtext ink at the skin's strength. |
-| `--eq-curve` | `var(--title)` | — | The Sound panel's plot (SOUND.md §2.3): the curve in the title ink, its fill and the song's shape at the strengths the SKIN sets, the song in the second plate so it never reads as the curve. Derived once here — no theme block names an EQ color of its own. |
-| `--eq-fill` | `color-mix(in srgb, var(--title) var(--sound-fill-strength), transparent)` | — |  |
+| `--eq-curve` | `var(--playback-accent)` | — | The Sound panel's plot (SOUND.md §2.3): the curve in the title ink, its fill and the song's shape at the strengths the SKIN sets, the song in the second plate so it never reads as the curve. Derived once here — no theme block names an EQ color of its own. |
+| `--eq-fill` | `color-mix(in srgb, var(--playback-accent) var(--sound-fill-strength), transparent)` | — |  |
 | `--eq-grid` | `color-mix(in srgb, var(--subtext) var(--sound-grid-strength), transparent)` | — |  |
 | `--eq-song` | `color-mix(in srgb, var(--ink-2) var(--sound-song-strength), transparent)` | — |  |
 | `--eq-heard` | `var(--ink-2)` | — |  |
 | `--eq-zone-alt` | `color-mix(in srgb, var(--subtext) var(--sound-zone-strength), transparent)` | — |  |
-| `--eq-zone-lit` | `color-mix(in srgb, var(--title) var(--sound-zone-lit-strength), transparent)` | — |  |
-| `--eq-handle` | `var(--title)` | — |  |
-| `--eq-handle-ink` | `var(--surface)` | — |  |
+| `--eq-zone-lit` | `color-mix(in srgb, var(--playback-accent) var(--sound-zone-lit-strength), transparent)` | — |  |
+| `--eq-handle` | `var(--playback-accent)` | — |  |
+| `--eq-handle-ink` | `var(--playback-accent-ink)` | — |  |
 | `--eq-plot-bg` | `var(--canvas)` | — |  |
-| `--grow-zone-bar` | `var(--title)` | — | Card grow (CARD-GROW.md): the accent bar in the gap that shows which card will grow, and the letter rail's ink — the resting letter and the one lit for the rows on screen. Derived once here — no theme block names a grow color of its own. |
+| `--grow-zone-bar` | `var(--accent)` | — | Card grow (CARD-GROW.md): the accent bar in the gap that shows which card will grow, and the letter rail's ink — the resting letter and the one lit for the rows on screen. Derived once here — no theme block names a grow color of its own. |
 | `--rail-ink` | `var(--subtext)` | — |  |
-| `--rail-ink-lit` | `var(--title)` | — |  |
-| `--np-band` | `color-mix(in srgb, light-dark(var(--title), var(--canvas)) var(--np-band-strength), transparent)` | — | The full player's band (features/fullscreen-player.md §7, item 6): a fixed DARK band over the bottom of the cover that holds the rows. Dark in every theme: a light theme's own dark ink (--title), a dark theme's canvas, at the strength the skin sets. The ink on it is the light one of the same pair, so the rows read on the band in every theme. Derived once here — no theme block names a band color of its own. |
-| `--np-band-ink` | `light-dark(var(--canvas), var(--title))` | — |  |
+| `--rail-ink-lit` | `var(--accent)` | — |  |
+| `--np-band` | `color-mix(in srgb, light-dark(var(--default-title), var(--canvas)) var(--np-band-strength), transparent)` | — | The full player's band (features/fullscreen-player.md §7, item 6): a fixed DARK band over the bottom of the cover that holds the rows. Dark in every theme: a light theme's own dark ink (--title), a dark theme's canvas, at the strength the skin sets. The ink on it is the light one of the same pair, so the rows read on the band in every theme. Derived once here — no theme block names a band color of its own. |
+| `--np-band-ink` | `light-dark(var(--canvas), var(--default-title))` | — |  |
 | `--np-band-sub` | `color-mix(in srgb, var(--np-band-ink) var(--np-band-sub-strength), transparent)` | — |  |
 | `--np-listen-fill` | `var(--panel)` | — | The Last.fm counts badge (features/LISTENERS.md §4): a chip that sits on the cover (Max) or on the band (the full player). Its fill and ink are the card's own pair, fixed HERE so the band's remap of --title and --text on the rows (styles.css) cannot reach them: the ink always contrasts with the chip's fill, in every theme (his ask, 2026-10-12). |
-| `--np-listen-ink` | `var(--title)` | — |  |
+| `--np-listen-ink` | `var(--default-title)` | — |  |
 | `--np-listen-sub` | `var(--subtext)` | — |  |
 | `--glint` | `light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.65))` | — | The glint: light catching a glass edge (the Glass lens playhead, styles.css §Fancy scrubbers). Light is white in every theme, so this is the one role no theme remaps; a little dimmer on dark themes so it does not blaze. |
 | `--metal-edge` | `light-dark(rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.12))` | — | Metal (docs/features/metal.md): light and shade on the metal, the same in every theme (light is white, shade is black), stronger on the light aluminums. Only Metal reads them. |
@@ -79,19 +87,19 @@ The value is the `:root` fallback when a theme does not map the role. *Set by* l
 | `--sky-night` | `var(--paint-sky-night)` | — |  |
 | `--sky-night-low` | `var(--paint-sky-night-low)` | — |  |
 | `--bubble-ink` | `var(--paint-bubble-ink)` | — | A sprite's speech bubble is drawn paper with an ink outline (the skin's art), the same in every theme, so its words take that ink, not the theme's text. |
-| `--metal` | — | every theme |  |
-| `--metal-floor` | — | every theme |  |
-| `--canvas` | — | every theme |  |
+| `--default-metal` | — | every theme |  |
+| `--default-floor` | — | every theme |  |
+| `--default-canvas` | — | every theme |  |
 | `--go` | — | every theme |  |
 | `--stop` | — | every theme |  |
 | `--pause` | — | every theme |  |
 | `--traffic-glyph` | — | every theme |  |
-| `--title` | — | every theme |  |
+| `--default-title` | — | every theme |  |
 | `--text` | — | every theme |  |
-| `--subtext` | — | every theme |  |
-| `--surface` | — | every theme |  |
-| `--surface-hover` | — | every theme |  |
-| `--border` | — | every theme |  |
+| `--default-subtext` | — | every theme |  |
+| `--default-surface` | — | every theme |  |
+| `--default-surface-hover` | — | every theme |  |
+| `--default-border` | — | every theme |  |
 | `--panel-border` | — | every theme |  |
 | `--scrollbar` | — | every theme |  |
 | `--scrollbar-hover` | — | every theme |  |
@@ -359,7 +367,7 @@ The base block is Vanilla. *Overridden by* lists the skins that set their own va
 | `--sound-readout-min-w` | `56px` | — |  |
 | `--sound-status-lh` | `1.35` | — |  |
 | `--sound-status-gap` | `2px` | — |  |
-| `--sound-fold-bg` | `color-mix(in srgb, var(--surface-hover) 60%, transparent)` | — |  |
+| `--sound-fold-bg` | `color-mix(in srgb, var(--default-surface-hover) 60%, transparent)` | — |  |
 
 ### playlist web (src/web.ts, PLAYLIST-WEB.md)
 
@@ -462,7 +470,18 @@ The base block is Vanilla. *Overridden by* lists the skins that set their own va
 | `--panel-pad` | `var(--space-3)` | — |  |
 | `--panel-border-width` | `0` | press, ocean, glass, cyber, metal | borderless: spacing/typography carry the |
 | `--card-edge` | `initial` | — | grouping (Glass opts back into a 1px edge) — a card's own border, --panel-border when unset. Not --panel-border itself, which every chip and menu shares: Press and Cyber light this one alone. Unset, so a nested theme's border still reaches a card in it |
-| `--panel` | `var(--canvas)` | press, ocean, glass, cyber, metal, happy | Card fill — which theme surface the cards sit on. This is a SKIN decision (does this skin lift cards off the canvas?); the theme owns the actual color. Vanilla = flush with the canvas. |
+| `--print-shadow` | `var(--ink-2)` | — | Card fill — which theme surface the cards sit on. This is a SKIN decision (does this skin lift cards off the canvas?); the theme owns the actual color. Vanilla = flush with the canvas. |
+| `--record-detail` | `var(--default-title)` | — |  |
+| `--wallpaper-dots` | `var(--panel-border)` | — |  |
+| `--sand-color` | `var(--default-border)` | — |  |
+| `--grid-color` | `var(--default-border)` | — |  |
+| `--storm-color` | `var(--default-title)` | — |  |
+| `--aurora-one` | `var(--canvas-go)` | — |  |
+| `--aurora-two` | `var(--canvas-stop)` | — |  |
+| `--aurora-three` | `var(--canvas-pause)` | — |  |
+| `--card-glow` | `var(--go)` | — |  |
+| `--card-background` | `var(--default-canvas)` | press, ocean, glass, cyber, metal, happy |  |
+| `--panel` | `var(--card-background)` | press, ocean, glass, cyber, metal, happy |  |
 | `--shadow-card` | `none` | ocean, cyber | skins add a real card shadow |
 | `--panel-backdrop` | `none` | press, glass | frosted-glass blur behind the panel; a skin opts in |
 | `--scroller-layer` | `auto` | vanilla, press, ocean, glass, cyber | will-change on the card lists: scroll-position gives each list its own compositor layer (a scroll moves it, the card is not repainted). Base auto: on an opaque card a layer turns the list's colour (subpixel) text smoothing into grey smoothing, a visible change, so only the see-through skins opt in — their text is grey-smoothed already (measured 2026-09-16, DEBUGGING.md §Fancy Glass and the Ocean swell). Press and Vanilla opted in too on 2026-10-11, so every skin has the layer: without it a list scrolls on the main thread and drops frames |
@@ -526,7 +545,7 @@ The base block is Vanilla. *Overridden by* lists the skins that set their own va
 | `--ocean-water-top` | `var(--canvas)` | ocean | the water at the horizon … |
 | `--ocean-water-bottom` | `var(--canvas)` | ocean | … and at the bottom (the deepest) |
 | `--ocean-deep` | `linear-gradient(to bottom, var(--ocean-water-top), var(--ocean-water-bottom))` | — |  |
-| `--ocean-swell-ink` | `var(--border)` | — | the crest line |
+| `--ocean-swell-ink` | `var(--default-border)` | — | the crest line |
 | `--ocean-trough` | `0.35` | — | how much darker a trough is under its crest, on dark water |
 | `--ocean-trough-light` | `0.12` | — | the same on light water (more reads as sand dunes) |
 | `--ocean-roll-far` | `90` | — | s for a band to roll one tile (unitless: steps() needs a number); |
@@ -620,11 +639,11 @@ The base block is Vanilla. *Overridden by* lists the skins that set their own va
 | `--vinyl-hole` | `5%` | — | the spindle hole |
 | `--vinyl-label` | `33%` | — | the label edge (a real LP: 100 of 300 mm) |
 | `--vinyl-ring-w` | `1px` | — |  |
-| `--vinyl-ring-ink` | `var(--title)` | — |  |
+| `--vinyl-ring-ink` | `var(--record-detail)` | — |  |
 | `--vinyl-ring-alpha` | `30%` | — |  |
 | `--vinyl-groove-pitch` | `3px` | — |  |
 | `--vinyl-groove-w` | `1px` | — |  |
-| `--vinyl-groove-ink` | `var(--title)` | — |  |
+| `--vinyl-groove-ink` | `var(--record-detail)` | — |  |
 | `--vinyl-groove-alpha` | `9%` | — |  |
 | `--vinyl-swap-dur` | `0.4s` | press, metal |  |
 | `--vinyl-swap-ease` | `ease-in-out` | press, metal |  |
@@ -720,7 +739,7 @@ The base block is Vanilla. *Overridden by* lists the skins that set their own va
 | Token | Base | Overridden by | Note |
 |---|---|---|---|
 | `--storm-display` | `none` | cyber | A layer in .app-body (two wiped strikes, each an SVG bolt) that a skin opts into — same doctrine as --panel-backdrop. The that a skin opts into — same doctrine as --panel-backdrop. The GEOMETRY is a skin token (CSS `d: path(...)`), so a future skin can GEOMETRY is a skin token (CSS `d: path(...)`), so a future skin can reuse the layer for rain / streaks / scan lines; the ink is a theme reuse the layer for rain / streaks / scan lines; the ink is a theme ROLE. Horizontal position is RUNTIME (--storm-x, re-rolled per ROLE. Horizontal position is RUNTIME (--storm-x, re-rolled per strike by src/storm.ts) — not a skin token. Base is fully inert. — cyber opts in |
-| `--storm-ink` | `var(--title)` | — | stroke color — theme role, recolors per theme |
+| `--storm-ink` | `var(--default-title)` | — | stroke color — theme role, recolors per theme |
 | `--storm-glow` | `none` | — | drop-shadow() halo; a skin opts in |
 | `--storm-w` | `2px` | — | stroke width (non-scaling) |
 | `--storm-path-1` | `none` | cyber | bolt geometry, via CSS d: path(...) |
@@ -1311,10 +1330,11 @@ A skin sets these, but the base block never declares them — a token that only 
 - `--caps-grow (metal)`
 - `--caps-figures (metal)`
 - `--panel-border (metal)`
-- `--border (metal)`
-- `--surface (metal)`
-- `--surface-hover (metal)`
+- `--default-border (metal)`
+- `--default-surface (metal)`
+- `--default-surface-hover (metal)`
 - `--canvas (metal)`
+- `--field-background (metal)`
 - `--metal-peek-cover-h (metal)`
 - `--metal-peek-dim (metal)`
 - `--metal-cover-rim (metal)`

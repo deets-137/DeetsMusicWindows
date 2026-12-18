@@ -2,12 +2,13 @@
 // (themes.css) do the rest. The choice lives in the settings store (`theme`, RULES.md §7a);
 // look.ts writes it and paints the effective value through `paintTheme`.
 
+import { showTheme } from "./custom-themes";
 export { defaultTheme, type ThemeName } from "./look-ids";
 import type { ThemeName } from "./look-ids";
 
 /** Set the attribute (no storage: the store owns the choice). */
 export function paintTheme(name: ThemeName): void {
-  document.documentElement.dataset.theme = name;
+  showTheme(document.documentElement, name);
   markActive(name);
   syncWindowBackground();
 }

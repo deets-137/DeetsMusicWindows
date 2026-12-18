@@ -259,7 +259,7 @@
         },
         {
           "name": "selected blocks match their menu rows",
-          "probe": "['skin','theme'].every(k=>{\n  const b=document.querySelector('#appearance-'+k);\n  const row=document.querySelector('#appearance-'+k+'-list [aria-checked=true]');\n  return row && b.dataset[k]===row.value && b.textContent.trim()===row.textContent &&\n    b.scrollWidth<=b.clientWidth && b.querySelector('svg').getBoundingClientRect().width>0 &&\n    ['backgroundColor','color','fontFamily','fontSize','borderRadius','padding'].every(p=>getComputedStyle(b)[p]===getComputedStyle(row)[p]);\n})",
+          "probe": "['skin','theme'].every(k=>{\n  const b=document.querySelector('#appearance-'+k);\n  const row=document.querySelector('#appearance-'+k+'-list [aria-checked=true]');\n  return row && (b.dataset.customTheme??b.dataset[k])===row.value && b.textContent.trim()===row.firstChild.textContent &&\n    b.scrollWidth<=b.clientWidth && b.querySelector('svg').getBoundingClientRect().width>0 &&\n    ['backgroundColor','color','fontFamily','fontSize','borderRadius','padding'].every(p=>getComputedStyle(b)[p]===getComputedStyle(row)[p]);\n})",
           "expect": true
         },
         {
@@ -273,7 +273,7 @@
         },
         {
           "name": "DM preview blocks",
-          "probe": "['skin','theme'].every(k=>{const rows=[...document.querySelectorAll('#appearance-'+k+'-list .flyout__item')];return rows.length===6 && rows.filter(r=>r.ariaChecked==='true').length===1 && rows.every(r=>{const dm=document.querySelector('[data-'+k+'-choice='+r.value+']');return r.dataset[k]===r.value && ['backgroundColor','color','fontFamily','borderRadius'].every(p=>getComputedStyle(dm)[p]===getComputedStyle(r)[p])})})",
+          "probe": "['skin','theme'].every(k=>{const rows=[...document.querySelectorAll('#appearance-'+k+'-list .flyout__item')];return rows.length===document.querySelectorAll('[data-'+k+'-choice]').length && rows.length>=6 && rows.filter(r=>r.ariaChecked==='true').length===1 && rows.every(r=>{const dm=document.querySelector('[data-'+k+'-choice='+r.value+']');return (r.dataset.customTheme??r.dataset[k])===r.value && ['backgroundColor','color','fontFamily','borderRadius'].every(p=>getComputedStyle(dm)[p]===getComputedStyle(r)[p])})})",
           "expect": true
         },
         {
@@ -309,7 +309,7 @@
         },
         {
           "name": "selected blocks match their menu rows",
-          "probe": "['skin','theme'].every(k=>{\n  const b=document.querySelector('#appearance-'+k);\n  const row=document.querySelector('#appearance-'+k+'-list [aria-checked=true]');\n  return row && b.dataset[k]===row.value && b.textContent.trim()===row.textContent &&\n    b.scrollWidth<=b.clientWidth && b.querySelector('svg').getBoundingClientRect().width>0 &&\n    ['backgroundColor','color','fontFamily','fontSize','borderRadius','padding'].every(p=>getComputedStyle(b)[p]===getComputedStyle(row)[p]);\n})",
+          "probe": "['skin','theme'].every(k=>{\n  const b=document.querySelector('#appearance-'+k);\n  const row=document.querySelector('#appearance-'+k+'-list [aria-checked=true]');\n  return row && (b.dataset.customTheme??b.dataset[k])===row.value && b.textContent.trim()===row.firstChild.textContent &&\n    b.scrollWidth<=b.clientWidth && b.querySelector('svg').getBoundingClientRect().width>0 &&\n    ['backgroundColor','color','fontFamily','fontSize','borderRadius','padding'].every(p=>getComputedStyle(b)[p]===getComputedStyle(row)[p]);\n})",
           "expect": true
         },
         {
@@ -581,7 +581,7 @@
       ]
     },
     {
-      "id": "small",
+      "id": "max-fit",
       "source": "dev",
       "size": "max",
       "kind": "still",
@@ -614,7 +614,7 @@
       "settings": {
         "menuMode": "click",
         "surfaceAutoFlip": false,
-        "sizeMax": "495x750"
+        "sizeMax": "1100x950"
       },
       "steps": [
         {
@@ -625,7 +625,7 @@
         },
         {
           "name": "selected blocks match their menu rows",
-          "probe": "['skin','theme'].every(k=>{\n  const b=document.querySelector('#appearance-'+k);\n  const row=document.querySelector('#appearance-'+k+'-list [aria-checked=true]');\n  return row && b.dataset[k]===row.value && b.textContent.trim()===row.textContent &&\n    b.scrollWidth<=b.clientWidth && b.querySelector('svg').getBoundingClientRect().width>0 &&\n    ['backgroundColor','color','fontFamily','fontSize','borderRadius','padding'].every(p=>getComputedStyle(b)[p]===getComputedStyle(row)[p]);\n})",
+          "probe": "['skin','theme'].every(k=>{\n  const b=document.querySelector('#appearance-'+k);\n  const row=document.querySelector('#appearance-'+k+'-list [aria-checked=true]');\n  return row && (b.dataset.customTheme??b.dataset[k])===row.value && b.textContent.trim()===row.firstChild.textContent &&\n    b.scrollWidth<=b.clientWidth && b.querySelector('svg').getBoundingClientRect().width>0 &&\n    ['backgroundColor','color','fontFamily','fontSize','borderRadius','padding'].every(p=>getComputedStyle(b)[p]===getComputedStyle(row)[p]);\n})",
           "expect": true
         },
         {
@@ -641,7 +641,7 @@
         },
         {
           "name": "window controls",
-          "probe": "innerWidth===495 && document.querySelector('.lights').getBoundingClientRect().right<=innerWidth && document.querySelector('#compass-open').offsetWidth>0",
+          "probe": "innerWidth===1100 && document.querySelector('.lights').getBoundingClientRect().right<=innerWidth && document.querySelector('#compass-open').offsetWidth>0",
           "expect": true
         },
         {

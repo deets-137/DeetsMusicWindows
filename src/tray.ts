@@ -22,6 +22,7 @@ import { mountVinyl } from "./vinyl";
 import { applyLightLevels, applyVinylAttrs, isLightKey, isVinylKey } from "./skin-settings";
 import { groundIsDark, setNeon } from "./album-neon";
 import { paintSkin, type SkinName } from "./skin";
+import { readThemes, showTheme } from "./custom-themes";
 import { initMetalMaterial } from "./metal-material";
 import { onSettingsChange, setSettingsVersion, onSettingChanged } from "./settings-store";
 import { countUse } from "./use-counts";
@@ -107,6 +108,8 @@ declare global {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
+  const firstTheme = document.documentElement.dataset.theme;
+  if (firstTheme) showTheme(document.documentElement, firstTheme);
   const appWindow = getCurrentWindow();
   watchCsp(); // what the Content Security Policy blocked in the panel (CSP.md §6)
   initHints(); // the panel wears the same hover box as the window (ONBOARDING.md §1)
@@ -156,7 +159,7 @@ window.addEventListener("DOMContentLoaded", () => {
     const root = document.documentElement;
     setNeon(root, neonPalette && albumNeon(neonPalette, groundIsDark(root)));
   };
-  new MutationObserver(() => requestAnimationFrame(paintNeon)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-skin"] });
+  new MutationObserver(() => requestAnimationFrame(paintNeon)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-skin", "data-theme-colors"] });
   const clearPalette = () => {
     PROPS.forEach((p) => npEl.style.removeProperty(p));
     npEl.classList.remove("np--album");
@@ -424,8 +427,9 @@ window.addEventListener("DOMContentLoaded", () => {
     if (visible) startPolling();
   });
   listen<{ theme: string; skin: string }>("appearance", (e) => {
-    if (e.payload.theme) document.documentElement.dataset.theme = e.payload.theme;
     if (e.payload.skin) paintSkin(e.payload.skin as SkinName); // and its hooks (skin.ts)
+    if (e.payload.theme) showTheme(document.documentElement, e.payload.theme,
+      readThemes().find(t => t.id === e.payload.theme));
     fit();
   });
   // Reduce motion (GRAPHICS-FALLBACK.md §10.4): the main window's switch (reduce-motion.ts).

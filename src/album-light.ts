@@ -236,6 +236,9 @@ export function watchAlbumLight(el: HTMLElement, source: CoverSource = playerCov
   let asked = 0; // the newest lookup; an older one's answer is stale, whatever its cover
   let pourNext = false; // a new album's turn is owed, across a wake that comes before its palette
   let shown: Neon | null = null;
+  // A picker drag changes the ground, never the cover. Reuse even a
+  // pending lookup so each frame cannot ask Rust for the same album.
+  let palette: ReturnType<typeof lookupPalette> | undefined;
 
   const show = (n: Neon | null, pour: boolean) => {
     if (n?.core === shown?.core && n?.second === shown?.second) {
@@ -270,6 +273,7 @@ export function watchAlbumLight(el: HTMLElement, source: CoverSource = playerCov
   const follow = (force = false) => {
     const { cover, catalogId } = source.now();
     if (!force && cover === liveCover) return;
+    if (cover !== liveCover) palette = undefined;
     pourNext ||= cover !== liveCover && seen;
     liveCover = cover;
     seen ||= !!cover;
@@ -280,14 +284,18 @@ export function watchAlbumLight(el: HTMLElement, source: CoverSource = playerCov
       show(null, false);
       return;
     }
-    lookupPalette(cover, catalogId)
+    (palette ??= lookupPalette(cover, catalogId))
       .then((p) => {
         if (mine !== asked) return; // a newer song, slider or look came meanwhile
         const pour = pourNext;
         pourNext = false;
         show(p ? albumNeon(p, groundIsDark(el)) : null, pour);
       })
-      .catch((e) => diag.warn("albumLight:palette", { err: String(e) }));
+      .catch((e) => {
+        if (mine !== asked) return;
+        palette = undefined;
+        diag.warn("albumLight:palette", { err: String(e) });
+      });
   };
 
   const unsub = source.onChange(() => follow());
@@ -308,7 +316,7 @@ export function watchAlbumLight(el: HTMLElement, source: CoverSource = playerCov
     }
     requestAnimationFrame(wake);
   });
-  mo.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-skin"] });
+  mo.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-skin", "data-theme-colors"] });
   if (!page) mo.observe(el, { attributes: true, attributeFilter: ["data-theme", "data-skin"] });
   follow();
 

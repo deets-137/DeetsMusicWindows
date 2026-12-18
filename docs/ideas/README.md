@@ -2,7 +2,7 @@
 status: idea
 desk_test: none
 sources: []
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 # Ideas and research
 
@@ -12,7 +12,8 @@ describing a feature to a listener. See [Open now](../HANDOFF.md) for active wor
 
 ## Appearance and Max
 
-- [Customization widget](customization-widget.md) — choose a skin and theme, preview palette edits, then Apply or Cancel. Includes the per-skin effects proposal.
+- [Appearance colors](appearance-colors.md) — independent color edits, protected indicators and shared defaults for new skins.
+- [Customization ideas](customization-widget.md) — sharing, Album theme and per-skin effects. See [Appearance in Max](../features/APPEARANCE.md) for the editor.
 - [Downloadable mods](mods.md) — install skins and themes. Happy already demonstrates the shared styling controls.
 - [Shelf density](density.md) — switch between Compact and Spacious.
 - [Glass text](glass-text.md) — keep lettering sharp while Glass moves.

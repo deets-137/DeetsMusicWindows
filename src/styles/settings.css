@@ -56,7 +56,7 @@
   cursor: pointer;
 }
 .set__fold:hover { color: var(--text); }
-.set__fold:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.set__fold:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .set__head.is-collapsed .lib-shelf__chev { transform: rotate(-90deg); }
 
 /* A sub-heading inside ONE section's fold (Window's three groups, 2026-09-18). It joins the
@@ -94,12 +94,12 @@
 }
 .set__row--toggle { cursor: pointer; }
 .set__row--toggle:hover { background: var(--surface-hover); }
-.set__row--toggle:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.set__row--toggle:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 /* Locked (HIDE-CARDS.md §3): aria-disabled, not disabled, so the hint still shows on hover. */
 .set__row--toggle[aria-disabled="true"] { opacity: var(--set-locked-dim); cursor: default; }
 .set__row--toggle[aria-disabled="true"]:hover { background: none; }
 /* An image file held over Glass › Picture: the row takes the drop (the hero cover's dashed ring). */
-.set__row.is-drop { outline: var(--focus-ring-w) dashed var(--title); outline-offset: var(--focus-ring-off); background: var(--surface-hover); }
+.set__row.is-drop { outline: var(--focus-ring-w) dashed var(--focus-ink); outline-offset: var(--focus-ring-off); background: var(--surface-hover); }
 /* A choice row keeps its pills on the label's line, right-aligned; they wrap under the
    label only when the slot is too narrow (flex-wrap on the row, pills pushed right). */
 .set__row--choice { flex-wrap: wrap; min-height: var(--set-row-h); }
@@ -112,7 +112,7 @@
    handle shape is the skin's --scrubber-handle, like the Now Playing bar. */
 .set__row--range { min-height: var(--set-row-h); }
 .set__range { flex: 0 1 var(--set-range-w); min-width: 0; }
-.set__range:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); border-radius: var(--set-pill-radius); }
+.set__range:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); border-radius: var(--set-pill-radius); }
 .set__range-val {
   flex: 0 0 var(--set-range-val-w);
   text-align: right;
@@ -120,7 +120,7 @@
   color: var(--subtext);
   font-variant-numeric: tabular-nums;
 }
-.set__dot { width: 1em; text-align: center; color: var(--title); }
+.set__dot { width: 1em; text-align: center; color: var(--accent); }
 .set__row--toggle { min-height: var(--set-row-h); }
 .set__row--toggle[aria-checked="true"] .set__dot::after { content: "•"; }
 
@@ -132,7 +132,7 @@
   align-items: stretch;
   max-width: 100%;
   margin-left: auto;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--set-pill-radius);
   overflow: hidden;
 }
@@ -154,12 +154,12 @@
    `border: none` has the same weight and erased this line while it came first (it never
    showed, his screenshot 2026-10-16). */
 .set__split > * + * { border-left: 1px solid var(--split-rule); }
-.set__half:hover { background: var(--surface-hover); color: var(--title); }
+.set__half:hover { background: var(--surface-hover); color: var(--accent); }
 .set__half[aria-pressed="true"],
-.set__half--toggle[aria-checked="true"] { color: var(--title); background: var(--surface-hover); }
-.set__half[aria-expanded="true"] { background: var(--surface-hover); }
+.set__half--toggle[aria-checked="true"] { color: var(--accent); background: var(--control-square); }
+.set__half[aria-expanded="true"] { background: var(--control-square); }
 /* Inset ring: the pill's overflow clip would cut an outside one. */
-.set__half:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: calc(-1 * var(--focus-ring-w)); }
+.set__half:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: calc(-1 * var(--focus-ring-w)); }
 .set__caret { margin-left: var(--space-1); }
 
 /* The small menu behind a menu half — portaled to <body>, JS sets top/left (settings-card.ts). */
@@ -198,7 +198,7 @@
   cursor: pointer;
 }
 .set__menu-row:hover { background: var(--surface-hover); }
-.set__menu-row:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.set__menu-row:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .set__menu-row[aria-checked="true"] .set__dot::after { content: "•"; }
 
 /* A row opened from elsewhere (a toast's [Settings] button, requestSetting): one wash
@@ -206,7 +206,7 @@
    negative animation-delay. Reduced motion: the wash holds, then snaps off. */
 .set__row.is-flash { animation: set-flash var(--set-flash-dur) var(--ease-ui); }
 @keyframes set-flash {
-  from { background: var(--surface-hover); box-shadow: inset 0 0 0 var(--focus-ring-w) var(--title); }
+  from { background: var(--surface-hover); box-shadow: inset 0 0 0 var(--focus-ring-w) var(--focus-ink); }
   to { background: transparent; box-shadow: inset 0 0 0 var(--focus-ring-w) transparent; }
 }
 
@@ -230,8 +230,8 @@
   display: flex;
   margin: var(--space-1) var(--space-2);
   padding: var(--space-1) var(--space-2);
-  background: var(--canvas);
-  border: 1px solid var(--border);
+  background: var(--field-background);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
 }
 .set__input {
@@ -251,7 +251,7 @@
   max-height: var(--set-preview-max-h);
   overflow: auto;
   padding: var(--space-1) var(--space-2);
-  background: var(--canvas);
+  background: var(--field-background);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   font-family: var(--font-mono);
@@ -260,7 +260,7 @@
   white-space: pre-wrap;
   word-break: break-all;
 }
-.set__link { color: var(--title); user-select: text; word-break: break-all; }
+.set__link { color: var(--accent); user-select: text; word-break: break-all; }
 /* About › What is sent (USAGE-COUNTS.md §2 rule 8): the menu panel's shell (.set__menu),
    wider, holding status lines and the report form's preview box (.set__preview) per report.
    The panel scrolls, so a box inside it does not. */
@@ -319,4 +319,4 @@
   color: var(--subtext);
   white-space: nowrap;
 }
-.set__new { margin-left: var(--space-1); color: var(--title); }
+.set__new { margin-left: var(--space-1); color: var(--accent); }

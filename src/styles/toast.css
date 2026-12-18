@@ -88,7 +88,7 @@
 .toast__btn {
   padding: var(--space-1) var(--space-2);
   background: none;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
   color: var(--text);
   font-family: inherit;
@@ -97,7 +97,7 @@
   transition: background var(--dur-fast) var(--ease-ui);
 }
 .toast__btn:hover { background: var(--surface-hover); }
-.toast__btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.toast__btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 /* The countdown drains over the toast's life; hover holds it (toast.ts holds
    the reap timer in step). */
 .toast__bar {

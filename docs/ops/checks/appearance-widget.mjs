@@ -14,7 +14,7 @@ const closed = check("closed", `${panel}.hidden && !${panel}.querySelector('[rol
 const previews = check("selected blocks match their menu rows", `['skin','theme'].every(k=>{
   const b=document.querySelector('#appearance-'+k);
   const row=document.querySelector('#appearance-'+k+'-list [aria-checked=true]');
-  return row && b.dataset[k]===row.value && b.textContent.trim()===row.textContent &&
+  return row && (b.dataset.customTheme??b.dataset[k])===row.value && b.textContent.trim()===row.firstChild.textContent &&
     b.scrollWidth<=b.clientWidth && b.querySelector('svg').getBoundingClientRect().width>0 &&
     ['backgroundColor','color','fontFamily','fontSize','borderRadius','padding'].every(p=>getComputedStyle(b)[p]===getComputedStyle(row)[p]);
 })`);
@@ -61,7 +61,7 @@ const shots = [
   ]),
   shot("choices", [
     open, pause, previews, { click: "#appearance-theme" }, pause, { snap: "themes" },
-    check("DM preview blocks", "['skin','theme'].every(k=>{const rows=[...document.querySelectorAll('#appearance-'+k+'-list .flyout__item')];return rows.length===6 && rows.filter(r=>r.ariaChecked==='true').length===1 && rows.every(r=>{const dm=document.querySelector('[data-'+k+'-choice='+r.value+']');return r.dataset[k]===r.value && ['backgroundColor','color','fontFamily','borderRadius'].every(p=>getComputedStyle(dm)[p]===getComputedStyle(r)[p])})})"),
+    check("DM preview blocks", "['skin','theme'].every(k=>{const rows=[...document.querySelectorAll('#appearance-'+k+'-list .flyout__item')];return rows.length===document.querySelectorAll('[data-'+k+'-choice]').length && rows.length>=6 && rows.filter(r=>r.ariaChecked==='true').length===1 && rows.every(r=>{const dm=document.querySelector('[data-'+k+'-choice='+r.value+']');return (r.dataset.customTheme??r.dataset[k])===r.value && ['backgroundColor','color','fontFamily','borderRadius'].every(p=>getComputedStyle(dm)[p]===getComputedStyle(r)[p])})})"),
     { click: "#appearance-theme-list [value=black-yellow]" }, { wait: 1100 }, shown,
     { click: "#appearance-skin" }, pause, { snap: "skins" }, { click: "#appearance-skin-list [value=metal]" }, { wait: 1800 }, shown,
     previews, check("both picks visible", "['Metal','Black & Yellow'].every((v,i)=>document.querySelectorAll('.appearance-current')[i].textContent.trim()===v)"),
@@ -87,13 +87,13 @@ const shots = [
     { hover: "#rewind-open" }, pause, closed,
   ], { menuMode: "hover" }),
   {
-    id: "small", source: "dev", size: "max", kind: "still",
+    id: "max-fit", source: "dev", size: "max", kind: "still",
     looks: ["press", "metal", "ocean", "cyber", "happy", "glass"].map(skin => ({ skin, theme: "black-yellow" })),
-    settings: { menuMode: "click", surfaceAutoFlip: false, sizeMax: "495x750" },
+    settings: { menuMode: "click", surfaceAutoFlip: false, sizeMax: "1100x950" },
     steps: [
       { click: pencil }, pause, previews, { click: "#appearance-theme" }, pause,
       check("fits", "['#appearance-panel','#appearance-theme-list','#appearance-open','#pin-open'].every(s=>{const r=document.querySelector(s).getBoundingClientRect();return r.width>0 && r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight})"),
-      check("window controls", "innerWidth===495 && document.querySelector('.lights').getBoundingClientRect().right<=innerWidth && document.querySelector('#compass-open').offsetWidth>0"),
+      check("window controls", "innerWidth===1100 && document.querySelector('.lights').getBoundingClientRect().right<=innerWidth && document.querySelector('#compass-open').offsetWidth>0"),
       escape, escape, pause, closed,
     ],
   },

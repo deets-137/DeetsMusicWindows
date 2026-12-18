@@ -348,7 +348,8 @@ process.on("SIGINT", () => {
 async function startDemo() {
   const port = await freePort(1430);
   const vite = join(root, "node_modules", "vite", "bin", "vite.js");
-  const child = spawn(process.execPath, [vite, "--config", "vite.demo.config.ts", "--port", String(port), "--strictPort", "--host", "127.0.0.1"], {
+  const config = process.env.SHOTS_SCENE_SEED ? "docs/ops/checks/scene-demo.config.mjs" : "vite.demo.config.ts";
+  const child = spawn(process.execPath, [vite, "--config", config, "--port", String(port), "--strictPort", "--host", "127.0.0.1"], {
     cwd: root,
     stdio: "ignore",
   });

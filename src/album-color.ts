@@ -223,7 +223,7 @@ export function watchAlbumColor(card: HTMLElement, source: CoverSource = playerC
 
     const title = parseColor(livePalette?.c1 ?? "") ?? parseColor(resolve("var(--title)"));
     const sub = parseColor(livePalette?.c2 ?? "") ?? parseColor(resolve("var(--subtext)"));
-    const accent = parseColor(livePalette?.c1 ?? "") ?? parseColor(resolve("var(--title)"));
+    const accent = parseColor(livePalette?.c1 ?? "") ?? parseColor(resolve("var(--playback-accent)"));
     if (!title || !sub || !accent) { clearText(); return; }
     card.style.setProperty("--np-title", hex(guard(title, backdrops, 4.5)));
     card.style.setProperty("--np-subtext", hex(guard(sub, backdrops, 4.5)));
@@ -282,7 +282,7 @@ export function watchAlbumColor(card: HTMLElement, source: CoverSource = playerC
   // A theme or skin switch changes the backdrop (and whether the skin opts in at all):
   // re-guard the same palette. Deferred a frame so the new tokens have resolved.
   const mo = new MutationObserver(() => requestAnimationFrame(applyText));
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-skin"] });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-skin", "data-theme-colors"] });
   // The full player moves the rows onto its band and off it: the backdrop changes.
   const host = card.closest<HTMLElement>(".panel");
   if (host) mo.observe(host, { attributes: true, attributeFilter: ["data-np-rows"] });

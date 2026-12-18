@@ -84,7 +84,7 @@ function paintMaterial(): void {
     if (!a || !b) return;
     // The tints: each surface's texture baked against its own color, laid on with no blend.
     const [panel, floor, control] = await Promise.all([
-      tint(a, baseOf("--metal")), tint(b, baseOf("--metal-floor")), tint(b, baseOf("--surface")),
+      tint(a, baseOf("--metal")), tint(b, baseOf("--metal-floor")), tint(b, baseOf("--control-background")),
     ]);
     if (run !== painted) return;
     if (!panel || !floor || !control) { delete root.dataset.metalBaked; return; } // the overlay stays
@@ -197,7 +197,7 @@ export function initMetalMaterial(): void {
   new MutationObserver(() => {
     cancelAnimationFrame(theming);
     theming = requestAnimationFrame(paintMaterial);
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-theme-colors"] });
   // A run of Material or Grain changes (arrow keys held on the row, the Compass cycling a choice)
   // draws the texture once a frame at most, not once a step (the break-it pass, 2026-10-20).
   let painting = 0;

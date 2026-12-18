@@ -17,8 +17,8 @@
   display: grid; place-items: center;
   transition: color var(--dur-fast) var(--ease-ui);
 }
-.updates__btn:hover, .updates__btn[aria-expanded="true"] { color: var(--title); }
-.updates__btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.updates__btn:hover, .updates__btn[aria-expanded="true"] { color: var(--accent); }
+.updates__btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .updates__btn svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The arrows (§3.2). Offered: the up arrow rises out of the glyph's top and fades, the down

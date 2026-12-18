@@ -2,7 +2,7 @@
 status: sop
 desk_test: none
 sources: [src/toast.ts, src/player.ts, scripts/shots.mjs, scripts/sign.mjs, src/perf.ts, src/room.ts, src/dropdown.ts]
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 # DeetsMusic — Handoff
 
@@ -110,11 +110,37 @@ extension's icons are LANCZOS resizes of the same file.
 
 ## Open now
 
-**Resume [Appearance in Max](ideas/customization-widget.md) · 2026-12-16.**
-The pencil and both selectors are built. Next decide how to handle unfinished
-drafts and recover unreadable colors. Add Custom theme inside the widget with
-live preview, Apply and Cancel. Keep palette edits separate from skin and theme
-picks. Test small Max and larger text before considering a card.
+**Resume [Appearance in Max](features/APPEARANCE.md) · 2026-12-18.**
+The local editor has the 18 approved colors, automatic Light/Dark and
+a separate collapsible section for each skin with decorations.
+**Start with [remaining color work](ideas/appearance-colors.md#remaining-color-work).**
+The selected Filter row and three active Library pills matched 1.5.3
+on Lilac Press, Moonlight Glass and Sepia Metal. See the notes on
+More icon edges and Glass. Checked both playing marks, both EQ curves,
+Library artwork and open Quick settings on seven looks. Fixed Apple Music
+and Discord contrast on hover and selection in mixed custom themes.
+The [component and mosaic checks](ideas/appearance-colors.md#component-colors-and-cached-playlist-mosaics)
+matched the release paints across 42 looks. Next test the skin effects
+and Windows editor lifecycle, then finish the wider screenshot comparisons
+in batches. The [release comparison](ideas/appearance-colors.md#comparison-with-release-153)
+matched all 11,837 text readings in 204 paired captures. The original
+Sort difference only showed in the pictures. Aditya chose to keep
+Ocean colors exactly as shipped despite the documented contrast issue.
+Use 1100 × 950 for Max. Aditya excluded the 495 × 750 case.
+Keep Digital separate. Check the current diff first. Keep unrelated DeetsPod
+and Linux work separate. Leave the installed player and main dev profile
+alone. The latter has a saved theme with canvas, surface and font-title.
+The second profile is back on Cyber and Black & Red. The color isolation
+test saved no themes and the second app was closed. The owner is working
+elsewhere. Use the hidden second app and stop to notify him before any
+step that needs control of the desktop.
+
+Open the pencil to edit directly. Base skin keeps the original styling.
+Theme previews edits. Reset to default clears overrides. Cancel discards
+the draft. Other closes keep four or more changed settings for the session.
+The editor and skin section checks passed. See the [test notes](features/APPEARANCE.md#verification-and-remaining-review)
+for remaining review. [Sharing and Album theme](ideas/customization-widget.md)
+are future work.
 
 **Next release · Last.fm pause.** Replace the draft heading above 1.5.3 in
 [release notes](ops/RELEASE-NOTES.md) with the chosen version and release date
@@ -732,9 +758,9 @@ complete.
 - **The agent's "Later" list** ([AGENT.md §7](integrations/AGENT.md)): the installer PATH entry,
   `artist:` ids for `play`, durable history as a second history source, a small-model test of
   `mcp --small`.
-- [Appearance in Max](ideas/customization-widget.md) · The pencil between Rewind and Pin
-  opens the widget. Skin and Theme show the selected DM preview blocks side by side.
-  A pick takes effect immediately and closes only its list. The pencil turns 15° each
+- [Appearance in Max](features/APPEARANCE.md) · The pencil between Rewind and Pin
+  opens the widget. Base skin and Theme show the selected DM preview blocks side by side.
+  Skin picks during edits preview the draft. The pencil turns 15° each
   way around its tip. The line stays still. See `src/appearance-widget.ts` and
   [dev checks](ops/checks/appearance-widget.mjs).
 - **Designed, not built:** a second

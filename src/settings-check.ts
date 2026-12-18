@@ -7,6 +7,7 @@
 //
 // Pure (type imports only), so `tests/settings-check.test.ts` runs it on Node.
 
+import { customTheme } from "./custom-themes";
 import type { Settings } from "./settings-store";
 import { RETIRED_SKINS, RETIRED_THEMES, type SkinName, type ThemeName } from "./look-ids";
 
@@ -138,7 +139,8 @@ export function dropBadValues(stored: Record<string, unknown>, defaults: Record<
       const k = key as ChoiceKey;
       const retired = RETIRED[k];
       const value = typeof v === "string" && retired && has(retired, v) ? retired[v] : v;
-      const ok = (typeof value === "string" || typeof value === "number") && has(CHOICES[k], String(value));
+      const ok = (typeof value === "string" || typeof value === "number") && (has(CHOICES[k], String(value))
+        || (CHOICES[k] === THEMES && !!customTheme(String(value))));
       if (!ok) {
         delete stored[key];
         dropped.push(key);

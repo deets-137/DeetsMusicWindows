@@ -52,8 +52,8 @@
 .onboarding__navbtn svg { width: 50%; height: 50%; }
 /* The numbers stand in for the pages' icons until they are drawn: the card title's face. */
 .onboarding__navnum { font-family: var(--font-title); font-size: var(--fs-title); line-height: 1; }
-.onboarding__navbtn[aria-pressed="true"] { border-color: transparent; color: var(--title); }
-.onboarding__navbtn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.onboarding__navbtn[aria-pressed="true"] { border-color: transparent; color: var(--accent); }
+.onboarding__navbtn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 
 /* The picked mark (§4): the pressed look (the quick panel's picked fill and title edge) as one
    box under the buttons. onboarding.ts writes its place and size from the pressed button;
@@ -66,7 +66,7 @@
   height: var(--ob-mark-h, 0);
   box-sizing: border-box;
   background: var(--picked);
-  border: 1px solid var(--title);
+  border: 1px solid var(--accent);
   border-radius: var(--radius-control);
   transform: translateY(var(--ob-mark-y, 0));
   transition: transform var(--nav-dur) var(--nav-ease);
@@ -101,9 +101,9 @@
 .onboarding__forward {
   padding: var(--space-2) var(--space-3);
   background: var(--picked);
-  border: 1px solid var(--title);
+  border: 1px solid var(--accent);
   border-radius: var(--radius-control);
-  color: var(--title);
+  color: var(--accent);
   font-family: var(--font-body);
   font-size: var(--fs-text);
   font-weight: var(--fw-title);
@@ -111,7 +111,7 @@
 }
 .onboarding__forward[hidden] { display: none; }
 .onboarding__forward:hover { filter: brightness(0.97); }
-.onboarding__forward:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.onboarding__forward:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .onboarding__page {
   position: absolute;
   inset: 0;
@@ -223,9 +223,9 @@
   font-size: var(--fs-subtext);
   cursor: pointer;
 }
-.onboarding__pick:hover { background: var(--surface-hover); color: var(--title); }
-.onboarding__pick[aria-pressed="true"] { background: var(--picked); border-color: var(--title); color: var(--title); }
-.onboarding__pick:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.onboarding__pick:hover { background: var(--surface-hover); color: var(--accent); }
+.onboarding__pick[aria-pressed="true"] { background: var(--picked); border-color: var(--accent); color: var(--accent); }
+.onboarding__pick:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 
 /* The drawing: a window at its open size's shape (--ob-ar, from Settings › Window), a box for
    each card in the places the app puts them. Corners: a share of the skin's card corner. */
@@ -244,7 +244,7 @@
   position: relative;
   min-width: 0;
   min-height: 0;
-  background: var(--surface-hover);
+  background: var(--control-square);
   border: 1px solid var(--border);
   border-radius: var(--ob-thumb-radius);
 }
@@ -290,7 +290,7 @@
   gap: var(--ob-thumb-gap);
   min-height: 0;
 }
-.onboarding__pick[aria-pressed="true"] .onboarding__cell { border-color: var(--title); }
+.onboarding__pick[aria-pressed="true"] .onboarding__cell { border-color: var(--accent); }
 .onboarding__cell[data-cell="a"]  { grid-area: a; }
 .onboarding__cell[data-cell="b"]  { grid-area: b; }
 .onboarding__cell[data-cell="c"]  { grid-area: c; }
@@ -330,8 +330,8 @@
   border: 0;
   border-radius: 0;
 }
-.onboarding__start .set__half { border: 1px solid var(--border); border-radius: var(--set-pill-radius); min-width: var(--ob-switch-w); }
-.onboarding__start .set__half[aria-pressed="true"] { background: var(--picked); border-color: var(--title); }
+.onboarding__start .set__half { border: 1px solid var(--control-border); border-radius: var(--set-pill-radius); min-width: var(--ob-switch-w); }
+.onboarding__start .set__half[aria-pressed="true"] { background: var(--picked); border-color: var(--accent); }
 .onboarding__start .set__half:disabled { cursor: default; opacity: 0.6; } /* the panel action's disabled look */
 /* A place's number in the Layout column's drawings: the number Start with picks. */
 .onboarding__cellnum {
@@ -366,12 +366,12 @@
   padding: var(--space-1) var(--space-2);
   border: 0;
   border-radius: 0;
-  background: var(--surface-hover);
+  background: var(--control-square);
 }
-.onboarding__switch .set__half { border: 1px solid var(--border); border-radius: var(--set-pill-radius); min-width: var(--ob-switch-w); }
+.onboarding__switch .set__half { border: 1px solid var(--control-border); border-radius: var(--set-pill-radius); min-width: var(--ob-switch-w); }
 .onboarding__cardrow:first-child .onboarding__switch { border-top-left-radius: var(--radius-control); border-top-right-radius: var(--radius-control); }
 .onboarding__cardrow:last-child .onboarding__switch { border-bottom-left-radius: var(--radius-control); border-bottom-right-radius: var(--radius-control); }
-.onboarding__switch .set__half[aria-checked="true"] { background: var(--picked); border-color: var(--title); }
+.onboarding__switch .set__half[aria-checked="true"] { background: var(--picked); border-color: var(--accent); }
 .onboarding__switch .set__half[aria-disabled="true"] { cursor: default; }
 
 /* ── Page 3, Fashion (src/onboarding-fashion.ts; GRAND-OPENING.md §8) ──
@@ -505,7 +505,7 @@
   place-items: center;
   overflow: hidden;
   border-radius: var(--radius-control);
-  background: var(--surface-hover);
+  background: var(--art-placeholder);
   color: var(--subtext);
 }
 .uc__listen-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -555,7 +555,7 @@
 .uc__para--set .uc__lead:hover { color: var(--text); }
 .uc__para--set:not(.is-open) .uc__text { display: none; }
 .uc__para--set.is-open .uc__text { display: block; margin-top: var(--space-half); }
-.uc__lead:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.uc__lead:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .uc__back { align-self: flex-start; margin-bottom: var(--space-1); }
 /* Older (§3.7): the Library's search field, then the versions or the hits as rows — the layout
    picks' look (page 2): no fill until hover, the picked edge on focus. */
@@ -574,7 +574,7 @@
   cursor: pointer;
 }
 .uc__hit:hover { background: var(--surface-hover); }
-.uc__hit:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.uc__hit:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .uc__hit-top { font-family: var(--font-body); font-size: var(--fs-text); color: var(--title); }
 .uc__hit-sub { font-family: var(--font-body); font-size: var(--fs-subtext); color: var(--subtext); }
 

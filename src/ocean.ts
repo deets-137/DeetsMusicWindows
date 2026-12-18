@@ -56,6 +56,8 @@ interface SeaState {
   el: HTMLElement;
   probe: HTMLElement | null;
   paintSeq: number;
+  painting?: boolean;
+  repaint?: boolean;
   paintedHeight: number;
   /** What the lit neon layers show (color, height, scale); "" = nothing current. */
   neonPainted: string;
@@ -138,6 +140,25 @@ async function setImage(el: HTMLElement, blob: Blob, size: string): Promise<void
 const shows = (s: SeaState): boolean => (s === main ? active() : !!s.el.closest('[data-hook-sea="on"]') && s.el.isConnected);
 
 async function paintSwell(s: SeaState): Promise<void> {
+  // While a worker paints three bands, keep only the latest request.
+  // A drag must not queue a full set of textures for every pointer move.
+  if (s.painting) {
+    s.repaint = true;
+    s.paintSeq++;
+    return;
+  }
+  s.painting = true;
+  try {
+    do {
+      s.repaint = false;
+      await renderSwell(s);
+    } while (s.repaint && s.el.isConnected);
+  } finally {
+    s.painting = false;
+  }
+}
+
+async function renderSwell(s: SeaState): Promise<void> {
   if (!shows(s)) return;
   const height = s.el.clientHeight;
   if (height < 40) return; // not laid out yet
@@ -432,7 +453,7 @@ export function initOcean(): void {
         applyGlow(s);
       }
     }),
-  ).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  ).observe(root, { attributes: true, attributeFilter: ["data-theme", "data-theme-colors"] });
   // Animate backgrounds › Reduced lowers --ambient-fps: re-step the heave's curve.
   new MutationObserver(() => requestAnimationFrame(() => active() && stepEase())).observe(root, {
     attributes: true,

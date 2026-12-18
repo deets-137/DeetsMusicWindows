@@ -2,7 +2,7 @@
 status: foundation
 desk_test: none
 sources: [src/settings-store.ts, src/settings-card.ts, src/styles/settings.css, src/agent-settings.ts]
-updated: 2026-11-04
+updated: 2026-12-17
 ---
 # DeetsMusic — Settings: the machinery
 
@@ -58,6 +58,12 @@ updated: 2026-11-04
   one exception, §3a.)
 
 ## 2. The store — `deets.settings`
+
+**Named themes.** The theme, dayTheme and nightTheme settings store IDs.
+The [Appearance editor](../features/APPEARANCE.md) keeps the records in
+`deets.customThemes`. Load the validated list before checking theme choices.
+The editor's Reset to default clears draft overrides. Settings reset groups
+operate on the selected settings. The saved theme list stays separate.
 
 One JSON object under a single `localStorage` key, typed as `Settings` in
 `settings-store.ts`. `setting(key)` reads; `setSetting(key, v)` writes + persists +

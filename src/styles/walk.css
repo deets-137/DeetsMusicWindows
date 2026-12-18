@@ -88,7 +88,7 @@
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
   border: 1px solid var(--border);
-  border-left: var(--toast-stripe) solid var(--title);
+  border-left: var(--toast-stripe) solid var(--accent);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-panel);
   padding: var(--walk-card-pad);
@@ -153,7 +153,7 @@
 .walk__btn {
   padding: var(--space-1) var(--space-2);
   background: none;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
   color: var(--text);
   font-family: inherit;
@@ -162,7 +162,7 @@
   transition: background var(--dur-fast) var(--ease-ui);
 }
 .walk__btn:hover { background: var(--surface-hover); }
-.walk__btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.walk__btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 /* Skip is the quiet one: the user leaving is not the action we want to dress up. */
 .walk__btn--skip { border-color: transparent; color: var(--subtext); }
 .walk__btn--skip:hover { color: var(--text); }
@@ -192,4 +192,4 @@
 :root[data-motion="reduced"] .walk__stop { transition: none; }
 :root[data-motion="reduced"] .walk__stop[data-move="walk"] .walk__sprite { animation: none; }
 :root[data-motion="reduced"] .walk__card, :root[data-motion="reduced"] .walk__card.is-leaving { animation: none; }
-:root[data-motion="reduced"] .walk-target { animation: none; outline: var(--focus-ring-w) solid var(--title); }
+:root[data-motion="reduced"] .walk-target { animation: none; outline: var(--focus-ring-w) solid var(--focus-ink); }

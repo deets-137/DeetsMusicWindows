@@ -15,8 +15,8 @@
   display: grid; place-items: center;
   transition: color var(--dur-fast) var(--ease-ui);
 }
-.net__btn:hover, .net__btn[aria-expanded="true"] { color: var(--title); }
-.net__btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.net__btn:hover, .net__btn[aria-expanded="true"] { color: var(--accent); }
+.net__btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .net__btn svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 /* F3: the car warns. A color for now; his drawing decides the final change (§7 N7). */
 .net__btn[data-tone="bad"] { color: var(--net-bad); }

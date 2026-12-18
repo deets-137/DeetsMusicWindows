@@ -151,7 +151,7 @@ export function noteSound(on: boolean): void {
 export function publishAppearance(): void {
   const root = document.documentElement;
   invoke("appearance_publish", {
-    theme: root.dataset.theme ?? "",
+    theme: root.dataset.customTheme ?? root.dataset.theme ?? "",
     skin: root.dataset.skin ?? "",
     surface: root.dataset.surface ?? "",
     sound: soundOn,

@@ -1,0 +1,1254 @@
+{
+  "about": "Built-in colors on the three surfaces, Mini player, Sound and the expanded player. Compare the same demo data on release and current sources.",
+  "shots": [
+    {
+      "source": "demo",
+      "kind": "picture",
+      "size": "max",
+      "settings": {
+        "afterUpdateShow": "off",
+        "appearanceMotion": false,
+        "backgroundMotion": "off",
+        "reduceMotion": true,
+        "menuMode": "click"
+      },
+      "storage": {
+        "deets.replay.lastRun": "4102444800000"
+      },
+      "id": "colors-components",
+      "steps": [
+        {
+          "wait": "html:not([data-boot])"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "eval": "window.styleOf=q=>getComputedStyle(document.querySelector(q));window.colorsOf=qs=>qs.split(' ').map(q=>{const s=styleOf(q),r=document.querySelector(q).getBoundingClientRect();return [q,r.x,r.y,r.width,r.height,s.color,s.backgroundColor,s.borderTopColor,s.fill,s.stroke]})"
+        },
+        {
+          "click": "#pin-open"
+        },
+        {
+          "wait": ".pin__tile[aria-checked=true]"
+        },
+        {
+          "hover": ".pin__tile[aria-checked=false]"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "probe": "colorsOf('#pin-panel .pin__head .pin__tile[aria-checked=true] .pin__tile:hover .pin__go')"
+        },
+        {
+          "snap": "pin"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "click": "#sleep-btn"
+        },
+        {
+          "wait": ".sleep__num"
+        },
+        {
+          "hover": ".sleep__title"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "probe": "colorsOf('#sleep-panel .sleep__title .sleep__mark .sleep__num .sleep__tick--major')"
+        },
+        {
+          "snap": "sleep"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "key": "Ctrl+Space"
+        },
+        {
+          "wait": ".compass__input"
+        },
+        {
+          "type": "glass",
+          "delay": 30
+        },
+        {
+          "wait": 800
+        },
+        {
+          "probe": "colorsOf('#compass .compass__mark .compass__row.is-active .compass__row.is-active>.compass__glyph')"
+        },
+        {
+          "snap": "compass"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "click": "[data-mounted=library] [data-pop=sort]"
+        },
+        {
+          "wait": ".lib-pop__dir.is-active"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "probe": "colorsOf('.lib-pop__dir.is-active .lib-pop__dir:not(.is-active) .lib-pop__opt.is-active')"
+        },
+        {
+          "snap": "direction"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 450
+        }
+      ]
+    },
+    {
+      "source": "demo",
+      "kind": "picture",
+      "size": "max",
+      "settings": {
+        "afterUpdateShow": "off",
+        "appearanceMotion": false,
+        "backgroundMotion": "off",
+        "reduceMotion": true,
+        "menuMode": "click"
+      },
+      "storage": {
+        "deets.replay.lastRun": "4102444800000"
+      },
+      "id": "colors-component-edits",
+      "looks": [
+        {
+          "skin": "press",
+          "theme": "lilac"
+        }
+      ],
+      "steps": [
+        {
+          "wait": "html:not([data-boot])"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "eval": "window.styleOf=q=>getComputedStyle(document.querySelector(q));window.colorsOf=qs=>qs.split(' ').map(q=>{const s=styleOf(q),r=document.querySelector(q).getBoundingClientRect();return [q,r.x,r.y,r.width,r.height,s.color,s.backgroundColor,s.borderTopColor,s.fill,s.stroke]})"
+        },
+        {
+          "eval": "import('/src/custom-themes.ts').then(m=>{window.paintComponents=edits=>m.applyEdits(document.documentElement,edits&&{skin:'press',base:'lilac',edits});paintComponents({title:'#880055',accent:'#007700',icons:'#0055AA','surface-hover':'#00FFFF',surface:'#FFFFEE','control-background':'#EEFFFF','control-border':'#FF2200',border:'#110022','card-background':'#F4F4F4','field-background':'#FBF4FF'})})"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "click": "#pin-open"
+        },
+        {
+          "wait": ".pin__tile[aria-checked=true]"
+        },
+        {
+          "hover": ".pin__tile[aria-checked=false]"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "probe": "colorsOf('#pin-panel .pin__head .pin__tile[aria-checked=true] .pin__tile:hover .pin__go')"
+        },
+        {
+          "name": "Keep on top separates headings, chosen view, hover and button fill",
+          "probe": "styleOf('.pin__head').color==='rgb(136, 0, 85)' && styleOf('.pin__tile[aria-checked=true]').color==='rgb(0, 119, 0)' && styleOf('.pin__tile:hover').backgroundColor==='rgb(0, 255, 255)' && styleOf('.pin__go').backgroundColor==='rgb(238, 255, 255)'",
+          "expect": true
+        },
+        {
+          "snap": "pin"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "click": "#sleep-btn"
+        },
+        {
+          "wait": ".sleep__num"
+        },
+        {
+          "hover": ".sleep__title"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "probe": "colorsOf('#sleep-panel .sleep__title .sleep__mark .sleep__num .sleep__tick--major')"
+        },
+        {
+          "name": "Sleep timer separates heading, marker and dial",
+          "probe": "styleOf('.sleep__title').color==='rgb(136, 0, 85)' && styleOf('.sleep__mark').fill==='rgb(0, 119, 0)' && styleOf('.sleep__num').fill==='rgb(0, 85, 170)' && styleOf('.sleep__tick--major').stroke==='rgb(0, 85, 170)'",
+          "expect": true
+        },
+        {
+          "snap": "sleep"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "key": "Ctrl+Space"
+        },
+        {
+          "wait": ".compass__input"
+        },
+        {
+          "type": "glass",
+          "delay": 30
+        },
+        {
+          "wait": 800
+        },
+        {
+          "probe": "colorsOf('#compass .compass__mark .compass__row.is-active .compass__row.is-active>.compass__glyph')"
+        },
+        {
+          "name": "Compass separates its icon from the active result",
+          "probe": "styleOf('.compass__mark').color==='rgb(0, 85, 170)' && styleOf('.compass__row.is-active .compass__glyph').color==='rgb(0, 119, 0)' && styleOf('.compass__row.is-active').backgroundColor!=='rgb(0, 255, 255)'",
+          "expect": true
+        },
+        {
+          "snap": "compass"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "click": "[data-mounted=library] [data-pop=sort]"
+        },
+        {
+          "wait": ".lib-pop__dir.is-active"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "probe": "colorsOf('.lib-pop__dir.is-active .lib-pop__dir:not(.is-active) .lib-pop__opt.is-active')"
+        },
+        {
+          "name": "Direction border uses Control border independently from the menu edge",
+          "probe": "styleOf('.lib-pop__dir.is-active').borderTopColor.includes('1 0.133333 0') && styleOf('.lib-pop__dir:not(.is-active)').color==='rgb(0, 85, 170)' && styleOf('.lib-pop__dir.is-active').borderTopColor!==styleOf('.lib-pop__dir.is-active').color && styleOf('.lib-pop__dir.is-active').borderTopColor!==getComputedStyle(document.querySelector('.lib-pop__dir.is-active').closest('.lib-pop')).borderTopColor",
+          "expect": true
+        },
+        {
+          "snap": "direction"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "eval": "paintComponents()"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "name": "Reset removes the inset, field and border overrides",
+          "probe": "['card-inset','field-background','control-border','accent'].every(n=>!document.documentElement.style.getPropertyValue('--'+n))",
+          "expect": true
+        }
+      ]
+    },
+    {
+      "id": "colors-roles",
+      "source": "demo",
+      "kind": "picture",
+      "size": "max",
+      "about": "Read the resolved color roles on all 42 built-in combinations. This checks the CSS cascade, not animated or album-driven changes.",
+      "settings": {
+        "afterUpdateShow": "off",
+        "appearanceMotion": false,
+        "backgroundMotion": "off",
+        "reduceMotion": true,
+        "menuMode": "click"
+      },
+      "storage": {
+        "deets.replay.lastRun": "4102444800000"
+      },
+      "steps": [
+        {
+          "wait": "html:not([data-boot])"
+        },
+        {
+          "eval": "(async () => {\n const {HOOKS}=await import('/src/skin.ts');\n const skinAttrs=name=>{root.dataset.skin=name;const cs=getComputedStyle(root);for(const h of HOOKS){const v=cs.getPropertyValue('--hook-'+h).trim();if(v&&v!=='none')root.setAttribute('data-hook-'+h,v);else root.removeAttribute('data-hook-'+h)}};\n const root=document.documentElement;\n const orig={...root.dataset};\n const names='title accent icons focus-ink surface default-surface control-background control-square control-border control-edge field-background default-canvas canvas card-inset muted-icon option-fill art-placeholder surface-hover default-surface-hover border default-border card-border panel-border picked text subtext panel shadow-card card-background menu-surface metal metal-edge default-title playback-accent storm-color grid-color sand-color ocean-swell-ink'.split(' ');\n const out={};\n try {\n  for(const skin of ['press','cyber','ocean','glass','metal','happy','vanilla']){\n   skinAttrs(skin);\n   for(const theme of ['lilac','green','sepia','moonlight','black-yellow','black-red']){\n    root.dataset.theme=theme;\n    const cs=getComputedStyle(root);\n    if((skin==='metal')!==(root.dataset.hookMaterial==='metal')) throw Error('Wrong material hook');\n    out[theme+'-'+skin]=Object.fromEntries(names.map(n=>[n,cs.getPropertyValue('--'+n).trim()]));\n   }\n  }\n } finally {root.dataset.theme=orig.theme;skinAttrs(orig.skin)}\n window.roleMatrix=out;\n})()"
+        },
+        {
+          "probe": "roleMatrix"
+        },
+        {
+          "probe": "Object.keys(roleMatrix).length",
+          "expect": 42
+        }
+      ],
+      "looks": [
+        {
+          "theme": "lilac",
+          "skin": "press"
+        }
+      ]
+    },
+    {
+      "id": "colors-mosaics",
+      "source": "demo",
+      "kind": "picture",
+      "size": "max",
+      "about": "Use local PNGs and an undecodable fourth tile. Compare the worker JPEGs at all three sizes, then warm from first-screen records using distinct URLs for identical bytes. The role matrix checks CSS defaults only. Cycle through all six theme paints with distinct keys, ending on the requested theme.",
+      "settings": {
+        "afterUpdateShow": "off",
+        "appearanceMotion": false,
+        "backgroundMotion": "off",
+        "reduceMotion": true,
+        "menuMode": "click"
+      },
+      "storage": {
+        "deets.replay.lastRun": "4102444800000"
+      },
+      "steps": [
+        {
+          "wait": "html:not([data-boot])"
+        },
+        {
+          "wait": "[data-mounted=library] .lib-row[data-idx]"
+        },
+        {
+          "eval": "(async () => {\n const m = await import('/src/mosaic.ts');\n const c = document.createElement('canvas');\n c.width = c.height = 16;\n const ctx = c.getContext('2d');\n const urls = ['#2E499F','#FFAC00','#0D9250'].map((color,i)=>{\n   ctx.clearRect(0,0,16,16);\n   ctx.fillStyle=color;\n   ctx.fillRect(0,0,i===0?16:8,16);\n   return c.toDataURL();\n });\n urls.push('data:text/plain,missing');\n const slots=['lib-row__art','lib-tile__cover','lib-hero__cover'];\n const root=document.documentElement,initial=root.dataset.theme;\n window.mosaicRuns={};\n for(const name of [...['lilac','green','sepia','moonlight','black-yellow','black-red'].filter(x=>x!==initial),initial]){\n root.dataset.theme=name;\n const jobs=[96,192,480].map(px=>({px,urls:urls.map(u=>u+'#'+name),seed:'shot-mixed'}));\n const row=i=>document.querySelector('[data-mounted=library] .lib-row[data-idx=\"'+i+'\"]');\n const html=(i,j)=>m.mosaicHTML(slots[i],j.urls,j.seed);\n const element=markup=>{const t=document.createElement('template');t.innerHTML=markup;return t.content.firstElementChild};\n const src=(i,j)=>element(html(i,j)).querySelector('img')?.src;\n const digest=async url=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await (await fetch(url)).arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('');\n const keys=jobs.map((j,i)=>element(html(i,j)).dataset.mosaic);\n m.rememberFirstScreen('shot',keys);\n const cache=JSON.parse(localStorage.getItem('deets.mosaic.warm')).shot;\n if(!await Promise.all(keys.map(k=>m.whenMosaic(k))).then(a=>a.every(Boolean))) throw Error('cold draw failed');\n const cold=jobs.map((j,i)=>src(i,j));\n const hashes=await Promise.all(cold.map(digest));\n const warm=cache.map(j=>({...j,urls:j.urls.map(u=>u+'#warm')}));\n localStorage.setItem('deets.mosaic.warm',JSON.stringify({shot:warm}));\n m.warmMosaics();\n const warmKeys=warm.map((j,i)=>element(html(i,j)).dataset.mosaic);\n for(let n=0;n<200 && !warmKeys.every(k=>m.mosaicSettled(k));n++)await new Promise(r=>setTimeout(r,25));\n const cached=warm.map((j,i)=>src(i,j));\n const warmHashes=await Promise.all(cached.map(digest));\n const reuse=warm.every((j,i)=>cached[i]===src(i,j));\n const put=()=>cached.forEach((u,i)=>{row(i).querySelector('.lib-row__art').replaceWith(element(m.mosaicHTML('lib-row__art',warm[i].urls,warm[i].seed,warm[i].px)))});\n if(name===initial)put();\n mosaicRuns[name]={hashes,warmHashes,reuse,cache:cache.map(j=>j.px),ground:getComputedStyle(document.documentElement).getPropertyValue('--art-placeholder').trim()||getComputedStyle(document.documentElement).getPropertyValue('--surface-hover').trim()};\n window.mosaicReuse=()=>warm.every((j,i)=>cached[i]===src(i,j));\n }\n})()"
+        },
+        {
+          "probe": "mosaicRuns"
+        },
+        {
+          "name": "Warm and cold mosaics are identical and repeated requests reuse the same image",
+          "probe": "Object.keys(mosaicRuns).length===6 && Object.values(mosaicRuns).every(x=>x.reuse && x.cache.join()==='96,192,480' && x.hashes.every((h,i)=>h===x.warmHashes[i]))",
+          "expect": true
+        },
+        {
+          "wait": 500
+        },
+        {
+          "snap": "cached"
+        },
+        {
+          "eval": "window.__store.set('theme',document.documentElement.dataset.theme==='moonlight'?'lilac':'moonlight')"
+        },
+        {
+          "wait": 1300
+        },
+        {
+          "name": "Switching themes keeps the finished JPEG as in 1.5.3",
+          "probe": "mosaicReuse()",
+          "expect": true
+        },
+        {
+          "snap": "switched"
+        }
+      ]
+    },
+    {
+      "id": "colors-covers",
+      "source": "demo",
+      "kind": "picture",
+      "size": "max",
+      "settings": {
+        "afterUpdateShow": "off",
+        "appearanceMotion": false,
+        "backgroundMotion": "off",
+        "happySky": "night",
+        "menuMode": "click",
+        "reduceMotion": true,
+        "soundEq": true,
+        "soundEqPreset": "bass",
+        "soundEqMode": "parametric"
+      },
+      "storage": {
+        "deets.replay.lastRun": "4102444800000"
+      },
+      "steps": [
+        {
+          "wait": "html:not([data-boot])"
+        },
+        {
+          "wait": "[data-mounted=library] .lib-row[data-cid]"
+        },
+        {
+          "eval": "window.libraryRow=i=>document.querySelector('[data-mounted=library] .lib-row[data-idx=\"'+i+'\"]');window.paintInfo=q=>{const el=document.querySelector(q),s=getComputedStyle(el),r=el.getBoundingClientRect();return [q,r.x,r.y,r.width,r.height,s.color,s.backgroundColor,s.fill,s.stroke,s.borderColor,s.colorScheme]}"
+        },
+        {
+          "eval": "import('/src/track-store.ts').then(({tracks})=>{const track=i=>tracks().find(t=>t.catalogId===libraryRow(i).dataset.cid);track(1).artwork=undefined;track(2).artwork={urlTemplate:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><circle cx=\"10\" cy=\"10\" r=\"6\"/></svg>'),width:20,height:20}})"
+        },
+        {
+          "click": "[data-mounted=library] [data-pop=filter]"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "click": "[data-mounted=library] [data-pop=filter]"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "wait": "[data-mounted=library] .lib-row__art--empty"
+        },
+        {
+          "click": "[data-mounted=library] .lib-row[data-idx=\"0\"] .lib-row__title"
+        },
+        {
+          "hover": "[data-mounted=library] .panel__title"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "name": "Missing and transparent covers are both visible",
+          "probe": "!!libraryRow(1).querySelector('.lib-row__art--empty') && libraryRow(2).querySelector('img[src^=\"data:image/svg+xml\"]').naturalWidth>0 && !libraryRow(2).querySelector('[data-art-held],[data-art-wait]')",
+          "expect": true
+        },
+        {
+          "wait": "[data-mounted=library] .now-mark--chevron"
+        },
+        {
+          "probe": "['[data-mounted=library] .now-mark__glyph','[data-mounted=library] .lib-row__art--empty','[data-mounted=library] [data-idx=\"2\"] .lib-row__art'].map(paintInfo)"
+        },
+        {
+          "wait": 3300
+        },
+        {
+          "probe": "['.qrow__art--empty','.qrow__art[src^=\"data:image/svg+xml\"]'].map(paintInfo)"
+        },
+        {
+          "snap": "rows"
+        },
+        {
+          "click": "[data-mounted=library] .lib-row[data-idx=\"1\"] .lib-row__title"
+        },
+        {
+          "hover": "[data-mounted=library] .panel__title"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "probe": "paintInfo('#np-art')"
+        },
+        {
+          "name": "Now Playing shows the missing cover note",
+          "probe": "!!document.querySelector('#np-art .np__art-glyph')",
+          "expect": true
+        },
+        {
+          "snap": "missing"
+        },
+        {
+          "click": "[data-mounted=library] .lib-row[data-idx=\"2\"] .lib-row__title"
+        },
+        {
+          "hover": "[data-mounted=library] .panel__title"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "probe": "paintInfo('#np-art')"
+        },
+        {
+          "name": "Transparent cover decoded in Now Playing",
+          "probe": "document.querySelector('#np-art .vinyl__spin img[src^=\"data:image/svg+xml\"]')?.naturalWidth>0",
+          "expect": true
+        },
+        {
+          "eval": "document.querySelector('#np-art .vinyl__spin')?.getAnimations().forEach(a=>{a.pause();a.currentTime=0})"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "snap": "transparent"
+        }
+      ],
+      "about": "Compare Library and Queue covers, then play the missing and transparent covers in Now Playing. Let the Ocean background settle before capture."
+    },
+    {
+      "id": "colors-playback-edits",
+      "source": "demo",
+      "kind": "picture",
+      "size": "max",
+      "settings": {
+        "afterUpdateShow": "off",
+        "appearanceMotion": false,
+        "backgroundMotion": "off",
+        "happySky": "night",
+        "menuMode": "click",
+        "reduceMotion": true,
+        "soundEq": true,
+        "soundEqPreset": "bass",
+        "soundEqMode": "parametric"
+      },
+      "storage": {
+        "deets.replay.lastRun": "4102444800000"
+      },
+      "steps": [
+        {
+          "wait": "html:not([data-boot])"
+        },
+        {
+          "wait": "[data-mounted=library] .lib-row[data-cid]"
+        },
+        {
+          "eval": "window.libraryRow=i=>document.querySelector('[data-mounted=library] .lib-row[data-idx=\"'+i+'\"]');window.paintInfo=q=>{const el=document.querySelector(q),s=getComputedStyle(el),r=el.getBoundingClientRect();return [q,r.x,r.y,r.width,r.height,s.color,s.backgroundColor,s.fill,s.stroke,s.borderColor,s.colorScheme]}"
+        },
+        {
+          "eval": "import('/src/track-store.ts').then(({tracks})=>{const track=i=>tracks().find(t=>t.catalogId===libraryRow(i).dataset.cid);track(1).artwork=undefined;track(2).artwork={urlTemplate:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><circle cx=\"10\" cy=\"10\" r=\"6\"/></svg>'),width:20,height:20}})"
+        },
+        {
+          "click": "[data-mounted=library] [data-pop=filter]"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "click": "[data-mounted=library] [data-pop=filter]"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "wait": "[data-mounted=library] .lib-row__art--empty"
+        },
+        {
+          "click": "[data-mounted=library] .lib-row[data-idx=\"0\"] .lib-row__title"
+        },
+        {
+          "hover": "[data-mounted=library] .panel__title"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "name": "Missing and transparent covers are both visible",
+          "probe": "!!libraryRow(1).querySelector('.lib-row__art--empty') && libraryRow(2).querySelector('img[src^=\"data:image/svg+xml\"]').naturalWidth>0 && !libraryRow(2).querySelector('[data-art-held],[data-art-wait]')",
+          "expect": true
+        },
+        {
+          "wait": "[data-mounted=library] .now-mark--chevron"
+        },
+        {
+          "probe": "['[data-mounted=library] .now-mark__glyph','[data-mounted=library] .lib-row__art--empty','[data-mounted=library] [data-idx=\"2\"] .lib-row__art'].map(paintInfo)"
+        },
+        {
+          "eval": "import('/src/custom-themes.ts').then(m=>{window.paintDraft=edits=>m.applyEdits(document.documentElement,edits&&{skin:'press',base:'lilac',edits});window.css=q=>getComputedStyle(document.querySelector(q));window.artAndMark=()=>[css('[data-mounted=library] .now-mark').color,...[1,2].map(i=>getComputedStyle(libraryRow(i).querySelector('.lib-row__art')).backgroundColor)].join('|');window.initialArt=artAndMark()})"
+        },
+        {
+          "eval": "paintDraft({\"title\":\"#880055\",\"accent\":\"#008800\",\"surface-hover\":\"#00FFFF\",\"print-shadow\":\"#FF0000\",\"stop\":\"#000000\"})"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "name": "Headings, Hover, Accent, Close and Print shadow leave the mark and artwork unchanged",
+          "probe": "css('.app-title').color==='rgb(136, 0, 85)' && artAndMark()===initialArt",
+          "expect": true
+        },
+        {
+          "snap": "mark"
+        },
+        {
+          "eval": "paintDraft()"
+        },
+        {
+          "eval": "AnalyserNode.prototype.getFloatFrequencyData=function(bins){for(let i=0;i<bins.length;i++)bins[i]=-30-4.5*Math.log2(i+1)+4*Math.sin(Math.log2(i+1)*2)}"
+        },
+        {
+          "click": "#sound-btn"
+        },
+        {
+          "wait": 950
+        },
+        {
+          "probe": "['.sound__plot','.sound__curve','.sound__heard','.sound__song','.sound__fill'].map(paintInfo)"
+        },
+        {
+          "probe": "['.sound__curve','.sound__heard'].every(q=>document.querySelector(q).getTotalLength()>100)",
+          "expect": true
+        },
+        {
+          "eval": "window.plotPaint=()=>[css('.sound__curve').stroke,css('.sound__fill').fill,css('.sound__heard').stroke,css('.sound__song').fill];window.originalPlot=plotPaint()"
+        },
+        {
+          "eval": "paintDraft({\"title\":\"#880055\",\"accent\":\"#008800\",\"surface-hover\":\"#00FFFF\",\"print-shadow\":\"#FF0000\",\"stop\":\"#000000\"})"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "name": "Non-playback edits leave both curves and fills alone",
+          "probe": "JSON.stringify(originalPlot)===JSON.stringify(plotPaint())",
+          "expect": true
+        },
+        {
+          "eval": "paintDraft({\"title\":\"#880055\",\"accent\":\"#008800\",\"surface-hover\":\"#00FFFF\",\"print-shadow\":\"#FF0000\",\"stop\":\"#000000\",\"playback-accent\":\"#0055AA\"})"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "name": "Playback accent changes the solid curve and fill only",
+          "probe": "plotPaint()[0]==='rgb(0, 85, 170)' && plotPaint()[1]!==originalPlot[1] && plotPaint()[2]===originalPlot[2] && plotPaint()[3]===originalPlot[3]",
+          "expect": true
+        },
+        {
+          "snap": "curves"
+        },
+        {
+          "eval": "paintDraft()"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "click": "#cog-open"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "eval": "window.logos=()=>['apple','discord'].map(k=>css('.quick__mark--'+k).fill).join('|');window.black='rgb(0, 0, 0)';window.white='rgb(255, 255, 255)'"
+        },
+        {
+          "eval": "paintDraft({\"canvas\":\"#000000\",\"surface\":\"#FFFFFF\",\"control-background\":\"#000000\",\"surface-hover\":\"#FFFFFF\"})"
+        },
+        {
+          "hover": "[data-mounted=library] .panel__title"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "name": "dark controls use their own contrast",
+          "probe": "css('#quick-panel').backgroundColor===white && css('.quick__logo').backgroundColor===black && document.querySelector('#quick-panel').offsetHeight>0 && logos()===[white,white].join('|')",
+          "expect": true
+        },
+        {
+          "snap": "dark"
+        },
+        {
+          "hover": "[data-quick=discord]"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "name": "dark control switches ink on hover",
+          "probe": "logos()===[white,black].join('|')",
+          "expect": true
+        },
+        {
+          "click": "[data-quick=apple]"
+        },
+        {
+          "hover": "[data-mounted=library] .panel__title"
+        },
+        {
+          "wait": 850
+        },
+        {
+          "name": "dark control switches ink on selection",
+          "probe": "document.querySelector('[data-quick=apple]').ariaPressed==='true' && logos()===[black,white].join('|')",
+          "expect": true
+        },
+        {
+          "snap": "dark-selected"
+        },
+        {
+          "click": "[data-quick=apple]"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "eval": "paintDraft({\"canvas\":\"#FFFFFF\",\"surface\":\"#000000\",\"control-background\":\"#FFFFFF\",\"surface-hover\":\"#000000\"})"
+        },
+        {
+          "hover": "[data-mounted=library] .panel__title"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "name": "light controls use their own contrast",
+          "probe": "css('#quick-panel').backgroundColor===black && css('.quick__logo').backgroundColor===white && document.querySelector('#quick-panel').offsetHeight>0 && logos()===[black,black].join('|')",
+          "expect": true
+        },
+        {
+          "snap": "light"
+        },
+        {
+          "hover": "[data-quick=discord]"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "name": "light control switches ink on hover",
+          "probe": "logos()===[black,white].join('|')",
+          "expect": true
+        },
+        {
+          "click": "[data-quick=apple]"
+        },
+        {
+          "hover": "[data-mounted=library] .panel__title"
+        },
+        {
+          "wait": 850
+        },
+        {
+          "name": "light control switches ink on selection",
+          "probe": "document.querySelector('[data-quick=apple]').ariaPressed==='true' && logos()===[white,black].join('|')",
+          "expect": true
+        },
+        {
+          "snap": "light-selected"
+        },
+        {
+          "click": "[data-quick=apple]"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "eval": "paintDraft({surface:'#888888',accent:'#000000','surface-hover':'#FFFFFF'})"
+        },
+        {
+          "click": "[data-quick=discord]"
+        },
+        {
+          "wait": 750
+        },
+        {
+          "name": "Selected Discord uses white over the darkened menu even while hovered",
+          "probe": "css('.quick__mark--discord').fill===white && document.querySelector('[data-quick=discord]:hover').ariaPressed==='true'",
+          "expect": true
+        },
+        {
+          "click": "[data-quick=discord]"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "eval": "paintDraft()"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "name": "Clearing the draft restores the marks and art",
+          "probe": "logos()===[black,black].join('|') && artAndMark()===initialArt",
+          "expect": true
+        }
+      ],
+      "about": "Exercise the same draft painter as the editor while inspecting the open Sound and Quick settings panels. The demo page owns all changes.",
+      "looks": [
+        {
+          "theme": "lilac",
+          "skin": "press"
+        }
+      ]
+    },
+    {
+      "id": "colors-playback",
+      "source": "demo",
+      "kind": "picture",
+      "size": "max",
+      "settings": {
+        "afterUpdateShow": "off",
+        "appearanceMotion": false,
+        "backgroundMotion": "off",
+        "happySky": "night",
+        "menuMode": "click",
+        "reduceMotion": true,
+        "soundEq": true,
+        "soundEqPreset": "bass",
+        "soundEqMode": "parametric"
+      },
+      "storage": {
+        "deets.replay.lastRun": "4102444800000"
+      },
+      "steps": [
+        {
+          "wait": "html:not([data-boot])"
+        },
+        {
+          "wait": "[data-mounted=library] .lib-row[data-cid]"
+        },
+        {
+          "eval": "window.libraryRow=i=>document.querySelector('[data-mounted=library] .lib-row[data-idx=\"'+i+'\"]');window.paintInfo=q=>{const el=document.querySelector(q),s=getComputedStyle(el),r=el.getBoundingClientRect();return [q,r.x,r.y,r.width,r.height,s.color,s.backgroundColor,s.fill,s.stroke,s.borderColor,s.colorScheme]}"
+        },
+        {
+          "eval": "import('/src/track-store.ts').then(({tracks})=>{const track=i=>tracks().find(t=>t.catalogId===libraryRow(i).dataset.cid);track(1).artwork=undefined;track(2).artwork={urlTemplate:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><circle cx=\"10\" cy=\"10\" r=\"6\"/></svg>'),width:20,height:20}})"
+        },
+        {
+          "click": "[data-mounted=library] [data-pop=filter]"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "click": "[data-mounted=library] [data-pop=filter]"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "wait": "[data-mounted=library] .lib-row__art--empty"
+        },
+        {
+          "click": "[data-mounted=library] .lib-row[data-idx=\"0\"] .lib-row__title"
+        },
+        {
+          "hover": "[data-mounted=library] .panel__title"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "name": "Missing and transparent covers are both visible",
+          "probe": "!!libraryRow(1).querySelector('.lib-row__art--empty') && libraryRow(2).querySelector('img[src^=\"data:image/svg+xml\"]').naturalWidth>0 && !libraryRow(2).querySelector('[data-art-held],[data-art-wait]')",
+          "expect": true
+        },
+        {
+          "wait": "[data-mounted=library] .now-mark--chevron"
+        },
+        {
+          "probe": "['[data-mounted=library] .now-mark__glyph','[data-mounted=library] .lib-row__art--empty','[data-mounted=library] [data-idx=\"2\"] .lib-row__art'].map(paintInfo)"
+        },
+        {
+          "snap": "chevron"
+        },
+        {
+          "eval": "import('/src/now-mark.ts').then(m=>{const row=libraryRow(0);m.syncMarks(row.closest('.lib-view'),{hits:[0],source:false,place:()=>row.offsetTop+row.offsetHeight/2,again:()=>{}},'still')})"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "probe": "paintInfo('[data-mounted=library] .now-mark--line .now-mark__glyph')"
+        },
+        {
+          "snap": "line"
+        },
+        {
+          "eval": "AnalyserNode.prototype.getFloatFrequencyData=function(bins){for(let i=0;i<bins.length;i++)bins[i]=-30-4.5*Math.log2(i+1)+4*Math.sin(Math.log2(i+1)*2)}"
+        },
+        {
+          "click": "#sound-btn"
+        },
+        {
+          "wait": 950
+        },
+        {
+          "probe": "['.sound__plot','.sound__curve','.sound__heard','.sound__song','.sound__fill'].map(paintInfo)"
+        },
+        {
+          "probe": "['.sound__curve','.sound__heard'].every(q=>document.querySelector(q).getTotalLength()>100)",
+          "expect": true
+        },
+        {
+          "snap": "curves"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "click": "#cog-open"
+        },
+        {
+          "wait": 650
+        },
+        {
+          "probe": "['#quick-panel','.quick__mark--apple','.quick__mark--discord','.quick__logo'].map(paintInfo)"
+        },
+        {
+          "snap": "quick"
+        },
+        {
+          "click": "[data-quick=apple]"
+        },
+        {
+          "wait": 850
+        },
+        {
+          "probe": "document.querySelector('#quick-panel').offsetHeight>0 && document.querySelector('[data-quick=apple]').ariaPressed==='true'",
+          "expect": true
+        },
+        {
+          "probe": "['#quick-panel','.quick__mark--apple','.quick__mark--discord','.quick__logo'].map(paintInfo)"
+        },
+        {
+          "snap": "apple"
+        }
+      ],
+      "about": "In demo memory only, remove one cover and use a transparent SVG for another. Click the first row, then ask the mark renderer for the same song outside its source. Feed the silent demo a fixed analyser spectrum so the dashed curve is visible."
+    },
+    {
+      "id": "colors-filter-edits",
+      "kind": "picture",
+      "source": "demo",
+      "size": "max",
+      "looks": [{ "theme": "lilac", "skin": "press" }],
+      "settings": { "afterUpdateShow": "off", "appearanceMotion": false, "backgroundMotion": "off", "menuMode": "click", "reduceMotion": true },
+      "storage": {"deets.replay.lastRun":"4102444800000","deets.customThemes":"[{\"id\":\"custom-00000000-0000-4000-8000-000000000001\",\"name\":\"Sort test 1\",\"skin\":\"press\",\"base\":\"lilac\",\"edits\":{\"surface-hover\":\"#00FFFF\"}},{\"id\":\"custom-00000000-0000-4000-8000-000000000002\",\"name\":\"Sort test 2\",\"skin\":\"press\",\"base\":\"lilac\",\"edits\":{\"surface-hover\":\"#00FFFF\",\"accent\":\"#007700\"}}]"},
+      "steps": [
+        {"wait":"html:not([data-boot])"},
+        {"wait":"[data-mounted=library] .lib-row[data-idx]"},
+        {"click":"[data-mounted=library] [data-pop=filter]"},
+        {"click":"[data-mounted=library] [data-pop=search]"},
+        {"wait":300},
+        {"type":"a"},
+        {"wait":"[data-mounted=library] [data-pop=search].is-active"},
+        {"click":"[data-mounted=library] [data-pop=search]"},
+        {"eval":"import('/src/filters.ts').then(async m=>{await m.filtersReady(); for(const id of ['a','e']) m.filterRows().push({rule:{id,name:'Titles with '+id,if:{fact:'title',has:id},sources:['library'],order:{by:'hand',dir:'asc'}},playlistId:null,refresh:null,keep:[],never:[],version:1,madeAt:null})})"},
+        {"click":"[data-mounted=library] [data-pop=rule]"},
+        {"wait":350},
+        {"click":".fpop__use[data-id=a]"},
+        {"wait":450},
+        {"eval":"window.selectionPaint=()=>Array.from(document.querySelectorAll('[data-mounted=library] .lib-pill.is-active,.fpop__row.is-on .fpop__use'),el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.borderColor,s.color]});window.originalPaint=selectionPaint()"},
+        {"eval":"window.__store.set('theme','custom-00000000-0000-4000-8000-000000000001')"},
+        {"wait":1500},
+        {"eval":"if(!document.querySelector('.fpop__row.is-on .fpop__use'))document.querySelector('[data-mounted=library] [data-pop=rule]').click()"},
+        {"wait":400},
+        {"hover":".fpop__use[data-id=e]"},
+        {"wait":400},
+        {"name":"Hover leaves all active colors unchanged","probe":"selectionPaint().length===4 && getComputedStyle(document.documentElement).getPropertyValue('--surface-hover').trim().toUpperCase()==='#00FFFF' && JSON.stringify(selectionPaint())===JSON.stringify(originalPaint)","expect":true},
+        {"probe":"getComputedStyle(document.querySelector('.fpop__use:hover')).backgroundColor==='rgb(0, 255, 255)'","expect":true},
+        {"snap":"hover"},
+        {"eval":"window.__store.set('theme','custom-00000000-0000-4000-8000-000000000002')"},
+        {"wait":1500},
+        {"eval":"if(!document.querySelector('.fpop__row.is-on .fpop__use'))document.querySelector('[data-mounted=library] [data-pop=rule]').click()"},
+        {"wait":400},
+        {"hover":".fpop__use[data-id=e]"},
+        {"wait":400},
+        {"name":"Accent changes each selected fill and the three pill borders and inks","probe":"selectionPaint().length===4 && selectionPaint().every(([fill,border,ink],i)=>fill!==originalPaint[i][0] && fill===selectionPaint()[0][0] && (i===3 || border==='rgb(0, 119, 0)' && ink===border))","expect":true},
+        {"probe":"getComputedStyle(document.querySelector('.fpop__use:hover')).backgroundColor==='rgb(0, 255, 255)'","expect":true},
+        {"snap":"accent"},
+        {"key":"Escape"},
+        {"wait":400},
+        {"click":"#appearance-open"},
+        {"wait":450},
+        {"click":"#theme-reset"},
+        {"wait":400},
+        {"name":"Reset restores all three pills and the mounted Filter row","probe":"selectionPaint().length===4 && !document.documentElement.style.getPropertyValue('--option-fill') && JSON.stringify(selectionPaint())===JSON.stringify(originalPaint) && document.querySelector('#theme-reset').disabled","expect":true}
+      ]
+    },
+    {
+      "id": "colors-selection",
+      "kind": "picture",
+      "source": "demo",
+      "size": "max",
+      "looks": [
+        {
+          "theme": "lilac",
+          "skin": "press"
+        }
+      ],
+      "settings": {
+        "theme": "custom-00000000-0000-4000-8000-000000000001",
+        "afterUpdateShow": "off",
+        "appearanceMotion": false,
+        "backgroundMotion": "off",
+        "menuMode": "click",
+        "reduceMotion": true
+      },
+      "storage": {
+        "deets.replay.lastRun": "4102444800000",
+        "deets.customThemes": "[{\"id\":\"custom-00000000-0000-4000-8000-000000000001\",\"name\":\"Sort test 1\",\"skin\":\"press\",\"base\":\"lilac\",\"edits\":{\"surface-hover\":\"#00FFFF\"}},{\"id\":\"custom-00000000-0000-4000-8000-000000000002\",\"name\":\"Sort test 2\",\"skin\":\"press\",\"base\":\"lilac\",\"edits\":{\"surface-hover\":\"#00FFFF\",\"accent\":\"#007700\"}}]"
+      },
+      "steps": [
+        {
+          "wait": "html:not([data-boot])"
+        },
+        {
+          "click": "[data-mounted=library] [data-pop=sort]"
+        },
+        {
+          "wait": ".lib-pop__opt.is-active"
+        },
+        {
+          "hover": ".lib-pop__opt:not(.is-active)"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "name": "Hover leaves both selected fills at the release tint",
+          "probe": "(()=>{const s=getComputedStyle(document.documentElement),v=k=>s.getPropertyValue('--'+k).trim(),bg=q=>getComputedStyle(document.querySelector(q)).backgroundColor;return document.documentElement.dataset.customTheme==='custom-00000000-0000-4000-8000-000000000001' && v('option-fill')===v('default-surface-hover') && bg('.lib-pop__opt.is-active')===bg('.lib-pop__dir.is-active') && bg('.lib-pop__opt.is-active')!=='rgb(0, 255, 255)' && bg('.lib-pop__opt:hover')==='rgb(0, 255, 255)'})()",
+          "expect": true
+        },
+        {
+          "snap": "hover"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "eval": "window.__store.set('theme','custom-00000000-0000-4000-8000-000000000002')"
+        },
+        {
+          "wait": 1600
+        },
+        {
+          "click": "[data-mounted=library] [data-pop=sort]"
+        },
+        {
+          "wait": ".lib-pop__opt.is-active"
+        },
+        {
+          "hover": ".lib-pop__opt:not(.is-active)"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "name": "Accent changes both selected fills independently of Hover",
+          "probe": "(()=>{const s=getComputedStyle(document.documentElement),v=k=>s.getPropertyValue('--'+k).trim(),bg=q=>getComputedStyle(document.querySelector(q)).backgroundColor;return document.documentElement.dataset.customTheme==='custom-00000000-0000-4000-8000-000000000002' && v('option-fill')===v('picked') && bg('.lib-pop__opt.is-active')===bg('.lib-pop__dir.is-active') && bg('.lib-pop__opt.is-active')!=='rgb(0, 255, 255)' && bg('.lib-pop__opt:hover')==='rgb(0, 255, 255)'})()",
+          "expect": true
+        },
+        {
+          "snap": "accent"
+        }
+      ]
+    },
+    {
+      "id": "colors-library",
+      "kind": "picture",
+      "source": "demo",
+      "size": "max",
+      "settings": {
+        "afterUpdateShow": "off", "appearanceMotion": false, "backgroundMotion": "off",
+        "happySky": "night", "menuMode": "click", "reduceMotion": true
+      },
+      "storage": { "deets.replay.lastRun": "4102444800000" },
+      "steps": [
+        { "wait": "html:not([data-boot])" },
+        { "wait": "[data-mounted=library] .lib-row[data-idx]" },
+        { "hover": "[data-mounted=library] .lib-row[data-idx]" },
+        { "wait": 350 },
+        { "read": "hover" },
+        { "click": "[data-mounted=library] [data-pop=sort]" },
+        { "wait": ".lib-pop__opt[data-sort-key]" },
+        { "wait": 400 },
+        { "read": "sort" },
+        { "key": "Escape" },
+        { "wait": 350 },
+        { "rightclick": "[data-mounted=library] .lib-row[data-idx]" },
+        { "wait": ".ctx-menu__item" },
+        { "wait": 450 },
+        { "read": "context" },
+        { "key": "Escape" },
+        { "wait": 350 },
+        {"click":"[data-mounted=library] [data-pop=filter]"},
+        {"click":"[data-mounted=library] [data-pop=search]"},
+        {"wait":300},
+        {"type":"a"},
+        {"wait":"[data-mounted=library] [data-pop=search].is-active"},
+        {"click":"[data-mounted=library] [data-pop=search]"},
+        {"eval":"import('/src/filters.ts').then(async m=>{await m.filtersReady(); for(const id of ['a','e']) m.filterRows().push({rule:{id,name:'Titles with '+id,if:{fact:'title',has:id},sources:['library'],order:{by:'hand',dir:'asc'}},playlistId:null,refresh:null,keep:[],never:[],version:1,madeAt:null})})"},
+        {"click":"[data-mounted=library] [data-pop=rule]"},
+        {"wait":350},
+        {"click":".fpop__use[data-id=a]"},
+        {"wait":".fpop__row.is-on .fpop__use"},
+        {"hover":".fpop__use[data-id=e]"},
+        {"key":"Tab"},
+        {"eval":"document.querySelector('.fpop__row.is-on .fpop__use').focus()"},
+        {"wait":450},
+        {"name":"Filter row has keyboard focus and all three pills are active","probe":"document.activeElement.matches('.fpop__row.is-on .fpop__use:focus-visible') && document.querySelectorAll('[data-mounted=library] .lib-pill.is-active').length===3","expect":true},
+        {"read":"filter"},
+        {"key":"Escape"},
+        {"wait":350},
+        {"key":"Tab"},
+        {"eval":"document.querySelector('[data-mounted=library] [data-pop=filter]').focus()"},
+        {"wait":350},
+        {"name":"Favorites only has keyboard focus","probe":"document.activeElement.matches('.lib-pill.is-active:focus-visible')","expect":true},
+        {"read":"pills"}
+      ]
+    },
+    {
+      "id": "colors-mini",
+      "kind": "picture",
+      "source": "demo",
+      "size": "mini",
+      "settings": {
+        "afterUpdateShow": "off",
+        "appearanceMotion": false,
+        "backgroundMotion": "off",
+        "happySky": "night",
+        "menuMode": "click",
+        "reduceMotion": true
+      },
+      "steps": [
+        {
+          "wait": "html:not([data-boot])"
+        },
+        {
+          "wait": 1250
+        },
+        {
+          "read": "mini"
+        }
+      ]
+    },
+    {
+      "id": "colors-player",
+      "kind": "picture",
+      "source": "demo",
+      "size": "player",
+      "settings": {
+        "afterUpdateShow": "off",
+        "appearanceMotion": false,
+        "backgroundMotion": "off",
+        "happySky": "night",
+        "menuMode": "click",
+        "reduceMotion": true
+      },
+      "steps": [
+        {
+          "wait": "html:not([data-boot])"
+        },
+        {
+          "wait": 1250
+        },
+        {
+          "read": "player"
+        }
+      ]
+    },
+    {
+      "id": "colors-midi",
+      "kind": "picture",
+      "source": "demo",
+      "size": "midi",
+      "settings": {
+        "afterUpdateShow": "off",
+        "appearanceMotion": false,
+        "backgroundMotion": "off",
+        "happySky": "night",
+        "menuMode": "click",
+        "reduceMotion": true
+      },
+      "steps": [
+        {
+          "wait": "html:not([data-boot])"
+        },
+        {
+          "wait": 1250
+        },
+        {
+          "read": "midi"
+        }
+      ]
+    },
+    {
+      "id": "colors-max",
+      "kind": "picture",
+      "source": "demo",
+      "size": "max",
+      "storage": { "deets.replay.lastRun": "4102444800000" },
+      "settings": {
+        "afterUpdateShow": "off",
+        "appearanceMotion": false,
+        "backgroundMotion": "off",
+        "happySky": "night",
+        "menuMode": "click",
+        "reduceMotion": true
+      },
+      "steps": [
+        {
+          "wait": "html:not([data-boot])"
+        },
+        {
+          "wait": 1250
+        },
+        {
+          "read": "max"
+        },
+        {
+          "click": "#sound-btn"
+        },
+        {
+          "wait": "#sound-panel:not([hidden])"
+        },
+        {
+          "wait": 700
+        },
+        {
+          "read": "eq"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "click": ".grow-zone[data-player-side=\"right\"]:not([hidden])"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "wait": "[data-np-rows]"
+        },
+        {
+          "read": "full"
+        }
+      ]
+    }
+  ]
+}

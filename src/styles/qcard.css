@@ -21,7 +21,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2);
-  background: var(--surface-hover);
+  background: var(--control-square);
   border-radius: var(--radius-control);
 }
 .qnow--idle { opacity: var(--qcard-idle-dim); }
@@ -34,7 +34,7 @@
   border-radius: var(--radius-control);
   object-fit: cover;
   display: block;
-  background: var(--surface);
+  background: var(--default-surface);
 }
 .qnow__art--empty { display: grid; place-items: center; color: var(--subtext); }
 .qnow__text { min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
@@ -93,7 +93,7 @@
 .qrow--station .qrow__art { border-radius: 50%; }
 .qrow:focus-visible,
 .qrow.is-context,
-.qnow.is-context { outline: var(--focus-ring-w) solid var(--title); outline-offset: calc(-1 * var(--focus-ring-off)); }
+.qnow.is-context { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: calc(-1 * var(--focus-ring-off)); }
 /* The dragged row and the insertion line are shared with playlists: styles.css §Row drag. */
 .qrow__art {
   flex: 0 0 auto;
@@ -102,7 +102,7 @@
   border-radius: var(--lib-row-art-radius);
   object-fit: cover;
   display: block;
-  background: var(--surface);
+  background: var(--default-surface);
 }
 .qrow__art--empty { display: grid; place-items: center; color: var(--subtext); font-size: var(--fs-subtext); }
 .qrow__text { min-width: 0; display: flex; flex-direction: column; }

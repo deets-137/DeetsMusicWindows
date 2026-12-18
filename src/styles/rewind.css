@@ -4,8 +4,8 @@
 
 /* The i in the header and its note at the top of the body: the Rewind panel's (rewind-top.css
    .rewind-top__info, .rewind-top__fold), his ask 2026-10-23. */
-.rewind__info[aria-expanded="true"] { border-color: var(--title); background: var(--picked); }
-.rewind__info:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.rewind__info[aria-expanded="true"] { border-color: var(--accent); background: var(--picked); }
+.rewind__info:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .rewind__about {
   flex: 0 0 auto;
   padding: var(--space-2);

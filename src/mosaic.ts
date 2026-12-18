@@ -214,7 +214,7 @@ function draw(key: string, job: Job): void {
   }
   pending.set(id, done);
   // The canvas ground: the same role the ♪ placeholder sits on.
-  const bg = getComputedStyle(document.documentElement).getPropertyValue("--surface-hover").trim();
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--art-placeholder").trim();
   worker.postMessage({ id, urls: job.urls, seed: job.seed, size: job.px, bg });
 }
 

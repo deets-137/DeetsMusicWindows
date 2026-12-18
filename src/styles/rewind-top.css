@@ -12,12 +12,12 @@
 .rewind-top__btn {
   width: var(--rewind-top-btn-size); height: var(--rewind-top-btn-size);
   padding: 0; border: none; background: none;
-  color: var(--subtext); cursor: pointer;
+  color: var(--muted-icon); cursor: pointer;
   display: grid; place-items: center;
   transition: color var(--dur-fast) var(--ease-ui);
 }
-.rewind-top__btn:hover, .rewind-top__btn[aria-expanded="true"] { color: var(--title); }
-.rewind-top__btn:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.rewind-top__btn:hover, .rewind-top__btn[aria-expanded="true"] { color: var(--accent); }
+.rewind-top__btn:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .rewind-top__btn svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .rewind-top__sand { fill: currentColor; stroke: none; }
 /* The flip (his ask, 2026-10-19): rewind-btn.ts adds a half turn on --rewind-top-angle at each
@@ -34,6 +34,7 @@
   display: flex; flex-direction: column; align-items: stretch;
   gap: var(--space-2);
   padding: var(--rewind-top-panel-pad);
+  color-scheme: var(--menu-scheme, inherit);
   background: var(--menu-surface);
   -webkit-backdrop-filter: var(--menu-backdrop);
   backdrop-filter: var(--menu-backdrop);
@@ -51,8 +52,8 @@
 /* The title row and its i, and the fold under it: the web panel's (.web__head, .web__info,
    .web__fold), his ask 2026-10-23. */
 .rewind-top__headrow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.rewind-top__info[aria-expanded="true"] { border-color: var(--title); background: var(--picked); }
-.rewind-top__info:focus-visible { outline: var(--focus-ring-w) solid var(--title); outline-offset: var(--focus-ring-off); }
+.rewind-top__info[aria-expanded="true"] { border-color: var(--accent); background: var(--picked); }
+.rewind-top__info:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ink); outline-offset: var(--focus-ring-off); }
 .rewind-top__fold {
   flex: 0 0 auto;
   padding: var(--space-2);

@@ -2,7 +2,7 @@
 status: foundation
 desk_test: none
 sources: [src/skin-settings.ts, src/skin.ts, src/main.ts, src/library-card.ts, src/styles.css, src/hint.ts]
-updated: 2026-10-14
+updated: 2026-12-17
 ---
 # DeetsMusic — UI Architecture
 
@@ -25,6 +25,12 @@ Styling is split into three orthogonal layers. Each lives in its own file under
 
 Both are set on `<html>`: `<html data-theme="lilac" data-skin="press">`.
 Theme and skin are **independent** — any theme works with any skin.
+
+A [custom theme](../features/APPEARANCE.md) remembers its starting skin.
+Selecting the theme restores that skin. Later skin picks keep the edited roles.
+The root retains the built-in palette in `data-theme`. Read `shownTheme()`
+for the selected ID. The selected Base skin block binds its original palette
+and material locally. The Theme block previews the draft.
 
 ### Why palette is separate from theme
 Palette names a color once (`--paint-lemon-chrome: #F6C700`). Themes map *roles*

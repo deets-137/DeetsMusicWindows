@@ -9,18 +9,25 @@
       "id": "read-max-a",
       "kind": "picture",
       "source": "demo",
+      "settings": { "afterUpdateShow": "off", "appearanceMotion": false, "backgroundMotion": "off", "happySky": "night" },
       "size": "max",
       "about": "Max at its defaults: Home, Library, Playlists, Search, Now Playing, Queue.",
-      "steps": [{ "wait": 800 }, { "read": "cards" }]
+      "steps": [
+        { "wait": "html:not([data-boot])" },
+        { "wait": 800 },
+        { "eval": "(async()=>{const pending=()=>[...document.querySelectorAll('.lib-row__art[data-mosaic]')].some(el=>{const r=el.getBoundingClientRect(),p=el.closest('.panel')?.getBoundingClientRect();return r.width && p && r.top<p.bottom && r.bottom>p.top});for(let i=0;i<50 && pending();i++) await new Promise(r=>setTimeout(r,100));if(pending())throw Error('Visible playlist cover still pending')})()" },
+        { "read": "cards" }
+      ]
     },
     {
       "id": "read-max-b",
       "kind": "picture",
       "source": "demo",
+      "settings": { "afterUpdateShow": "off", "appearanceMotion": false, "backgroundMotion": "off", "happySky": "night" },
       "size": "max",
       "about": "Max with History, Radio, Rewind and Library.",
       "storage": { "deets.layout.max": "{\"left\":\"history\",\"right\":\"radio\",\"c\":\"rewind\",\"d\":\"library\"}" },
-      "steps": [{ "wait": 800 }, { "read": "cards" }]
+      "steps": [{ "wait": "html:not([data-boot])" },{ "wait": 800 }, { "read": "cards" }]
     },
     {
       "id": "read-max-c",
@@ -28,9 +35,9 @@
       "source": "demo",
       "size": "max",
       "about": "Max, two columns: Diary and Rulez.",
-      "settings": { "maxCards": "2cols" },
+      "settings": { "afterUpdateShow": "off", "appearanceMotion": false, "backgroundMotion": "off", "happySky": "night", "maxCards": "2cols" },
       "storage": { "deets.layout.max2": "{\"left\":\"diary\",\"right\":\"rulez\"}" },
-      "steps": [{ "wait": 800 }, { "read": "cards" }]
+      "steps": [{ "wait": "html:not([data-boot])" },{ "wait": 800 }, { "read": "cards" }]
     },
     {
       "id": "read-settings",
@@ -38,9 +45,9 @@
       "source": "demo",
       "size": "max",
       "about": "The Settings card, every section open, read page by page down the whole list.",
-      "settings": { "maxCards": "1" },
-      "storage": { "deets.layout.max1": "{\"left\":\"settings\"}" },
-      "steps": [
+      "settings": { "afterUpdateShow": "off", "appearanceMotion": false, "backgroundMotion": "off", "happySky": "night", "maxCards": "1" },
+      "storage": { "deets.layout.max1": "{\"left\":\"settings\"}", "deets.replay.lastRun": "4102444800000" },
+      "steps": [{ "wait": "html:not([data-boot])" },
         { "wait": 600 },
         { "eval": "(async () => { for (let i = 0; i < 80; i++) { const b = document.querySelector('[data-mounted=settings] .set__fold[data-fold][aria-expanded=false]'); if (!b) break; b.click(); await new Promise((r) => setTimeout(r, 40)); } })()" },
         { "wait": 900 },
@@ -51,33 +58,37 @@
       "id": "read-compass",
       "kind": "picture",
       "source": "demo",
+      "settings": { "afterUpdateShow": "off", "appearanceMotion": false, "backgroundMotion": "off", "happySky": "night" },
       "size": "midi",
       "about": "The Compass bar with answers.",
-      "steps": [{ "key": "Ctrl+Space" }, { "wait": ".compass__input" }, { "type": "glass", "delay": 30 }, { "wait": 700 }, { "read": "compass" }]
+      "steps": [{ "wait": "html:not([data-boot])" },{ "key": "Ctrl+Space" }, { "wait": ".compass__input" }, { "type": "glass", "delay": 30 }, { "wait": 700 }, { "read": "compass" }]
     },
     {
       "id": "read-quick",
       "kind": "picture",
       "source": "demo",
+      "settings": { "afterUpdateShow": "off", "appearanceMotion": false, "backgroundMotion": "off", "happySky": "night" },
       "size": "midi",
       "about": "The cog's quick panel.",
-      "steps": [{ "click": "#cog-open" }, { "wait": 800 }, { "read": "quick" }]
+      "steps": [{ "wait": "html:not([data-boot])" },{ "click": "#cog-open" }, { "wait": 800 }, { "read": "quick" }]
     },
     {
       "id": "read-toasts",
       "kind": "picture",
       "source": "demo",
+      "settings": { "afterUpdateShow": "off", "appearanceMotion": false, "backgroundMotion": "off", "happySky": "night" },
       "size": "midi",
       "about": "One toast of each kind (__toast.demo()).",
-      "steps": [{ "eval": "__toast.demo()" }, { "wait": 900 }, { "read": "toasts" }]
+      "steps": [{ "wait": "html:not([data-boot])" },{ "eval": "__toast.demo()" }, { "wait": 900 }, { "read": "toasts" }]
     },
     {
       "id": "read-hint",
       "kind": "picture",
       "source": "demo",
+      "settings": { "afterUpdateShow": "off", "appearanceMotion": false, "backgroundMotion": "off", "happySky": "night" },
       "size": "midi",
       "about": "A hover hint (the cog's).",
-      "steps": [{ "hover": "#cog-open" }, { "wait": 1600 }, { "read": "hint" }]
+      "steps": [{ "wait": "html:not([data-boot])" }, { "hover": "#cog-open" }, { "wait": ".hint.is-on" }, { "wait": 350 }, { "read": "hint" }]
     }
   ]
 }

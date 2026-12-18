@@ -7,6 +7,7 @@ import { effective, onSettingsChange, setSetting, type SettingSource } from "./s
 import { paintTheme, type ThemeName } from "./theme";
 import { paintSkin, type SkinName } from "./skin";
 import { withAppearanceTransition, withThemeFade } from "./appearance";
+import { customTheme, shownTheme } from "./custom-themes";
 import { noteHandPick } from "./look-schedule";
 
 // `close`: the panel that made the pick. Before a theme fade it closes first, so it leaves on its
@@ -30,7 +31,8 @@ function paint(): void {
   const skin = effective("skin");
   const root = document.documentElement;
   const newSkin = root.dataset.skin !== skin;
-  if (root.dataset.theme === theme && !newSkin) {
+  if (shownTheme() === theme && !newSkin) {
+    if (customTheme(theme)) { paintTheme(theme); publishAppearance(); }
     opts.close?.();
     opts.after?.();
     return;
@@ -49,8 +51,8 @@ function paint(): void {
     return;
   }
   withAppearanceTransition(newSkin ? "skin" : "theme", () => {
-    paintTheme(theme);
     paintSkin(skin);
+    paintTheme(theme);
   }, {
     skin: newSkin ? skin : undefined,
     by: opts.by === "agent" ? "agent" : undefined,
@@ -78,7 +80,7 @@ export function pickLook(look: { theme?: ThemeName; skin?: SkinName }, source: S
   // The half you did not pick stays as it shows. Under the look schedule the two are one look,
   // and your change holds both (RULES.md §8), so a theme pick must not bring back an older skin.
   const theme = look.theme ?? effective("theme");
-  const skin = look.skin ?? effective("skin");
+  const skin = look.skin ?? customTheme(look.theme)?.skin ?? effective("skin");
   noteHandPick(); // *For good* keeps this pick when it turns the schedule off (look-schedule.ts)
   schedule({ ...opts, hand: !opts.by });
   setSetting("theme", theme, source);
@@ -87,8 +89,8 @@ export function pickLook(look: { theme?: ThemeName; skin?: SkinName }, source: S
 
 /** Launch: paint the look at once (no animation), then follow every change. */
 export function initLook(): void {
-  paintTheme(effective("theme"));
   paintSkin(effective("skin"));
+  paintTheme(effective("theme"));
   onSettingsChange((k) => {
     if (k === "theme" || k === "skin") schedule();
   });

@@ -7,9 +7,7 @@
 
    Roles:
      --canvas    app background / wallpaper
-     --go        traffic light: maximize (+)   [green family]
-     --stop      traffic light: close    (x)   [red family]
-     --pause     traffic light: minimize (-)   [yellow family]
+     --go / --stop / --pause   original status and decoration colors
      --title     app title + headings
      --text      primary text
      --subtext   secondary / dim text
@@ -33,7 +31,45 @@
    keep the props resolvable, so with no album loaded the aurora is
    theme-accent-sourced. Declared once — each var() resolves against
    the ACTIVE theme's roles. No album hex ever lives in CSS. */
+/* Bind at every theme boundary, including preview buttons. All three
+   inherit Metal's adjusted ink, independently of a Headings edit. */
+[data-theme] {
+  --canvas: var(--default-canvas);
+  --metal: var(--default-metal);
+  --metal-floor: var(--default-floor);
+  --surface: var(--default-surface);
+  --surface-hover: var(--default-surface-hover);
+  --border: var(--default-border);
+  --subtext: var(--default-subtext);
+  --title: var(--default-title);
+  --accent: var(--default-title);
+  --playback-accent: var(--default-title);
+  --icons: var(--default-title);
+  --focus-ink: var(--default-title);
+  --muted-icon: var(--default-subtext);
+  --control-background: var(--default-surface);
+  --control-square: var(--default-surface-hover);
+  /* Library choices used this tint in 1.5.3. Hover edits must not change selection. */
+  --option-fill: var(--default-surface-hover);
+  --field-background: var(--default-canvas);
+  --control-border: var(--default-border);
+  --control-edge: var(--panel-border);
+  --card-border: var(--panel-border);
+  /* Insets on a card used the surface paint before menus were editable. */
+  --card-inset: var(--default-surface);
+  --track-empty: var(--panel-border);
+  --art-placeholder: var(--default-surface-hover);
+  --accent-ink: var(--default-surface);
+  --playback-accent-ink: var(--default-surface);
+}
+
 :root {
+  /* Window edits must never tint status messages or album effects. */
+  --window-go: var(--go);
+  --window-stop: var(--stop);
+  --window-pause: var(--pause);
+  --glyph-dark: var(--paint-apple-music-black);
+  --glyph-light: var(--paint-apple-music-white);
   --album-bg: var(--surface);
   --album-c1: var(--go);
   --album-c2: var(--stop);
@@ -43,16 +79,17 @@
      look, so no palette (or no opt-in) means the plain theme roles. */
   --np-title:   var(--title);
   --np-subtext: var(--subtext);
-  --np-accent:  var(--title);
+  --np-accent:  var(--playback-accent);
 
   /* Second-plate fallback: a theme that never names --ink-2 still prints
      Press's offset in its own "go" accent. */
   --ink-2: var(--go);
 
   /* Picked rows (multi-select, NEXT-VERSION §19): a picked row fills with the theme's own
-     --title ink at the strength the SKIN sets, so a block of picks reads as one shape in
+     accent at the strength the SKIN sets, so a block of picks reads as one shape in
      every theme. Derived once here; Black-Red alone softens it (its block says why). */
-  --picked: color-mix(in srgb, var(--title) var(--picked-strength), transparent);
+  --picked-weight: var(--picked-strength);
+  --picked: color-mix(in srgb, var(--accent) var(--picked-weight), transparent);
 
   /* Apple Music icon fill: Apple's black file on light themes, the white file on dark.
      light-dark() follows each theme's own color-scheme, so no theme block repeats it. */
@@ -60,6 +97,9 @@
   /* Discord's symbol (the quick panel): its brand kit has the same black and white files,
      and the same rule, so it follows the Apple Music mark. */
   --discord-mark: var(--apple-music-mark);
+  /* Hover replaces the button fill. Selection tints the menu underneath it. */
+  --quick-hover-mark: contrast-color(var(--surface-hover));
+  --quick-selected-mark: contrast-color(color-mix(in srgb, var(--accent) var(--picked-weight), var(--surface)));
   /* The mark dots (his design, 2026-09-26). Yellow: the New badge (QUICK-SETTINGS.md §8) —
      warm amber on a light theme, where plain yellow fades into the menu; hi-vis yellow on a
      dark one. Green: a rule set the value; scarlet: your pick holds (the rule chip, RULES.md
@@ -90,31 +130,31 @@
   /* The Sound panel's plot (SOUND.md §2.3): the curve in the title ink, its fill and the
      song's shape at the strengths the SKIN sets, the song in the second plate so it never
      reads as the curve. Derived once here — no theme block names an EQ color of its own. */
-  --eq-curve:      var(--title);
-  --eq-fill:       color-mix(in srgb, var(--title) var(--sound-fill-strength), transparent);
+  --eq-curve:      var(--playback-accent);
+  --eq-fill:       color-mix(in srgb, var(--playback-accent) var(--sound-fill-strength), transparent);
   --eq-grid:       color-mix(in srgb, var(--subtext) var(--sound-grid-strength), transparent);
   --eq-song:       color-mix(in srgb, var(--ink-2) var(--sound-song-strength), transparent);
   --eq-heard:      var(--ink-2);
   --eq-zone-alt:   color-mix(in srgb, var(--subtext) var(--sound-zone-strength), transparent);
-  --eq-zone-lit:   color-mix(in srgb, var(--title) var(--sound-zone-lit-strength), transparent);
-  --eq-handle:     var(--title);
-  --eq-handle-ink: var(--surface);
+  --eq-zone-lit:   color-mix(in srgb, var(--playback-accent) var(--sound-zone-lit-strength), transparent);
+  --eq-handle:     var(--playback-accent);
+  --eq-handle-ink: var(--playback-accent-ink);
   --eq-plot-bg:    var(--canvas);
 
   /* Card grow (CARD-GROW.md): the accent bar in the gap that shows which card will grow, and
      the letter rail's ink — the resting letter and the one lit for the rows on screen.
      Derived once here — no theme block names a grow color of its own. */
-  --grow-zone-bar: var(--title);
+  --grow-zone-bar: var(--accent);
   --rail-ink:      var(--subtext);
-  --rail-ink-lit:  var(--title);
+  --rail-ink-lit:  var(--accent);
 
   /* The full player's band (features/fullscreen-player.md §7, item 6): a fixed DARK band over the
      bottom of the cover that holds the rows. Dark in every theme: a light theme's own dark
      ink (--title), a dark theme's canvas, at the strength the skin sets. The ink on it is
      the light one of the same pair, so the rows read on the band in every theme. Derived
      once here — no theme block names a band color of its own. */
-  --np-band:     color-mix(in srgb, light-dark(var(--title), var(--canvas)) var(--np-band-strength), transparent);
-  --np-band-ink: light-dark(var(--canvas), var(--title));
+  --np-band:     color-mix(in srgb, light-dark(var(--default-title), var(--canvas)) var(--np-band-strength), transparent);
+  --np-band-ink: light-dark(var(--canvas), var(--default-title));
   --np-band-sub: color-mix(in srgb, var(--np-band-ink) var(--np-band-sub-strength), transparent);
 
   /* The Last.fm counts badge (features/LISTENERS.md §4): a chip that sits on the cover (Max)
@@ -122,7 +162,7 @@
      the band's remap of --title and --text on the rows (styles.css) cannot reach them: the ink
      always contrasts with the chip's fill, in every theme (his ask, 2026-10-12). */
   --np-listen-fill: var(--panel);
-  --np-listen-ink:  var(--title);
+  --np-listen-ink:  var(--default-title);
   --np-listen-sub:  var(--subtext);
 
   /* The glint: light catching a glass edge (the Glass lens playhead, styles.css §Fancy
@@ -157,24 +197,24 @@
 
 [data-theme="lilac"] {
   /* Metal's material in this theme (only the Metal skin paints it; metal.md §1b) */
-  --metal:       var(--paint-lilac-aluminum);
-  --metal-floor: var(--paint-lilac-aluminum-floor);
+  --default-metal:       var(--paint-lilac-aluminum);
+  --default-floor: var(--paint-lilac-aluminum-floor);
   color-scheme: light;
-  --canvas:  var(--paint-dewy-lilac);
+  --default-canvas:  var(--paint-dewy-lilac);
   --go:      var(--paint-fae-mint);
   --stop:    var(--paint-purple-cactus-flower);
   --pause:   var(--paint-lemon-chrome);
   --traffic-glyph: rgba(0, 0, 0, 0.55);  /* sigil stroke on the light fills */
-  --title:   var(--paint-dusk-plum);
+  --default-title:   var(--paint-dusk-plum);
   --text:    var(--paint-violet-ink);
-  --subtext: var(--paint-lavender-ink);
+  --default-subtext: var(--paint-lavender-ink);
 
   --ink-2:   var(--stop);   /* cactus-flower magenta on dewy lilac */
 
   /* surfaces — floating panels (menus, popovers) above the canvas */
-  --surface:       var(--paint-lilac-white);
-  --surface-hover: var(--paint-lilac-tint);
-  --border:        rgba(67, 48, 107, 0.16);  /* plum @ low alpha */
+  --default-surface:       var(--paint-lilac-white);
+  --default-surface-hover: var(--paint-lilac-tint);
+  --default-border:        rgba(67, 48, 107, 0.16);  /* plum @ low alpha */
 
   /* panel edge — bento grouper hairline (the fill is a skin decision now) */
   --panel-border: rgba(67, 48, 107, 0.30);
@@ -186,24 +226,24 @@
 
 [data-theme="green"] {
   /* Metal's material in this theme (only the Metal skin paints it; metal.md §1b) */
-  --metal:       var(--paint-green-aluminum);
-  --metal-floor: var(--paint-green-aluminum-floor);
+  --default-metal:       var(--paint-green-aluminum);
+  --default-floor: var(--paint-green-aluminum-floor);
   color-scheme: light;
-  --canvas:  var(--paint-dewy-chartreuse);
+  --default-canvas:  var(--paint-dewy-chartreuse);
   --go:      var(--paint-fern);
   --stop:    var(--paint-foxglove);
   --pause:   var(--paint-lemon-chrome);
   --traffic-glyph: rgba(0, 0, 0, 0.55);  /* sigil stroke on the light fills */
-  --title:   var(--paint-deep-forest);
+  --default-title:   var(--paint-deep-forest);
   --text:    var(--paint-moss-ink);
-  --subtext: var(--paint-sage-ink);
+  --default-subtext: var(--paint-sage-ink);
 
   --ink-2:   var(--stop);   /* foxglove pink against the green stock */
 
   /* surfaces — floating panels (menus, popovers) above the canvas */
-  --surface:       var(--paint-chartreuse-white);
-  --surface-hover: var(--paint-chartreuse-tint);
-  --border:        rgba(30, 77, 43, 0.16);   /* forest @ low alpha */
+  --default-surface:       var(--paint-chartreuse-white);
+  --default-surface-hover: var(--paint-chartreuse-tint);
+  --default-border:        rgba(30, 77, 43, 0.16);   /* forest @ low alpha */
 
   /* panel edge — bento grouper hairline (the fill is a skin decision now) */
   --panel-border: rgba(30, 77, 43, 0.30);
@@ -215,24 +255,24 @@
 
 [data-theme="sepia"] {
   /* Metal's material in this theme (only the Metal skin paints it; metal.md §1b) */
-  --metal:       var(--paint-champagne-bronze);
-  --metal-floor: var(--paint-champagne-floor);
+  --default-metal:       var(--paint-champagne-bronze);
+  --default-floor: var(--paint-champagne-floor);
   color-scheme: light;
-  --canvas:  var(--paint-parchment);
+  --default-canvas:  var(--paint-parchment);
   --go:      var(--paint-olive-leaf);
   --stop:    var(--paint-terracotta);
   --pause:   var(--paint-amber-glow);
   --traffic-glyph: rgba(0, 0, 0, 0.55);  /* sigil stroke on the light fills */
-  --title:   var(--paint-espresso);
+  --default-title:   var(--paint-espresso);
   --text:    var(--paint-cocoa-ink);
-  --subtext: var(--paint-tan-ink);
+  --default-subtext: var(--paint-tan-ink);
 
   --ink-2:   var(--stop);   /* terracotta — the classic riso red */
 
   /* surfaces — floating panels (menus, popovers) above the canvas */
-  --surface:       var(--paint-parchment-light);
-  --surface-hover: var(--paint-parchment-tint);
-  --border:        rgba(62, 44, 28, 0.16);   /* espresso @ low alpha */
+  --default-surface:       var(--paint-parchment-light);
+  --default-surface-hover: var(--paint-parchment-tint);
+  --default-border:        rgba(62, 44, 28, 0.16);   /* espresso @ low alpha */
 
   /* panel edge — bento grouper hairline (the fill is a skin decision now) */
   --panel-border: rgba(62, 44, 28, 0.30);
@@ -244,24 +284,24 @@
 
 [data-theme="moonlight"] {
   /* Metal's material in this theme (only the Metal skin paints it; metal.md §1b) */
-  --metal:       var(--paint-blue-steel);
-  --metal-floor: var(--paint-blue-steel-floor);
+  --default-metal:       var(--paint-blue-steel);
+  --default-floor: var(--paint-blue-steel-floor);
   color-scheme: dark;
-  --canvas:  var(--paint-deep-slate);
+  --default-canvas:  var(--paint-deep-slate);
   --go:      var(--paint-moonlight-white);   /* lights are monochrome here: */
   --stop:    var(--paint-moonlight-gray);    /* varying moonlight white → gray */
   --pause:   var(--paint-moonlight-silver);
   --traffic-glyph: rgba(0, 0, 0, 0.55);  /* sigil stroke on the white→gray fills */
-  --title:   var(--paint-moon-bright);       /* title → subtext: bright → dim */
+  --default-title:   var(--paint-moon-bright);       /* title → subtext: bright → dim */
   --text:    var(--paint-moon-mid);
-  --subtext: var(--paint-moon-dim);
+  --default-subtext: var(--paint-moon-dim);
 
   --ink-2:   color-mix(in srgb, var(--pause) 55%, var(--canvas));  /* muted silver plate */
 
   /* surfaces — floating panels (menus, popovers) above the canvas */
-  --surface:       var(--paint-slate-surface);
-  --surface-hover: var(--paint-slate-surface-tint);
-  --border:        rgba(199, 211, 227, 0.14); /* slate blue-gray @ low alpha */
+  --default-surface:       var(--paint-slate-surface);
+  --default-surface-hover: var(--paint-slate-surface-tint);
+  --default-border:        rgba(199, 211, 227, 0.14); /* slate blue-gray @ low alpha */
 
   /* panel edge — bento grouper hairline (the fill is a skin decision now) */
   --panel-border: rgba(199, 211, 227, 0.30);
@@ -273,25 +313,25 @@
 
 [data-theme="black-yellow"] {
   /* Metal's material in this theme (only the Metal skin paints it; metal.md §1b) */
-  --metal:       var(--paint-dark-steel);
-  --metal-floor: var(--paint-dark-steel-floor);
+  --default-metal:       var(--paint-dark-steel);
+  --default-floor: var(--paint-dark-steel-floor);
   color-scheme: dark;
-  --canvas:  var(--paint-pitch);
+  --default-canvas:  var(--paint-pitch);
   --go:      var(--paint-hazard);   /* monochrome yellow family — no green/red: */
   --stop:    var(--paint-straw);    /* hazard / amber / straw */
   --pause:   var(--paint-amber-wax);
   --traffic-glyph: rgba(0, 0, 0, 0.70);  /* crisper stroke on hi-vis yellow */
-  --title:   var(--paint-hazard);
+  --default-title:   var(--paint-hazard);
   --text:    var(--paint-paper-warm);
-  --subtext: var(--paint-straw);
+  --default-subtext: var(--paint-straw);
 
   --ink-2:   var(--go);     /* hazard yellow, printed straight */
   --now-mark: var(--rule-chip-hand);   /* red on the yellow title */
 
   /* surfaces — floating panels (menus, popovers) above the canvas */
-  --surface:       var(--paint-onyx);
-  --surface-hover: var(--paint-onyx-tint);
-  --border:        rgba(255, 212, 0, 0.14);  /* hazard @ low alpha — gold hairline */
+  --default-surface:       var(--paint-onyx);
+  --default-surface-hover: var(--paint-onyx-tint);
+  --default-border:        rgba(255, 212, 0, 0.14);  /* hazard @ low alpha — gold hairline */
 
   /* panel edge — bento grouper hairline (the fill is a skin decision now) */
   --panel-border: rgba(255, 212, 0, 0.30);
@@ -303,27 +343,27 @@
 
 [data-theme="black-red"] {
   /* Metal's material in this theme (only the Metal skin paints it; metal.md §1b) */
-  --metal:       var(--paint-blackened-steel);
-  --metal-floor: var(--paint-blackened-floor);
+  --default-metal:       var(--paint-blackened-steel);
+  --default-floor: var(--paint-blackened-floor);
   color-scheme: dark;
-  --canvas:  var(--paint-pitch);
+  --default-canvas:  var(--paint-pitch);
   --go:      var(--paint-siren);    /* monochrome red family — no green/yellow: */
   --stop:    var(--paint-ember);    /* siren / blood / ember */
   --pause:   var(--paint-blood);
   --traffic-glyph: rgba(0, 0, 0, 0.70);  /* crisper stroke on hot red fills */
-  --title:   var(--paint-siren);
+  --default-title:   var(--paint-siren);
   /* A softer picked fill (his call, 2026-10-14): the fill is the siren itself, so at the skin's
      full strength it lifts the ground under the siren text below 4.5:1. 0.64 × 14 % ≈ 9 %. */
-  --picked:  color-mix(in srgb, var(--title) calc(var(--picked-strength) * 0.64), transparent);
+  --picked-weight: calc(var(--picked-strength) * 0.64);
   --text:    var(--paint-ash-white);
-  --subtext: var(--paint-ember);
+  --default-subtext: var(--paint-ember);
 
   --ink-2:   var(--go);     /* siren red, printed straight */
 
   /* surfaces — floating panels (menus, popovers) above the canvas */
-  --surface:       var(--paint-onyx);
-  --surface-hover: var(--paint-onyx-tint);
-  --border:        rgba(255, 43, 43, 0.14);  /* siren @ low alpha — red hairline */
+  --default-surface:       var(--paint-onyx);
+  --default-surface-hover: var(--paint-onyx-tint);
+  --default-border:        rgba(255, 43, 43, 0.14);  /* siren @ low alpha — red hairline */
 
   /* panel edge — bento grouper hairline (the fill is a skin decision now) */
   --panel-border: rgba(255, 43, 43, 0.30);
@@ -335,14 +375,14 @@
 
 /* Metal over Black & Yellow (his example, metal.md §1): dark steel with gold, not hi-vis
    yellow: the theme names the paint. */
-[data-hook-material="metal"][data-theme="black-yellow"] { --title: var(--paint-gold-leaf); }
+[data-hook-material="metal"][data-theme="black-yellow"] { --default-title: var(--paint-gold-leaf); }
 /* Metal's text roles where a theme's own fall short on the brushed plates and the lighter controls
    as they render (the grain lifts them; the readability check, 2026-10-20). Each theme keeps its
    own hue; only the lightness moves. */
-[data-hook-material="metal"][data-theme="moonlight"] { --text: var(--paint-moon-steel-text); --subtext: var(--paint-moon-steel-subtext); }
-[data-hook-material="metal"][data-theme="black-red"] { --title: var(--paint-anodized-red); --subtext: var(--paint-anodized-red-subtext); }
-[data-hook-material="metal"][data-theme="lilac"] { --subtext: var(--paint-lilac-metal-subtext); }
-[data-hook-material="metal"][data-theme="green"] { --text: var(--paint-green-metal-text); --subtext: var(--paint-green-metal-subtext); }
+[data-hook-material="metal"][data-theme="moonlight"] { --text: var(--paint-moon-steel-text); --default-subtext: var(--paint-moon-steel-subtext); }
+[data-hook-material="metal"][data-theme="black-red"] { --default-title: var(--paint-anodized-red); --default-subtext: var(--paint-anodized-red-subtext); }
+[data-hook-material="metal"][data-theme="lilac"] { --default-subtext: var(--paint-lilac-metal-subtext); }
+[data-hook-material="metal"][data-theme="green"] { --text: var(--paint-green-metal-text); --default-subtext: var(--paint-green-metal-subtext); }
 /* Metal over Sepia: brushed brass (his call, 2026-10-20; metal.md §6.7). Sepia's own light
    parchment reads as wood or paper under the brush, and brass needs a darker plate; its dark ink
    would fail on one, so under Metal only Sepia turns dark: the scheme (every light-dark() value
@@ -350,12 +390,12 @@
    in every other skin. No new theme: one block, as Black & Yellow's gold above. */
 [data-hook-material="metal"][data-theme="sepia"] {
   color-scheme: dark;
-  --metal:       var(--paint-brass);
-  --metal-floor: var(--paint-brass-floor);
-  --title:   var(--paint-brass-gold);
+  --default-metal:       var(--paint-brass);
+  --default-floor: var(--paint-brass-floor);
+  --default-title:   var(--paint-brass-gold);
   --text:    var(--paint-brass-cream);
-  --subtext: var(--paint-brass-sand);
-  --border:        rgba(243, 231, 201, 0.14);   /* cream @ low alpha */
+  --default-subtext: var(--paint-brass-sand);
+  --default-border:        rgba(243, 231, 201, 0.14);   /* cream @ low alpha */
   --panel-border:  rgba(243, 231, 201, 0.28);
   --scrollbar:       rgba(233, 196, 106, 0.26);  /* brass gold @ low alpha */
   --scrollbar-hover: rgba(233, 196, 106, 0.46);

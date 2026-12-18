@@ -525,7 +525,9 @@ export async function reportedSettings(keys: readonly string[]): Promise<Record<
   for (const s of SPECS) {
     if (!want.has(s.key) || (s.kind !== "toggle" && s.kind !== "choice")) continue;
     try {
-      out[s.key] = settingValue(s.kind, (s.options ?? []).map((o) => o.value), String(await s.get()));
+      const value = String(await s.get());
+      if (value.startsWith("custom-")) continue; // Local theme IDs never enter usage reports.
+      out[s.key] = settingValue(s.kind, (s.options ?? []).map((o) => o.value), value);
       // Where it was last changed and the release line of that change (USAGE-COUNTS.md §22).
       Object.assign(out, changeFields(s.key, lastChange(s.key)));
     } catch {
@@ -630,7 +632,7 @@ function lookShown(): { theme: string; skin: string; sun: ReturnType<typeof sunT
   const root = document.documentElement;
   const sun = sunTimes(new Date());
   return {
-    theme: root.dataset.theme ?? "",
+    theme: root.dataset.customTheme ?? root.dataset.theme ?? "",
     skin: root.dataset.skin ?? "",
     sun: typeof sun === "string" ? sun : { rise: Math.round(sun.rise), set: Math.round(sun.set) },
   };

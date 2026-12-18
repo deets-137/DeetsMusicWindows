@@ -11,7 +11,7 @@
 // change time never flashes the old look. Keep the two in step.
 
 import { setting, setSetting, ownSetting, onSettingsChange, type Settings } from "./settings-store";
-import type { ThemeName, SkinName } from "./look-ids";
+import type { SkinName } from "./look-ids";
 import { adoptHoldEnd, holdEndsAt, isHeld, onRulesChange, recheck, registerChipText, registerFact, registerHoldEnd, resumeRow } from "./rules";
 import { ZONES, ALIASES } from "./sun-zones";
 
@@ -30,6 +30,8 @@ interface Hold {
   until: number | null;
 }
 
+import { shownTheme, themes } from "./custom-themes";
+
 const HOLD_KEY = "deets.look.hold";
 const PREPAINT_KEY = "deets.look.prepaint";
 const MIN = 60_000;
@@ -40,6 +42,11 @@ export const THEME_OPTIONS = [
   { value: "lilac", label: "Lilac" }, { value: "green", label: "Green" }, { value: "sepia", label: "Sepia" },
   { value: "moonlight", label: "Moonlight" }, { value: "black-yellow", label: "Black & Yellow" }, { value: "black-red", label: "Black & Red" },
 ];
+const originalCount = THEME_OPTIONS.length;
+export function syncThemes(): void {
+  THEME_OPTIONS.splice(originalCount, Infinity, ...themes.map(t => ({ value: t.id, label: t.name })));
+}
+syncThemes();
 export const SKIN_OPTIONS = [
   { value: "press", label: "Press" }, { value: "ocean", label: "Ocean" }, { value: "glass", label: "Glass" }, { value: "cyber", label: "Cyber" },
   { value: "metal", label: "Metal" }, { value: "happy", label: "Happy" },
@@ -263,7 +270,7 @@ export function onScheduleChange(cb: () => void): () => void {
 function keepShownLook(): void {
   if (handPick) return; // *For good*: the pick that turned it off is yours already
   const root = document.documentElement;
-  const theme = root.dataset.theme as ThemeName | undefined;
+  const theme = shownTheme();
   const skin = root.dataset.skin as SkinName | undefined;
   if (theme && theme !== ownSetting("theme")) setSetting("theme", theme, "app");
   if (skin && skin !== ownSetting("skin")) setSetting("skin", skin, "app");

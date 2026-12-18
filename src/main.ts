@@ -10,6 +10,7 @@ import "./fetch-wrap";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { type ThemeName, syncWindowBackground } from "./theme";
 import { initLook, pickLook } from "./look";
+import { showTheme, themes } from "./custom-themes";
 import { type SkinName } from "./skin";
 import { applySurface, currentSurface, fullSurface, initSurface, isNarrowWindow, isPlayerView, onNarrowChange, onSurfaceChange, type MiniView, type SurfaceName } from "./surface";
 import { initStorm } from "./storm";
@@ -319,9 +320,26 @@ window.addEventListener("DOMContentLoaded", () => {
 
   // Theme choices — a hand pick crossfades: the menu leaves on its own exit first, then the
   // colors fade (UX-COVERUPS.md §6c.2). With a cover, the menu closes under it.
-  document.querySelectorAll<HTMLElement>("[data-theme-choice]").forEach((el) => {
-    // A hand pick: your theme (look.ts paints it inside the transition and publishes it).
-    el.addEventListener("click", () => pickLook({ theme: el.dataset.themeChoice as ThemeName }, "panel", { close }));
+  const themeList = document.querySelector<HTMLElement>("[data-theme-choice]")!.parentElement!;
+  const syncCustom = () => {
+    themeList.querySelectorAll("[data-custom-theme]").forEach(el => el.remove());
+    for (const t of themes) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "flyout__item";
+      el.setAttribute("role", "menuitemradio");
+      el.dataset.themeChoice = t.id;
+      el.textContent = t.name;
+      el.setAttribute("aria-checked", String(document.documentElement.dataset.customTheme === t.id));
+      showTheme(el, t.id);
+      themeList.append(el);
+    }
+  };
+  syncCustom();
+  document.addEventListener("custom-themes-changed", syncCustom);
+  themeList.addEventListener("click", e => {
+    const id = (e.target as Element).closest<HTMLElement>("[data-theme-choice]")?.dataset.themeChoice;
+    if (id) pickLook({ theme: id as ThemeName }, "panel", { close });
   });
 
   // Skin choices (same pattern as Theme) — the incoming skin's own entrance.

@@ -58,7 +58,7 @@ const over = (fg, a, bg) => [0, 1, 2].map((i) => fg[i] * a + bg[i] * (1 - a));
 // ── the page side ────────────────────────────────────────────────────────────
 
 /** Runs in the page: every visible text box, with what the report needs to name it. */
-const COLLECT = `(() => {
+const TEXT_BOXES = `(() => {
   const vw = innerWidth, vh = innerHeight;
   const roles = {};
   const probe = document.createElement("span");
@@ -154,6 +154,19 @@ const COLLECT = `(() => {
     else if (el.placeholder) add(el, rect, el.placeholder, "placeholder", getComputedStyle(el, "::placeholder").color);
   }
   return { vw, vh, items, skip };
+})()`;
+
+// Hints ignore clicks. Include them in the hit stack during this synchronous
+// measurement so we score the hint itself and skip labels behind it.
+const COLLECT = `(() => {
+  const hint = document.querySelector(".hint.is-on");
+  const previous = hint?.style.pointerEvents;
+  try {
+    if (hint) hint.style.pointerEvents = "auto";
+    return ${TEXT_BOXES};
+  } finally {
+    if (hint) hint.style.pointerEvents = previous;
+  }
 })()`;
 
 /** Holds the page still for the two pictures: every animation paused where it is. */
@@ -258,6 +271,8 @@ async function readOnce(page, evaluate, label, ctx) {
     const { data } = await page.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
     await evaluate(page, SHOW_TEXT);
     const png = Buffer.from(data, "base64");
+    if (process.env.SHOTS_SCENE_SEED && ctx.look.endsWith("-happy"))
+      writeFileSync(join(ctx.outDir, `${ctx.base}.${label}.backdrop.png`), png);
     const px = pixelsOf(png);
     const scale = px.w / vw;
     const rows = [];

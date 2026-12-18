@@ -2,9 +2,143 @@
 status: sop
 desk_test: none
 sources: []
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 # DeetsMusic — Work log
+
+## 2026-12-18 — Component colors and playlist mosaics
+
+- Separated active controls, links, muted icons, control edges and
+  card insets from unrelated color edits. Regenerated tokens.
+- Compared [component colors and cached mosaics](ideas/appearance-colors.md#component-colors-and-cached-playlist-mosaics)
+  across all 42 built-in looks with 1.5.3. All 126 JPEG comparisons
+  matched. Checked four panels in three looks and two in the second
+  Windows app. Restored Cyber Black & Red and closed the second app.
+- The remaining work covers skin effects, the Windows editor lifecycle
+  and wider screenshot coverage. No push, release or deployment.
+
+## 2026-12-18 — Playing mark, EQ, artwork and Quick settings
+
+- Compared seven looks with [1.5.3](ideas/appearance-colors.md#playing-mark-sound-artwork-and-quick-settings).
+  Checked missing and transparent covers in Queue and Now Playing on
+  three looks. Added repeatable checks for both curves in the silent demo.
+- Fixed Apple Music and Discord marks on hover and selection in Quick
+  settings. Checked the open panel in the demo and hidden second app.
+  Restored Cyber Black & Red and closed the second app. Regenerated
+  tokens. No commit, push or release.
+
+## 2026-12-17 — Filter and active Library colors
+
+- Extended the Library shots and compared the selected row and three
+  active pills with [1.5.3](ideas/appearance-colors.md#comparison-with-release-153).
+  The selections matched exactly in three looks. Recorded the separate
+  More icon and Glass differences. Hover, Accent and Reset passed in
+  the Lilac Press demo. No app code, installed player or profile changes.
+
+## 2026-12-17 — Appearance color handoff after release comparison
+
+- Updated [the remaining checks](ideas/appearance-colors.md#remaining-color-work)
+  and linked them from Handoff and the feature guide. Start with the
+  Filter and active Library pills that share the verified Sort fix.
+- All 713 tests and the Vite build passed after the last code changes. This
+  sitting changed documentation only. No commit, push or release.
+
+## 2026-12-17 — Compared Appearance with the installed release source
+
+- Compared the 1.5.3 demo at `5f6376b` with the working tree. See the
+  [coverage and evidence](ideas/appearance-colors.md#comparison-with-release-153).
+  Fixed the hint measurement and kept Replay out of the long checks.
+- Restored the selected Library option, direction, pill and filter fill.
+  A custom Accent still changes selection. Hover leaves it alone.
+  Verified the menu pictures and the second Windows app. Closed it.
+- Aditya kept Ocean colors unchanged. Recorded the existing contrast
+  failures and both demo alternatives. No commit, push or release.
+
+## 2026-12-17 — Appearance color comparison with fixed clouds
+
+- Repeated Happy Max with the same cloud positions. All 456 ratios
+  matched. Compared the other two Max layouts across all 42 looks.
+  See the [checkpoint](ideas/appearance-colors.md#verification-checkpoint).
+- Moved focus rings off Headings. Separated resting folds, onboarding
+  art and selected Settings controls from Hover. Updated the Diary
+  score control and both parts of the Press playhead.
+- Added the color isolation shot. Checked both menus open, keyboard
+  focus, the Press playhead, mixed schemes and Cancel in the hidden
+  second app. Restored Cyber and Black & Red. No new themes saved.
+- Checked Fancy Glass on Moonlight and Black & Red in Max A. All 18
+  comparisons had the same pass and fail results after waiting for art.
+  Regenerated tokens. The full check and Vite build passed. The build
+  warned about imports and chunk size. No commit, push or release.
+
+## 2026-12-17 — Appearance color refactor and warm handoff
+
+- Aditya approved the 18 shared colors, the decorative colors and a
+  separate collapsible section named for the skin. He excluded 495 × 750
+  Max. Updated the editor, shared roles, skin paints and paint observers.
+  Added automatic scheme tests and expanded the dev shots.
+- The editor passed 25 checks. Seven skin checks and six menu fit runs
+  passed. The tray followed a same-ID edit and an outside theme change.
+  Removed the six test records, verified the second profile and closed it.
+- Fixed demo captures that showed startup or the update card. Stopped at
+  the first full Max comparison for a new session. See the
+  [checkpoint](ideas/appearance-colors.md#verification-checkpoint) for
+  the Happy contrast differences, evidence and remaining work.
+- Regenerated tokens. The full check passed during development and the
+  Vite build passed with a chunk size warning. Repeat the full check after
+  final edits. No commit, push or release.
+
+## 2026-12-17 — Automatic color scheme decision
+
+- Aditya chose [automatic Light and Dark](ideas/appearance-colors.md#automatic-scheme)
+  with no switch. Added contrast, boundary and mixed-surface checks.
+  The refactor and its before and after screenshots are pending.
+
+## 2026-12-17 — Custom theme schemes
+
+- Documented [Light and Dark](ideas/appearance-colors.md#what-light-and-dark-mean).
+  Aditya confirmed there are no existing custom themes to migrate.
+
+## 2026-12-17 — Color test plan
+
+- Added [screen and interaction checks](ideas/appearance-colors.md#desk-test-checklist)
+  for the proposed colors. All remain pending.
+
+## 2026-12-17 — Appearance color review
+
+- Compared the editor with the skin rules and earlier readability decisions.
+  Recorded [Appearance colors](ideas/appearance-colors.md), including the
+  separate playback accent, per-skin decoration and shared defaults.
+  The 18 general controls are a draft. No player changes in this review.
+
+## 2026-12-17 — Appearance verification and handoff
+
+- Recorded the [built editor](features/APPEARANCE.md) separately from
+  [future customization](ideas/customization-widget.md). Aditya will give
+  the next edits in a fresh session.
+- Fixed the material hook on Base skin. Resolved nested CSS colors in the
+  browser before sampling. Verified Metal on Black & Yellow shows gold
+  headings and the correct menu swatch without a false contrast warning.
+- Passed `npm run check`, `npx vite build`, the 17 editor checks, selector
+  choices, keys and hover. The earlier small-window run fit six skins.
+  Heavy load caused dropped frames. Motion review remains open.
+- Removed the session's test themes and closed the second app. Left the main
+  dev window open. No commit, push, deployment or release.
+
+## 2026-12-17 — Direct editing and the two Appearance previews
+
+- Replaced Custom theme with Reset to default. The Base skin block keeps
+  the original styling. Theme shows the draft. Added reset, cancel and
+  computed style checks to the [editor test](ops/checks/custom-theme.json).
+
+## 2026-12-17 — Named custom themes in Max
+
+- Built the [editor](ideas/customization-widget.md) under the pencil. Saved themes
+  use the existing Theme menus and restore their base skin. A skin switch keeps
+  overrides. Cancel discards the draft. Other closes retain four or more changes
+  for the session. Sharing remains open.
+- [Small Max test](ops/checks/custom-theme.json) in the second dev profile
+  covered keyboard use, draft retention, duplicates, save, reload, a skin change,
+  update and copy. Fixed the WebRooms source path after the Radio guide moved.
 
 ## 2026-12-16 — Selected Appearance blocks
 

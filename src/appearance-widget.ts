@@ -7,6 +7,8 @@ import { SKIN_OPTIONS, THEME_OPTIONS } from "./look-schedule";
 import { currentSurface, onSurfaceChange } from "./surface";
 import { enterRows } from "./pop";
 import { motionReduced } from "./motion";
+import { makeThemeEditor } from "./theme-editor";
+import { customTheme, showTheme, shownTheme } from "./custom-themes";
 import "./styles/appearance-widget.css";
 
 let widget: DropdownHandle | undefined;
@@ -24,15 +26,19 @@ export function initAppearanceWidget(): void {
   if (!root || !trigger || !panel) return;
   const fields = panel.querySelector<HTMLElement>(".appearance-fields")!;
   const page = document.documentElement;
+  const editor = makeThemeEditor(panel);
   const refresh = () => {
     if (panel.hidden) return;
+    editor.resume();
+    editor.recovery();
     for (const box of boxes) box.sync();
     keepRightInWindow(root, panel);
   };
   // Register the parent first so Escape sees the child before it closes.
   const outer = widget = makeDropdown({
     root, trigger, panel,
-    shouldStayOpen: (why) => why === "escape" && boxes.some(b => b.drop.isOpen),
+    shouldStayOpen: why => (why === "escape" && (editor.picking() || boxes.some(b => b.drop.isOpen)))
+      || (why === "leave" && (editor.changed() || editor.picking())),
     onOpen: () => {
       refresh();
       enterRows(panel.children);
@@ -40,7 +46,7 @@ export function initAppearanceWidget(): void {
   });
 
   const boxes = (["skin", "theme"] as const).map(kind => {
-    const name = kind === "skin" ? "Skin" : "Theme";
+    const name = kind === "skin" ? "Base skin" : "Theme";
     const options = kind === "skin" ? SKIN_OPTIONS : THEME_OPTIONS;
     const wrap = document.createElement("div");
     wrap.className = "rewind-top__view" + (kind === "theme" ? " rewind-top__view--end" : "");
@@ -49,7 +55,7 @@ export function initAppearanceWidget(): void {
       <button type="button" id="appearance-${kind}" class="flyout__item appearance-current" aria-haspopup="menu" aria-expanded="false" aria-controls="appearance-${kind}-list">
         <span></span><svg class="rewind-top__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
       </button>
-      <div class="rewind-top__pop pop" role="menu" aria-label="${name}" id="appearance-${kind}-list" data-frames="appearance-${kind}" hidden></div>`;
+      <div class="rewind-top__pop pop app-scroll" role="menu" aria-label="${name}" id="appearance-${kind}-list" data-frames="appearance-${kind}" hidden></div>`;
     fields.append(wrap);
     const button = wrap.querySelector("button")!;
     const label = button.querySelector("span")!;
@@ -58,27 +64,48 @@ export function initAppearanceWidget(): void {
       root: wrap, trigger: button, panel: list,
       onOpen: () => enterRows(list.children),
     });
-    const rows = options.map(({ value, label }) => {
+    const makeRows = () => options.map(({ value, label }) => {
       const row = document.createElement("button");
       row.type = "button";
       row.className = "flyout__item";
       // The DM menu previews each choice with its own skin or theme tokens.
       row.dataset[kind] = value;
+      if (kind === "theme") showTheme(row, value);
       row.setAttribute("role", "menuitemradio");
       row.textContent = label;
+      const custom = kind === "theme" && customTheme(value);
+      if (custom) {
+        const base = document.createElement("small");
+        base.textContent = SKIN_OPTIONS.find(o => o.value === custom.skin)?.label ?? "Vanilla";
+        row.append(base);
+      }
       row.value = value;
       row.tabIndex = -1;
       row.onclick = () => {
         drop.close();
         button.focus();
-        pickLook(kind === "skin" ? { skin: value as SkinName } : { theme: value as ThemeName }, "panel");
+        if (kind === "skin" && editor.changed()) { editor.skin(value as SkinName); return; }
+        editor.close(true, editor.changed());
+        pickLook(kind === "skin" ? { skin: value as SkinName } : { theme: value as ThemeName }, "panel", { after:refresh });
       };
       list.append(row);
       return row;
     });
+    let rows = makeRows();
+    const selected = () => kind === "skin" ? page.dataset.skin : shownTheme();
     const sync = () => {
-      const current = page.dataset[kind];
+      const current = selected();
       button.dataset[kind] = current;
+      if (kind === "theme" && current) {
+        showTheme(button,current);
+        editor.previewBlock();
+      } else if (kind === "skin") {
+        // Bind the original palette locally so draft colors cannot leak in.
+        button.dataset.theme = page.dataset.theme;
+        // The material can adjust that palette, e.g. gold leaf on Black & Yellow.
+        if (page.dataset.hookMaterial) button.dataset.hookMaterial = page.dataset.hookMaterial;
+        else delete button.dataset.hookMaterial;
+      }
       // A saved Vanilla skin can still be active, but is no longer offered.
       label.textContent = options.find(o => o.value === current)?.label ?? "Vanilla";
       button.setAttribute("aria-label", `${name}, ${label.textContent}`);
@@ -86,7 +113,12 @@ export function initAppearanceWidget(): void {
         row.setAttribute("aria-checked", String(row.value === current));
       }
     };
-    const focusChoice = () => (rows.find(r => r.value === page.dataset[kind]) ?? rows[0]).focus();
+    if (kind === "theme") document.addEventListener("custom-themes-changed", () => {
+      list.replaceChildren();
+      rows = makeRows();
+      sync();
+    });
+    const focusChoice = () => (rows.find(r => r.value === selected()) ?? rows[0]).focus();
     button.addEventListener("click", e => { if (!e.detail && drop.isOpen) focusChoice(); });
     wrap.addEventListener("keydown", e => {
       if (e.key === "Enter" && e.target instanceof HTMLButtonElement) {
@@ -132,10 +164,13 @@ export function initAppearanceWidget(): void {
     }
   });
   new MutationObserver(() => {
-    if (panel.hidden) for (const box of boxes) box.drop.close();
+    if (panel.hidden) {
+      for (const box of boxes) box.drop.close();
+      editor.close(true);
+    }
   }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
   // Read what was actually painted, including schedule and Rulez changes.
-  new MutationObserver(refresh).observe(page, { attributes: true, attributeFilter: ["data-theme", "data-skin"] });
+  new MutationObserver(refresh).observe(page, { attributes: true, attributeFilter: ["data-theme", "data-custom-theme", "data-skin"] });
   window.addEventListener("resize", refresh);
   onSurfaceChange(surface => { if (surface !== "max") outer.close(); });
 }

@@ -9,6 +9,7 @@
 // gate in the layout) subscribe with `onSettingsChange`.
 
 import { defaultSkin, defaultTheme, resolveSkin, resolveTheme, type SkinName, type ThemeName } from "./look-ids";
+import { customTheme } from "./custom-themes";
 import type { EqPreset } from "./sound-presets";
 import type { Stored } from "./rules-eval";
 import { watchSet } from "./page-counts";
@@ -924,6 +925,7 @@ const mirror = (key: string, value: unknown): void => {
  *  `deets.theme` (a retired id mapped), else the first-launch pair; the same for the skin. */
 function migrateLook(into: Partial<Settings>): void {
   into.theme = resolveTheme(into.theme) ?? resolveTheme(localStorage.getItem(MIRROR.theme)) ?? defaultTheme();
+  if (into.theme.startsWith("custom-") && !customTheme(into.theme)) into.theme = defaultTheme();
   into.skin = resolveSkin(into.skin) ?? resolveSkin(localStorage.getItem(MIRROR.skin)) ?? defaultSkin();
   mirror("theme", into.theme);
   mirror("skin", into.skin);
