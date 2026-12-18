@@ -51,7 +51,7 @@
         { "wait": 600 },
         { "eval": "(async () => { for (let i = 0; i < 80; i++) { const b = document.querySelector('[data-mounted=settings] .set__fold[data-fold][aria-expanded=false]'); if (!b) break; b.click(); await new Promise((r) => setTimeout(r, 40)); } })()" },
         { "wait": 900 },
-        { "read": "settings", "scroll": "[data-mounted=settings] .panel__body" }
+        { "read": "settings", "scroll": "[data-mounted=settings] .panel__body", "settleOcean": true }
       ]
     },
     {

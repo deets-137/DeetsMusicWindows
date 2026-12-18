@@ -5,6 +5,170 @@
       "source": "demo",
       "kind": "picture",
       "size": "max",
+      "id": "colors-album",
+      "settings": {"afterUpdateShow":"off","appearanceMotion":false,"backgroundMotion":"on","happySky":"night","menuMode":"click","reduceMotion":false,"oceanCardOpacity":35},
+      "looks": [{"theme":"lilac","skin":"ocean"}],
+      "steps": [
+        {"wait":"html:not([data-boot])"},
+        {"wait":900},
+        {"eval":"import('/src/custom-themes.ts').then(m=>{window.editColors=edits=>m.applyEdits(document.documentElement,edits&&{skin:document.documentElement.dataset.skin,base:document.documentElement.dataset.theme,edits});window.cssOf=q=>getComputedStyle(document.querySelector(q))})"},
+        {"eval":"editColors({'ocean-swell-ink':'#DD1133','ocean-water-top':'#334488','ocean-water-bottom':'#112233'})"},
+        {"wait":650},
+        {"click":"[data-mounted=library] .lib-row[data-idx=\"0\"] .lib-row__title"},
+        {"wait":200},
+        {"name":"ripple follows edited crest","probe":"cssOf('.ocean__ripple').backgroundImage.includes('221, 17, 51')","expect":true},
+        {"snap":"ripple"},
+        {"wait":900},
+        {"rightclick":"[data-mounted=library] .lib-row[data-idx=\"0\"] .lib-row__title"},
+        {"wait":400},
+        {"eval":"[...document.querySelectorAll('.ctx-menu__item')].find(b=>b.textContent.trim()==='Go to Album').click()"},
+        {"wait":1500},
+        {"wait":".lib-hero__title"},
+        {"eval":"window.originalPlay=cssOf('#np-playpause').color;editColors({title:'#771144'})"},
+        {"wait":300},
+        {"name":"album heading independent of playback","probe":"[cssOf('.lib-hero__title').color,cssOf('#np-playpause').color===originalPlay].join('|')","expect":"rgb(119, 17, 68)|true"},
+        {"eval":"editColors({title:'#771144',accent:'#116644','playback-accent':'#4433AA'})"},
+        {"wait":500},
+        {"name":"playback independent of heading and Accent","probe":"[cssOf('.lib-hero__title').color,cssOf('#np-playpause').color].join('|')","expect":"rgb(119, 17, 68)|rgb(68, 51, 170)"},
+        {"snap":"album"},
+        {"eval":"editColors()"},
+        {"wait":650}
+      ]
+    },
+    {
+      "source": "demo",
+      "kind": "picture",
+      "size": "max",
+      "id": "colors-interaction",
+      "settings": {"afterUpdateShow":"off","appearanceMotion":false,"backgroundMotion":"off","happySky":"night","menuMode":"click","reduceMotion":true},
+      "looks": [{"theme":"lilac","skin":"press"}],
+      "steps": [
+        {"wait":"html:not([data-boot])"},
+        {"wait":900},
+        {"eval":"import('/src/custom-themes.ts').then(m=>{window.editColors=edits=>m.applyEdits(document.documentElement,edits&&{skin:document.documentElement.dataset.skin,base:document.documentElement.dataset.theme,edits});window.cssOf=q=>getComputedStyle(document.querySelector(q))})"},
+        {"eval":"editColors({title:'#663322',accent:'#004411','playback-accent':'#9955CC',icons:'#0B5632','surface-hover':'#CCFF00','field-background':'#FFF0BB','control-border':'#221166'})"},
+        {"click":"[data-mounted=library] .lib-row[data-idx=\"0\"] .lib-row__title"},
+        {"wait":950},
+        {"click":"[data-mounted=library] .lib-row[data-idx=\"1\"] .lib-row__title","ctrl":true},
+        {"click":"[data-mounted=library] .lib-row[data-idx=\"3\"] .lib-row__title","shift":true},
+        {"hover":"[data-mounted=library] .lib-row[data-idx=\"4\"] .lib-row__title"},
+        {"wait":400},
+        {"name":"selection, hover and playing mark coexist","probe":"document.querySelectorAll('[data-mounted=library] .lib-row[data-picked]').length===3 && !!document.querySelector('.now-mark--chevron') && cssOf('[data-mounted=library] .lib-row[data-picked]').backgroundColor!==cssOf('[data-mounted=library] .lib-row:hover').backgroundColor","expect":true},
+        {"snap":"picked"},
+        {"click":"#np-shuffle"},
+        {"click":"#np-repeat"},
+        {"drag":{"from":".np__scrub","to":".np__scrub","end":[0.72,0.5]}},
+        {"hover":"#vol-scrub"},
+        {"wait":400},
+        {"drag":{"from":"#vol-scrub","to":"#vol-scrub","end":[0.35,0.5]}},
+        {"wait":350},
+        {"name":"active modes retain fill and playback keeps its color","probe":"['#np-shuffle','#np-repeat'].every(q=>document.querySelector(q).getAttribute('aria-pressed')==='true'&&cssOf(q).backgroundColor!=='rgba(0, 0, 0, 0)') && cssOf('#np-playpause').color==='rgb(153, 85, 204)'","expect":true},
+        {"probe":"['.np__scrub .scrub__fill','#vol-scrub','#np-shuffle','#np-repeat'].map(q=>[q,cssOf(q).backgroundColor,cssOf(q).borderColor,document.querySelector(q).getAttribute('aria-valuenow')])"},
+        {"snap":"modes"},
+        {"click":"[data-mounted=search] input.search__input"},
+        {"wait":400},
+        {"probe":"document.activeElement.matches('input.search__input')","expect":true},
+        {"snap":"focus"},
+        {"eval":"(()=>{const slot=document.querySelector('[data-mounted=library]').closest('[data-slot]').dataset.slot;document.querySelector('.grow-zone[data-slot='+slot+']:not([hidden])').click()})()"},
+        {"wait":1100},
+        {"probe":"!!document.querySelector('[data-grow]')","expect":true},
+        {"snap":"grown"}
+      ]
+    },
+    {
+      "source": "demo",
+      "kind": "picture",
+      "size": "max",
+      "id": "colors-notices",
+      "settings": {"afterUpdateShow":"off","appearanceMotion":false,"backgroundMotion":"off","happySky":"night","menuMode":"click","reduceMotion":true},
+      "looks": [{"theme":"black-yellow","skin":"cyber"},{"theme":"lilac","skin":"press"}],
+      "steps": [
+        {"wait":"html:not([data-boot])"},
+        {"wait":900},
+        {"eval":"import('/src/custom-themes.ts').then(m=>{window.editColors=edits=>m.applyEdits(document.documentElement,edits&&{skin:document.documentElement.dataset.skin,base:document.documentElement.dataset.theme,edits});window.cssOf=q=>getComputedStyle(document.querySelector(q))})"},
+        {"eval":"window.protectedColors=()=>['go','pause','stop','net-good','net-ok','net-bad','rule-chip-rule','rule-chip-hand','updates-lit'].map(k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k)).join('|');window.beforeGuard=protectedColors();editColors({go:'#005577',pause:'#005577',stop:'#005577'});document.querySelector('.np__live').closest('.np').classList.add('np--live');document.querySelector('.updates').setAttribute('data-offer','')"},
+        {"wait":450},
+        {"name":"Live, update and rule indicators independent of window lights","probe":"beforeGuard===protectedColors() && cssOf('.np__live').display!=='none' && cssOf('.np__live').color!==cssOf('#tl-close').backgroundColor && ['min','max','close'].every(k=>cssOf('#tl-'+k).backgroundColor==='rgb(0, 85, 119)')","expect":true},
+        {"click":"#net-open"},
+        {"wait":650},
+        {"eval":"document.querySelectorAll('.net__cell').forEach((el,i)=>el.dataset.v=['good','ok','bad'][i%3])"},
+        {"name":"three visible Network levels","probe":"new Set([...document.querySelectorAll('.net__cell')].map(el=>getComputedStyle(el).backgroundColor)).size","expect":3},
+        {"snap":"network"},
+        {"key":"Escape"},
+        {"key":"Tab"},
+        {"eval":"__toast.demo()"},
+        {"wait":750},
+        {"snap":"notices"},
+        {"eval":"editColors()"}
+      ]
+    },
+    {
+      "source": "demo",
+      "kind": "picture",
+      "size": "max",
+      "id": "colors-extra",
+      "settings": {"afterUpdateShow":"off","appearanceMotion":false,"backgroundMotion":"off","happySky":"night","menuMode":"click","reduceMotion":true,"maxCards":"2cols"},
+      "storage": {"deets.layout.max2":"{\"left\":\"diary\",\"right\":\"rulez\"}"},
+      "looks": [{"skin":"press","theme":"lilac"}],
+      "steps": [
+        {"wait":"html:not([data-boot])"},
+        {"wait":800},
+        {"eval":"import('/src/custom-themes.ts').then(m=>{window.editColors=edits=>m.applyEdits(document.documentElement,edits&&{skin:'press',base:'lilac',edits});window.readStyle=q=>getComputedStyle(document.querySelector(q));editColors({accent:'#006622',icons:'#115599',title:'#663355',surface:'#FFEECC','card-background':'#EEDDEE','field-background':'#CCFFFF'})})"},
+        {"wait":400},
+        {"name":"Diary action and Rooms icon stay independent","probe":"readStyle('.diary__new').color==='rgb(0, 102, 34)' && readStyle('#room-btn').color==='rgb(17, 85, 153)'","expect":true},
+        {"eval":"(async()=>{const {requestDiaryAlbum}=await import('/src/layout-bus.ts'),{tracks}=await import('/src/track-store.ts'),songs=tracks().filter(t=>t.albumName),t=songs[0];requestDiaryAlbum({album:{title:t.albumName,artistName:t.artistName,artwork:t.artwork,catalogId:t.albumCatalogId,libraryId:t.albumLibraryId},tracks:()=>songs.filter(x=>x.albumName===t.albumName)})})()"},
+        {"wait":900},
+        {"click":".rulez__rule .rulez__bar[data-act=open]"},
+        {"wait":700},
+        {"name":"note and open rule use separate fills","probe":"[readStyle('.diary__note').backgroundColor,readStyle('.rulez__rule.is-open').backgroundColor].join('|')","expect":"rgb(204, 255, 255)|rgb(238, 221, 238)"},
+        {"snap":"cards"},
+        {"click":"#room-btn"},
+        {"wait":550},
+        {"name":"Rooms uses the menu fill","probe":"!document.querySelector('#room-panel').hidden && readStyle('#room-panel').backgroundColor==='rgb(255, 238, 204)'","expect":true},
+        {"snap":"rooms"},
+        {"key":"Escape"},
+        {"wait":450},
+        {"eval":"import('/src/onboarding.ts').then(m=>{void m.openOnboarding()})"},
+        {"wait":1000},
+        {"name":"onboarding selected page follows Accent","probe":"readStyle('.onboarding__navbtn[aria-pressed=true]').color","expect":"rgb(0, 102, 34)"},
+        {"snap":"welcome"},
+        {"eval":"import('/src/onboarding.ts').then(m=>{m.closeOnboarding();editColors()})"},
+        {"wait":600}
+      ]
+    },
+    {
+      "source": "demo",
+      "kind": "picture",
+      "size": "max",
+      "id": "colors-skips",
+      "looks": [{"skin":"press","theme":"lilac"},{"skin":"cyber","theme":"lilac"},{"skin":"ocean","theme":"lilac"}],
+      "settings": {"afterUpdateShow":"off","appearanceMotion":false,"backgroundMotion":"off","happySky":"night","menuMode":"click","reduceMotion":true,"pressLight":100,"cyberLight":100,"oceanLight":100},
+      "steps": [
+        {"wait":"html:not([data-boot])"},
+        {"wait":"[data-mounted=library] .lib-row[data-cid]"},
+        {"wait":550},
+        {"eval":"(async()=>{const {tracks}=await import('/src/track-store.ts');const rows=[...document.querySelectorAll('[data-mounted=library] .lib-row[data-cid]')];const seen=new Set();window.skipRows=rows.filter(el=>{const url=tracks().find(t=>t.catalogId===el.dataset.cid)?.artwork?.urlTemplate;if(!url||seen.has(url))return false;seen.add(url);return true}).slice(0,3);window.skipTo=i=>skipRows[i].querySelector('.lib-row__title').click()})()"},
+        {"name":"three different covers","probe":"skipRows.length","expect":3},
+        {"invoke":{"album_palette":{"delay":2300,"patch":{"bg":"#991122","c1":"#991122","c2":"#991122"}}}},
+        {"eval":"skipTo(0)"},
+        {"wait":240},
+        {"eval":"skipTo(1)"},
+        {"wait":240},
+        {"invoke":{"album_palette":{"delay":0,"patch":{"bg":"#00CC99","c1":"#00CC99","c2":"#00CC99"}}}},
+        {"eval":"skipTo(2)"},
+        {"wait":850},
+        {"snap":"latest"},
+        {"wait":3000},
+        {"name":"latest album after earlier replies","probe":"document.querySelector('.np--album')?.style.getPropertyValue('--album-c1')","expect":"#00CC99"},
+        {"name":"last neon matches final cover","probe":"(async()=>{const p=document.documentElement,{albumNeon}=await import('/src/album-slots.ts'),{groundIsDark}=await import('/src/album-neon.ts');return p.dataset.skin==='ocean'||p.style.getPropertyValue('--album-neon-core')===albumNeon({bg:'#00CC99',c1:'#00CC99',c2:'#00CC99'},groundIsDark(p)).core})()","expect":true},
+        {"probe":"__shotsInvoke.calls.album_palette"},
+        {"snap":"settled"}
+      ]
+    },
+    {
+      "source": "demo",
+      "kind": "picture",
+      "size": "max",
       "settings": {
         "afterUpdateShow": "off",
         "appearanceMotion": false,
@@ -1071,6 +1235,7 @@
       "source": "demo",
       "size": "max",
       "settings": {
+        "hoverHints": false,
         "afterUpdateShow": "off", "appearanceMotion": false, "backgroundMotion": "off",
         "happySky": "night", "menuMode": "click", "reduceMotion": true
       },
@@ -1078,9 +1243,11 @@
       "steps": [
         { "wait": "html:not([data-boot])" },
         { "wait": "[data-mounted=library] .lib-row[data-idx]" },
+        { "wait": 1200 },
         { "hover": "[data-mounted=library] .lib-row[data-idx]" },
         { "wait": 350 },
         { "read": "hover" },
+        { "name": "hover persists during backdrop capture", "probe": "document.querySelector('[data-mounted=library] .lib-row[data-idx]').matches(':hover') && !document.querySelector('.hint.is-on')", "expect": true },
         { "click": "[data-mounted=library] [data-pop=sort]" },
         { "wait": ".lib-pop__opt[data-sort-key]" },
         { "wait": 400 },
@@ -1140,7 +1307,7 @@
           "wait": 1250
         },
         {
-          "read": "mini"
+          "read": "mini", "settleOcean": true
         }
       ]
     },
@@ -1165,7 +1332,7 @@
           "wait": 1250
         },
         {
-          "read": "player"
+          "read": "player", "settleOcean": true
         }
       ]
     },
@@ -1190,7 +1357,7 @@
           "wait": 1250
         },
         {
-          "read": "midi"
+          "read": "midi", "settleOcean": true
         }
       ]
     },
@@ -1216,7 +1383,7 @@
           "wait": 1250
         },
         {
-          "read": "max"
+          "read": "max", "settleOcean": true
         },
         {
           "click": "#sound-btn"

@@ -469,7 +469,7 @@ function cdp(wsUrl) {
 
 /** The running dev app's main window, as a CDP websocket URL. dev-app.mjs puts the port in the
  *  generated config, as webview-eval.mjs reads it; `--second` takes the second dev app. */
-async function devTarget() {
+async function devTarget(tray = false) {
   const second = argv.includes("--second");
   let gen;
   try {
@@ -486,8 +486,8 @@ async function devTarget() {
   } catch {
     throw new Error(`nothing answers on CDP port ${port}: is the dev app running?`);
   }
-  const page = targets.find((t) => t.type === "page" && t.url.startsWith(gen.build.devUrl) && !t.url.includes("tray.html"));
-  if (!page) throw new Error(`no main-window page among ${targets.length} target(s)`);
+  const page = targets.find((t) => t.type === "page" && t.url.startsWith(gen.build.devUrl) && t.url.includes("tray.html") === tray);
+  if (!page) throw new Error(`no ${tray ? "tray" : "main-window"} page among ${targets.length} target(s)`);
   return { url: page.webSocketDebuggerUrl, port };
 }
 
@@ -501,12 +501,15 @@ async function devTarget() {
  * passive between shots. The window must be on screen: WebView2 paints nothing when minimized.
  */
 async function shootDev(page, shot, outDir, variant, look = DEV_LOOK) {
+  if (shot.secondOnly && !argv.includes("--second")) throw new Error("this shot needs the isolated --second app");
   if (Object.keys(variant.tokens ?? {}).length || Object.keys(variant.settings ?? {}).length)
     throw new Error("the dev source takes no --vs or --set: a shot's own `looks`, `size` and `settings` are put back after it; a token is not");
   const base = `${shot.id}.${lookId(look)}${variant.label ? `.${variant.label}` : ""}`;
   Object.assign(journal, { t0: Date.now(), lines: [], errors: 0, fails: [], base, outDir, look: lookId(look), variant: variant.label || undefined, change: undefined });
   const install = `(() => { ${RECORDER} })();`;
-  const { identifier } = await page.send("Page.addScriptToEvaluateOnNewDocument", { source: install });
+  // A probe can sample the launch event before Page.reload returns.
+  const preload = shot.preload ? `\n(() => { ${shot.preload} })();` : "";
+  const { identifier } = await page.send("Page.addScriptToEvaluateOnNewDocument", { source: install + preload });
   let undo = null;
   try {
     undo = await devState(page, shot, look);
@@ -519,7 +522,16 @@ async function shootDev(page, shot, outDir, variant, look = DEV_LOOK) {
     let out;
     if (shot.kind === "clip") out = await record(page, shot, base, outDir);
     else {
-      for (const step of shot.steps ?? []) await runStep(page, step);
+      for (const step of shot.steps ?? []) {
+        if (!step.tray) await runStep(page, step);
+        else {
+          const tray = cdp((await devTarget(true)).url);
+          try {
+            await tray.ready;
+            await runStep(tray, step);
+          } finally { tray.close(); }
+        }
+      }
       const { data } = await page.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
       writeFileSync(join(outDir, `${base}.png`), Buffer.from(data, "base64"));
       out = { file: `${base}.png` };
@@ -534,6 +546,7 @@ async function shootDev(page, shot, outDir, variant, look = DEV_LOOK) {
     await undoShaping(page);
     if (undo) await undo().catch((e) => log(`WARN could not put the dev app back: ${e.message} — check its look, surface and settings by hand`));
     await page.send("Page.removeScriptToEvaluateOnNewDocument", { identifier }).catch(() => {});
+    if (shot.cleanup && undo) await evaluate(page, shot.cleanup);
   }
 }
 const DEV_LOOK = { theme: "live", skin: "app" };
@@ -811,12 +824,12 @@ async function waitFor(page, selector, ms = 5000) {
   throw new Error(`"${selector}" did not appear in ${ms} ms`);
 }
 
-async function centerOf(page, selector) {
+async function centerOf(page, selector, [x, y] = [0.5, 0.5]) {
   await waitFor(page, selector);
   return evaluate(
     page,
     `(() => { const el = document.querySelector(${JSON.stringify(selector)}); el.scrollIntoView({ block: "nearest" });
-      const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`,
+      const r = el.getBoundingClientRect(); return { x: r.x + r.width * ${Number(x)}, y: r.y + r.height * ${Number(y)} }; })()`,
   );
 }
 
@@ -868,9 +881,10 @@ async function runStep(page, step) {
   }
   if ("click" in step) {
     const at = await centerOf(page, step.click);
+    const modifiers = (step.ctrl ? 2 : 0) | (step.shift ? 8 : 0);
     await mouse(page, "mouseMoved", at);
-    await mouse(page, "mousePressed", at, { clickCount: 1 });
-    await mouse(page, "mouseReleased", at, { clickCount: 1 });
+    await mouse(page, "mousePressed", at, { clickCount: 1, modifiers });
+    await mouse(page, "mouseReleased", at, { clickCount: 1, modifiers });
     // `"guide": { "restAfter": ms }`: after a press they step out of the way of what it changes
     // (`"stay": true` on a step keeps them by the control, e.g. before a second press there)
     if (guide.on && guide.restAfter && step.stay !== true) await evaluate(page, `__shotsGuide.restSoon(${guide.restAfter})`);
@@ -888,8 +902,8 @@ async function runStep(page, step) {
     return;
   }
   if ("drag" in step) {
-    const from = await centerOf(page, step.drag.from);
-    const to = await centerOf(page, step.drag.to);
+    const from = await centerOf(page, step.drag.from, step.drag.start);
+    const to = await centerOf(page, step.drag.to, step.drag.end);
     await mouse(page, "mouseMoved", from);
     await mouse(page, "mousePressed", from, { clickCount: 1 });
     for (let i = 1; i <= 10; i++) {

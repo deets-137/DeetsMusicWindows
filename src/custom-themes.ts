@@ -1,5 +1,5 @@
 import type { SkinName, ThemeName } from "./look-ids";
-import { schemeFor, type Scheme } from "./appearance-colors";
+import { schemeFor, titlebarEdge, type Scheme } from "./appearance-colors";
 
 export const palette = {
   canvas: "Background", "card-background": "Card background", surface: "Menu background",
@@ -152,6 +152,19 @@ export function applyEdits(el: HTMLElement, t?: CustomTheme, draggingFrom?: Sche
       put("scrollbar-hover",edge(t.edits.accent, brass ? 46 : light ? 44 : 40));
     }
     if (t.edits["radius-panel"]) put("lib-pop-radius", t.edits["radius-panel"]);
+    // Only the window and tray have a title bar. Read resolved defaults
+    // here so Metal's floor and adjusted inks take part in the comparison.
+    if (el === document.documentElement && ["canvas","title","icons","subtext","text","accent"].some(k => t.edits[k])) {
+      const style = getComputedStyle(el);
+      const color = (key: string) => style.getPropertyValue("--" + key).trim();
+      const canvas = color("canvas");
+      for (const role of ["title","muted-icon","subtext","text","accent"]) {
+        const ink = color(role);
+        if (!/^#[0-9a-f]{6}$/i.test(ink) || !/^#[0-9a-f]{6}$/i.test(canvas)) continue;
+        const edge = titlebarEdge(ink, canvas, role === "title" ? 4.5 : 3);
+        if (edge) put("bar-" + role + "-edge", "var(--glyph-" + edge + ")");
+      }
+    }
   }
   applied.set(el, keys);
   // Inline changes can leave both look IDs unchanged. Notify the existing

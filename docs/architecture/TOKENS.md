@@ -14,7 +14,7 @@ sources: [src/styles/palette.css, src/styles/themes.css, src/styles/skin.css]
 |---|---|---|
 | Palette (raw paints) | palette.css | 83 |
 | Theme (color roles) | themes.css | 81 roles · 6 themes (lilac, green, sepia, moonlight, black-yellow, black-red) |
-| Skin (everything else) | skin.css base block | 870 tokens · overrides: vanilla 4, press 72, ocean 47, glass 74, cyber 70, metal 70, happy 49 |
+| Skin (everything else) | skin.css base block | 870 tokens · overrides: vanilla 4, press 72, ocean 47, glass 74, cyber 70, metal 70, happy 50 |
 
 ## Theme roles
 
@@ -1113,7 +1113,7 @@ The base block is Vanilla. *Overridden by* lists the skins that set their own va
 | `--scene-sun-inset` | `2` | — | the sun's gap from the window's top and right edges, in art px: it sits in the sky behind the title bar and over the top-right card's corner |
 | `--scene-sun-away-dur` | `calc(var(--dur-med) * 2)` | — | the sun slides out of the pointer's way (scene.ts) |
 | `--scene-sun-back-dur` | `calc(var(--dur-med) * 5)` | — | and back home once the pointer has left |
-| `--scene-titlebar-halo` | `none` | — | an edge around each word and icon on the sky in the title bar, so they read on any sky (a filter) |
+| `--scene-titlebar-edge` | `initial` | happy | no edge by default. Happy supplies a continuous edge over the sky |
 | `--scene-cloud-over` | `0.12` | — | the share of an edge cloud over its card's outer edge |
 | `--scene-ray-turn` | `150s` | — | one turn of the rays |
 | `--scene-ray-pulse-dur` | `5s` | — | the rays' glow, one way |

@@ -1209,7 +1209,7 @@
   --scene-sun-inset:  2;     /* the sun's gap from the window's top and right edges, in art px: it sits in the sky behind the title bar and over the top-right card's corner */
   --scene-sun-away-dur: calc(var(--dur-med) * 2); /* the sun slides out of the pointer's way (scene.ts) */
   --scene-sun-back-dur: calc(var(--dur-med) * 5); /* and back home once the pointer has left */
-  --scene-titlebar-halo: none; /* an edge around each word and icon on the sky in the title bar, so they read on any sky (a filter) */
+  --scene-titlebar-edge: initial; /* no edge by default. Happy supplies a continuous edge over the sky */
   --scene-cloud-over: 0.12;  /* the share of an edge cloud over its card's outer edge */
   --scene-ray-turn:   150s;  /* one turn of the rays */
   --scene-ray-pulse-dur: 5s; /* the rays' glow, one way */
@@ -2151,12 +2151,7 @@
   --scene-floor:      calc((var(--scene-grass-h) - var(--scene-grass-feet)) * var(--scene-px, 2) * 1px);
   --scene-sun:        url("../assets/skins/happy/scene/sun.png");
   --scene-sun-rays:   url("../assets/skins/happy/scene/sun_rays.png");
-  /* the title bar on the sky: a crisp one-pixel edge in the theme's card color, and a soft one
-     past it, so dark ink reads on a night sky and light ink on a day sky (happy.md) */
-  --scene-titlebar-halo:
-    drop-shadow(1px 0 0 var(--canvas)) drop-shadow(-1px 0 0 var(--canvas))
-    drop-shadow(0 1px 0 var(--canvas)) drop-shadow(0 -1px 0 var(--canvas))
-    drop-shadow(0 0 var(--space-half) color-mix(in srgb, var(--canvas) 70%, transparent));
+  --scene-titlebar-edge: var(--canvas); /* keep a continuous edge against the changing sky */
   --scene-moon:       url("../assets/skins/happy/scene/moon.png");
   --scene-cloud-1:    url("../assets/skins/happy/scene/cloud_small.png");
   --scene-cloud-2:    url("../assets/skins/happy/scene/cloud_medium.png");
@@ -2225,6 +2220,15 @@
 /* "Animate backgrounds: Reduced" (settings, src/ambient.ts) halves the ambient rate
    for every skin. A user choice, so it outranks the skin's --ambient-fps. */
 :root[data-bg-motion="reduced"] { --ambient-fps: 15; }
+
+/* Resolve on the control, where its ink and state are known. Without
+   an edge color this token is unset and the control has no filter. */
+.titlebar button {
+  --scene-titlebar-halo:
+    drop-shadow(1px 0 0 var(--bar-edge)) drop-shadow(-1px 0 0 var(--bar-edge))
+    drop-shadow(0 1px 0 var(--bar-edge)) drop-shadow(0 -1px 0 var(--bar-edge))
+    drop-shadow(0 0 var(--space-half) color-mix(in srgb, var(--bar-edge) 70%, transparent));
+}
 
 @keyframes aurora-drift {
   0%, 100% { transform: translate(0, 0); }

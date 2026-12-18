@@ -6,11 +6,19 @@ updated: 2026-12-18
 ---
 # DeetsMusic — Work log
 
+## 2026-12-18 — Appearance color refactor passed
+
+- Verified the [saved colors at startup and during playback](features/appearance-colors.md#december-18-verification)
+  in the second Windows app. Checked Mini, Midi, Max and the tray.
+  Paused playback, removed the test theme and restored Black & Red Cyber.
+- `npm run check` and `npx vite build` passed. The build reported import
+  and chunk size warnings. No push, release or deployment.
+
 ## 2026-12-18 — Component colors and playlist mosaics
 
 - Separated active controls, links, muted icons, control edges and
   card insets from unrelated color edits. Regenerated tokens.
-- Compared [component colors and cached mosaics](ideas/appearance-colors.md#component-colors-and-cached-playlist-mosaics)
+- Compared [component colors and cached mosaics](features/appearance-colors.md#component-colors-and-cached-playlist-mosaics)
   across all 42 built-in looks with 1.5.3. All 126 JPEG comparisons
   matched. Checked four panels in three looks and two in the second
   Windows app. Restored Cyber Black & Red and closed the second app.
@@ -19,7 +27,7 @@ updated: 2026-12-18
 
 ## 2026-12-18 — Playing mark, EQ, artwork and Quick settings
 
-- Compared seven looks with [1.5.3](ideas/appearance-colors.md#playing-mark-sound-artwork-and-quick-settings).
+- Compared seven looks with [1.5.3](features/appearance-colors.md#playing-mark-sound-artwork-and-quick-settings).
   Checked missing and transparent covers in Queue and Now Playing on
   three looks. Added repeatable checks for both curves in the silent demo.
 - Fixed Apple Music and Discord marks on hover and selection in Quick
@@ -30,14 +38,14 @@ updated: 2026-12-18
 ## 2026-12-17 — Filter and active Library colors
 
 - Extended the Library shots and compared the selected row and three
-  active pills with [1.5.3](ideas/appearance-colors.md#comparison-with-release-153).
+  active pills with [1.5.3](features/appearance-colors.md#comparison-with-release-153).
   The selections matched exactly in three looks. Recorded the separate
   More icon and Glass differences. Hover, Accent and Reset passed in
   the Lilac Press demo. No app code, installed player or profile changes.
 
 ## 2026-12-17 — Appearance color handoff after release comparison
 
-- Updated [the remaining checks](ideas/appearance-colors.md#remaining-color-work)
+- Updated [the remaining checks](features/appearance-colors.md#final-color-checks)
   and linked them from Handoff and the feature guide. Start with the
   Filter and active Library pills that share the verified Sort fix.
 - All 713 tests and the Vite build passed after the last code changes. This
@@ -46,7 +54,7 @@ updated: 2026-12-18
 ## 2026-12-17 — Compared Appearance with the installed release source
 
 - Compared the 1.5.3 demo at `5f6376b` with the working tree. See the
-  [coverage and evidence](ideas/appearance-colors.md#comparison-with-release-153).
+  [coverage and evidence](features/appearance-colors.md#comparison-with-release-153).
   Fixed the hint measurement and kept Replay out of the long checks.
 - Restored the selected Library option, direction, pill and filter fill.
   A custom Accent still changes selection. Hover leaves it alone.
@@ -58,7 +66,7 @@ updated: 2026-12-18
 
 - Repeated Happy Max with the same cloud positions. All 456 ratios
   matched. Compared the other two Max layouts across all 42 looks.
-  See the [checkpoint](ideas/appearance-colors.md#verification-checkpoint).
+  See the [checkpoint](features/appearance-colors.md#verification-checkpoint).
 - Moved focus rings off Headings. Separated resting folds, onboarding
   art and selected Settings controls from Hover. Updated the Diary
   score control and both parts of the Press playhead.
@@ -81,7 +89,7 @@ updated: 2026-12-18
   Removed the six test records, verified the second profile and closed it.
 - Fixed demo captures that showed startup or the update card. Stopped at
   the first full Max comparison for a new session. See the
-  [checkpoint](ideas/appearance-colors.md#verification-checkpoint) for
+  [checkpoint](features/appearance-colors.md#verification-checkpoint) for
   the Happy contrast differences, evidence and remaining work.
 - Regenerated tokens. The full check passed during development and the
   Vite build passed with a chunk size warning. Repeat the full check after
@@ -89,24 +97,24 @@ updated: 2026-12-18
 
 ## 2026-12-17 — Automatic color scheme decision
 
-- Aditya chose [automatic Light and Dark](ideas/appearance-colors.md#automatic-scheme)
+- Aditya chose [automatic Light and Dark](features/appearance-colors.md#automatic-scheme)
   with no switch. Added contrast, boundary and mixed-surface checks.
   The refactor and its before and after screenshots are pending.
 
 ## 2026-12-17 — Custom theme schemes
 
-- Documented [Light and Dark](ideas/appearance-colors.md#what-light-and-dark-mean).
+- Documented [Light and Dark](features/appearance-colors.md#what-light-and-dark-mean).
   Aditya confirmed there are no existing custom themes to migrate.
 
 ## 2026-12-17 — Color test plan
 
-- Added [screen and interaction checks](ideas/appearance-colors.md#desk-test-checklist)
+- Added [screen and interaction checks](features/appearance-colors.md#desk-test-checklist)
   for the proposed colors. All remain pending.
 
 ## 2026-12-17 — Appearance color review
 
 - Compared the editor with the skin rules and earlier readability decisions.
-  Recorded [Appearance colors](ideas/appearance-colors.md), including the
+  Recorded [Appearance colors](features/appearance-colors.md), including the
   separate playback accent, per-skin decoration and shared defaults.
   The 18 general controls are a draft. No player changes in this review.
 

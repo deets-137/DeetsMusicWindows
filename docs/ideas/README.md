@@ -12,7 +12,6 @@ describing a feature to a listener. See [Open now](../HANDOFF.md) for active wor
 
 ## Appearance and Max
 
-- [Appearance colors](appearance-colors.md) — independent color edits, protected indicators and shared defaults for new skins.
 - [Customization ideas](customization-widget.md) — sharing, Album theme and per-skin effects. See [Appearance in Max](../features/APPEARANCE.md) for the editor.
 - [Downloadable mods](mods.md) — install skins and themes. Happy already demonstrates the shared styling controls.
 - [Shelf density](density.md) — switch between Compact and Spacious.

@@ -9,6 +9,13 @@ export function luminance(value: string): number {
 
 export type Scheme = "light" | "dark";
 
+// An outline sits against the ink itself. Keep the user's ink on both
+// sides of the threshold, including when the canvas and ink are identical.
+export function titlebarEdge(ink: string, canvas: string, minimum: number): Scheme | undefined {
+  const ratio = luminance(ink) / luminance(canvas);
+  if (Math.max(ratio, 1 / ratio) < minimum) return schemeFor(ink) === "light" ? "dark" : "light";
+}
+
 export function schemeFor(background: string, draggingFrom?: Scheme): Scheme {
   const l = luminance(background);
   const black = l / .05, white = 1.05 / l;

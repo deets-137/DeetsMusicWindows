@@ -13,7 +13,7 @@ the two preview blocks, saved themes, draft rules and desk checks.
 The editor opens directly from the pencil. This page keeps the original
 sketch and future proposals.
 
-See [Appearance colors](appearance-colors.md) for the proposed general
+See [Appearance colors](../features/appearance-colors.md) for the shared
 and decorative colors, protected indicators and defaults for new skins.
 
 ![Original sketch of a tilted pencil touching a wavy line](../assets/customization-pencil.png)

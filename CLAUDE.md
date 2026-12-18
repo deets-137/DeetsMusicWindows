@@ -123,6 +123,7 @@ RELEASE.md's section numbers · `HOP-IN.md` the Cruisin / Pro welcome screen, ne
   built on the public layer only.
 - `OCEAN.md` — the Ocean sea: the heavy swell in perspective, the glow from the deep, heave, ripples.
 - `APPEARANCE.md` — Max pencil editor, preview tokens and named themes. Use `src/look.ts` for picks and `src/custom-themes.ts` for validated overrides.
+- `appearance-colors.md` — color assignments and verification in `src/styles/themes.css` and `src/custom-themes.ts`. Keep defaults shared so each skin defines only its differences.
 - `ALBUM-COLOR.md` — the album-colored aurora and text.
 - `COVER-WALLPAPER.md` — Glass › Canvas: the album and queue covers, or your own picture, behind the cards.
 - `LOOK-SCHEDULE.md` — the day / night look and its pre-paint in `index.html`.
@@ -226,7 +227,6 @@ RELEASE.md's section numbers · `HOP-IN.md` the Cruisin / Pro welcome screen, ne
 **`docs/ideas/`** — not built; never tell a user the app does these. Where he designs the
 picture, never write it for him.
 - `customization-widget.md` — future theme sharing, Album theme and skin effects. See `features/APPEARANCE.md` for the built editor.
-- `appearance-colors.md` — color assignments and verification in `src/styles/themes.css` and `src/custom-themes.ts`. Keep defaults shared so each skin defines only its differences.
 - `SECRETS-AND-CSP.md` — DPAPI for the Apple token and Last.fm session (the CSP half is built: `architecture/CSP.md`).
 - `music-app-comp.md` — measure DeetsMusic against Apple's app and each release; §17 `deetsmeter`.
 - `ClassicSkins.md` — Winamp `.wsz` skins for a small player in Winamp's fixed layout.

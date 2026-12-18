@@ -86,10 +86,18 @@ One entry per shot:
 - `source` — `demo` or `dev` (§4).
 - `size` and `look` — set before the steps run, through the app's own settings store. So one
   entry can list several looks (`"looks": [...]`) and the runner saves one shot for each.
-- `steps` — a short fixed list of step kinds: `click` (a CSS selector), `key`, `type`, `wait`
-  (ms or a selector), `hover`, `drag` (from and to selectors), `eval` (one JS expression, for
+- `steps` — a short fixed list of step kinds: `click` (a CSS selector, optional
+  `ctrl` and `shift` booleans), `key`, `type`, `wait`
+  (ms or a selector), `hover`, `drag` (from and to selectors, optional `start` and `end`
+  pairs of x and y fractions within each box, default `[0.5, 0.5]`), `eval` (one JS expression, for
   a state no gesture reaches quickly). Steps use the app's real controls, so a broken
   control breaks its shot. The runner reports that.
+- For a dev still, `"tray": true` on a step targets the tray webview of the
+  same app. Set `"secondOnly": true` on the shot to require `--second` before
+  changing test records or schedules.
+  A dev shot's optional `preload` runs in each new document on reload.
+  Its `cleanup` expression runs after the runner puts the app settings
+  back, including on a failed assertion. Scope it to the records it made.
 - `frame` — `app` (the app's surface only) or `window` (the demo page's frame, for a toast
   or a panel that reaches the edge).
 - `poster` — `first`, `last` or a time in seconds.

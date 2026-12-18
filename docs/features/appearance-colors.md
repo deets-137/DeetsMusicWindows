@@ -1,21 +1,21 @@
 ---
-status: idea
-desk_test: open
+status: built
+desk_test: passed 2026-12-18
 sources: [src/custom-themes.ts, src/theme-editor.ts, src/styles/themes.css, src/styles/skin.css, src/styles.css, src/styles/theme-editor.css, src/album-color.ts, src/album-light.ts, src/metal-material.ts, src/ocean.ts, src/tray.ts]
 updated: 2026-12-18
 ---
 # Appearance colors
 
-This is the design and remaining acceptance plan. The local implementation
-is documented in [Appearance in Max](../features/APPEARANCE.md).
+This page records the color decisions and acceptance tests. The local implementation
+is documented in [Appearance in Max](APPEARANCE.md).
 
 **Goal.** A listener can change Headings without recoloring Play, or Close
 without recoloring errors. A skin author can use the shared colors without
 writing a palette for every theme.
 
-The [local editor](../features/APPEARANCE.md#editable-tokens) has 18 shared
+The [local editor](APPEARANCE.md#editable-tokens) has 18 shared
 color controls. This refactor covers colors only. Fonts, corners, motion and
-[effect settings](customization-widget.md#effects-adapted-from-other-skins)
+[effect settings](../ideas/customization-widget.md#effects-adapted-from-other-skins)
 stay separate.
 
 **Agreed direction, December 17.** Separate the general and playback accents.
@@ -69,9 +69,9 @@ skin's default. A skin change keeps general edits. A Press shadow edit must
 stay out of Ocean and return when Press returns. Derived and protected
 colors should never become saved edits or count toward draft retention.
 
-## Draft general colors
+## General colors
 
-| Group | Proposed controls | What changes |
+| Group | Controls | What changes |
 |---|---|---|
 | Backgrounds (5) | Background, Card background, Menu background, Control background, Field background | Separate the window, cards, popovers, buttons and inputs. Today these share `--canvas`, `--surface` and skin-specific paints. |
 | Text and icons (4) | Headings, Text, Secondary text, Icons | Keep prominent titles distinct from ordinary names. Separate resting icons from metadata. Retain deliberate exceptions for readability. |
@@ -94,26 +94,26 @@ colors should never become saved edits or count toward draft retention.
   progress track independently of card outlines.
 - Preserve scrollbar and selection strengths. Black & Red uses 0.64 times
   the skin's selection strength after the October 14 [readability review](../WORKLOG.md).
-  Preserve [Metal's text and control adjustments](../features/metal.md).
+  Preserve [Metal's text and control adjustments](metal.md).
 
-## Draft decorative colors
+## Decorative colors
 
 | Skin | Offer | Preserve |
 |---|---|---|
 | Press | Print shadow, wallpaper dots, record detail | The scrubber's print detail follows the shadow. Album light can still tint the plate and edge. |
-| Ocean | Surface water, deep water, wave crests, sand | Ripples follow the crest ink. Keep [Album light](../features/OCEAN.md#7-album-light) and opacity independent. |
+| Ocean | Surface water, deep water, wave crests, sand | Ripples follow the crest ink. Keep [Album light](OCEAN.md#7-album-light) and opacity independent. |
 | Glass | Three aurora colors and card glow | Start from the original theme accents. Keep frost, tint strength and reflections. Editing a window button must leave the lighting alone. |
 | Cyber | Grid and storm | Preserve album lighting and legibility over the grid. |
 | Metal | Use Card background and Background for plate and floor | Keep the material, grain, shading and control tint. Avoid duplicate pickers. |
-| Happy | Sky gradient colors | Keep the scene assets and [title bar outline and halo](../features/happy.md). Check day, dusk and night. |
+| Happy | Sky gradient colors | Keep the scene assets and [title bar outline and halo](happy.md). Check day, dusk and night. |
 
 ## Protected colors and contrast
 
 - Keep success, warning, error, Live, update and rule indicators independent
-  of decorative edits. Keep [Network's intensity differences](../features/speedtest.md#8-as-built-2026-10-19)
+  of decorative edits. Keep [Network's intensity differences](speedtest.md#8-as-built-2026-10-19)
   and words, including in monochrome themes. Keep focus and disabled states
   distinguishable. Reuse existing roles where they express the right job.
-- Preserve the [playing marker's measured choices](../features/NOW-MARK.md#4-the-color).
+- Preserve the [playing marker's measured choices](NOW-MARK.md#4-the-color).
   Check the marker against the actual card and title after edits.
 - Check text and symbols on filled buttons, selections, artwork and the
   full player band against their actual backgrounds. Preserve album text
@@ -165,7 +165,7 @@ preferences, schedules and Rulez in charge of selecting looks as today.
    skins. No continuous screen sampling is needed.
 
 The palette calculation matched all 36 visible built-in combinations.
-This was a source check. The refactor still needs rendered comparisons.
+See the [rendered comparisons](#release-comparison-across-42-looks) for all 42 looks.
 
 ## Implementation and verification
 
@@ -412,38 +412,93 @@ shots with none skipped. Use the console probes for the full results.
   the hidden second app (`shots/appearance-colors/components1`).
   Restored Cyber Black & Red and closed it. No theme saved.
 
-## Remaining color work
+## Final color checks
 
-**December 18 handoff.** The editor is built locally. The open work is
-visual verification and fixes for differences found there. Preserve the
-built-in looks, including Ocean. Sharing, Album theme and new skins are
-separate work. Keep the [release evidence](#comparison-with-release-153).
+### December 18 verification
 
-1. **Keep the Library checks in wider comparisons.** Run `colors-library`
-   in [the surface shots](../ops/checks/appearance-surfaces.json) on both
-   sides. Run `colors-selection` and `colors-filter-edits` only on the
-   working tree. The release has no editor.
-2. **Finish the [skin details](#skin-close-ups).** Check each edited
-   control beside one that must stay unchanged. Include Diary notes,
-   Rulez, onboarding, Rooms and the tray in the custom-color review.
-   Repeat `colors-playback` and `colors-covers` on both sides. Run
-   `colors-playback-edits` only on the working tree.
-3. **Check custom themes in Windows.** Use the [isolated editor run](../features/APPEARANCE.md#verification-and-remaining-review).
-   Inspect the first visible frame and larger text. Resize through Mini,
-   Midi, Max and the full player with the tray open. Cross the automatic
-   scheme boundary in both directions. Compare drag release with typed
-   hex, save, reload, Reset and Cancel. Interrupt drafts with an actual
-   schedule and Rulez. Check rapid Metal and Ocean edits, album request
-   counts and the last cover after quick skips. Measure timing at normal
-   load with the renderer verified. Keep timing runs separate from captures.
-4. **Complete comparison coverage.** Settings and overlays have 35
-   remaining combinations out of 42. The surface sample also covers
-   seven looks. All six Glass themes have Max A slider checks. Repeat
-   Moonlight and Black & Red against the release source and extend the
-   slider checks beyond Max A. Earlier Max A/B/C comparisons used the
-   pre-edit copy. Use the release source for any claim about live.
-   Review pictures as well as text. Separate existing contrast failures
-   from new differences. Record any intentional changes.
+**Cold start and playback passed.** The second Windows profile used Cyber
+with a Lilac base and five edits to Background, Accent, Playback accent,
+Icons and Grid. The first native sample showed the saved blue background.
+The cards faded in over it. No other theme appeared in the reviewed frames.
+The first PrintWindow capture finished 39 ms after sampling started on the
+visible window. This cannot rule out a shorter flash before that sample.
+See `shots/appearance-colors/cold-native.png`.
+
+MusicKit reported active playback at 2, 4 and 6 seconds in Mini, Midi and Max.
+All three sizes and the visible tray kept the same custom ID, Dark scheme
+and #132846 background. Playback was paused. The test theme was removed.
+Both windows returned to Black & Red Cyber before exit.
+
+Use the [editor shots](../ops/checks/custom-theme.json) and
+[skin checks](../ops/checks/appearance-colors.json) on the second profile.
+The folders below are under `shots/appearance-colors/`. Tests used
+WebView2 with the Radeon RX 6700 XT renderer. The installed player and
+main dev profile were outside the test.
+
+- **Editor and persistence.** `editor-final1` passed 55 assertions in
+  seven shots. Default Max was 1100 × 950 and wide Max was 1550 × 950.
+  At 135% of the editor's text token sizes, the last corner control,
+  Save and Cancel were reachable. This checks the layout with larger
+  text. It does not change the Windows text scale.
+- **Scheme.** Dragging to #757575 from above and #767676 from below
+  matched typing the same grays, including the border and playing mark.
+  Resetting Background kept Accent and Border. Only `canvas` was stored
+  in the one-edit test. The same ID updated both windows. At the
+  `deets:window-shown` event and the first animation frame on reload,
+  the saved ID, Light and #767676 were present. The body also resolved
+  to rgb(118, 118, 118). Day, night and a disabled Rulez reference kept
+  that ID through reload (`reveal1`). See `saved-surfaces` for Mini cards, Mini
+  player, Midi, Max, full player and both tray images.
+- **Interruptions.** A timed user rule switched a three-edit draft to
+  Green Press. The next clock schedule boundary selected Sepia Ocean.
+  Both removed the draft background, accent and Press shadow. The
+  second profile returned to Black & Red Cyber, Max, schedule off,
+  no user rules and no test themes.
+- **Cold start.** A separate restart with a temporary Lilac-based
+  Cyber theme showed #132846 in the main window and tray. See
+  `saved1/cold-main.png` and `cold-tray.png`. These are settled images.
+  That earlier run did not capture startup. The pencil's ink (#166688)
+  measured 2.32:1 against the background. Aditya chose Happy's edge.
+  A second test used a new ID with the same colors. The visible tray
+  and main window kept that ID and Dark through Mini, Midi and Max.
+  The `edge3/native-*.png` review caught a missing edge on Donate.
+  After the fix `edge4` checked all visible bare title bar icons, dark
+  and light edits, a readable Accent and Cancel. The volume pill and
+  window buttons keep their own fills.
+- **Skins.** `skins-final1` covered each decoration, reduced motion,
+  light and opacity extremes and Cancel. Twelve rapid sets of changes
+  per look made zero additional `album_palette` calls across eight looks.
+  Happy kept its edge over dawn, day, dusk and night. Two Metal checks
+  compared temporary image addresses and failed. The retest
+  (`metal-pixels1`) compared SHA-256 of the decoded plate pixels before
+  edits and after Cancel. Sepia brass and Black & Yellow gold both matched.
+- **Demo.** Under `shots/readability/`, `extra1-after` covered the
+  Album Reviews note and open Rulez row, Rooms menu, onboarding, both
+  EQ curves, Quick settings, Filter, selection and delayed album colors.
+  Three rapid song starts on Press, Cyber and Ocean kept the final
+  cover's palette after the older replies arrived. `interact1-after`
+  covered Ctrl and Shift selection, the playing mark, Search focus,
+  growing a card, seek, volume, Shuffle, Repeat, Network, Live and
+  notices. The Network strip used all three sample levels. These runs
+  used the silent demo and did not join a room or run a speed test.
+  `album1-after` checked an Ocean ripple, Go to Album and independent
+  title and playback colors.
+
+### Release comparison across 42 looks
+
+- **Artwork and playback.** In `shots/readability`, use `surfaces42-before`
+  with `repair-before`, and `surfaces42-after` with `playfresh-after`.
+  [Pixel comparison](../ops/checks/appearance-pixels.py) checked 1,008
+  regions. All computed paints and dimensions matched. 937 matched
+  exactly. The other 71 varied by up to 14 channel levels on covers and
+  marks, and one on Quick settings. The EQ plots matched exactly.
+- **Fancy Glass.** `glass-final-before` and `glass-final-after` covered
+  Moonlight and Black & Red across Max A, B and C. All 54 pairs completed.
+  4,464 text readings matched in foreground and pass/fail. Both had
+  2,433 below threshold. Excluded 108 changing clock labels per run.
+
+Sharing, Album theme and new skins remain separate work. Keep the
+[release evidence](#comparison-with-release-153) and original Ocean colors.
 
 ### Repeat a release comparison
 
@@ -473,8 +528,8 @@ Repeat both after code fixes. Release remains separate.
 
 ## Desk test checklist
 
-**Partial.** The checkpoint records completed parts. Record each result as pass, fail or
-untested with the look, surface, screenshot and any unexpected change.
+See [December 18 verification](#december-18-verification) for results,
+screenshots and limits. Earlier runs are in the [checkpoint](#verification-checkpoint).
 
 ### Setup and evidence
 
@@ -487,12 +542,12 @@ untested with the look, surface, screenshot and any unexpected change.
   Use the runner's 4.5:1 body and 3:1 large text thresholds. Flag any new
   failure and record existing ones separately. For deliberately unreadable
   drafts, verify the warning and recovery controls instead.
-- [ ] After token sheet edits, regenerate the token reference with
+- [x] After token sheet edits, regenerate the token reference with
   `npm run tokens`. Run `npm run check` and `npx vite build`. Follow the
-  [isolated editor run](../features/APPEARANCE.md#verification-and-remaining-review)
+  [isolated editor run](APPEARANCE.md#verification)
   for persistence and real-window checks. Use only test themes. Restore the
   starting look and remove only records created by this run.
-- [ ] Extend the [editor shots](../ops/checks/custom-theme.json) with each
+- [x] Extend the [editor shots](../ops/checks/custom-theme.json) with each
   new interaction and explicit pass conditions. Probe the computed colors of
   the edited element and a control that must stay unchanged. Capture the
   actual open menu, card or overlay. Review each picture and mark it seen.
@@ -503,11 +558,11 @@ untested with the look, surface, screenshot and any unexpected change.
   Metal Sepia Dark. Check blue and red, plus the adjacent grays
   `#757575` (Dark) and `#767676` (Light). Compare with the independent
   [readability calculation](../../scripts/readability.mjs).
-- [ ] Start on Lilac. Set Background to black, menus to white and a button
+- [x] Start on Lilac. Set Background to black, menus to white and a button
   to yellow. Expect a Dark window, dark marks on the white menu and a
   readable symbol on yellow. Check the reverse combination. Editing only
   a menu, card or accent must leave the global scheme alone.
-- [ ] Drag across the boundary in both directions. Type the same final
+- [x] Drag across the boundary in both directions. Type the same final
   hex. Compare the computed scheme, marks and edges after release, save,
   reload, tray refresh, Cancel and Reset. Check that a scheme change alone
   adds no saved key and cannot trigger draft retention.
@@ -516,21 +571,21 @@ untested with the look, surface, screenshot and any unexpected change.
 
 | Done | Screen | Exercise | Pass condition |
 |---|---|---|---|
-| [ ] | Max → pencil | Open at 1100 × 950 and wide. Increase text size. Scroll to the last field. Tab, arrow through the picker, Escape, enter invalid hex, correct it, reset one color and reset all. | Every field and Cancel remain reachable. Focus returns to the swatch. Invalid input blocks Save. Only Theme previews the draft. |
-| [ ] | Library, Search, Queue and a grown card | Hover rows and tiles. Ctrl/Shift select, right-click, open Sort, focus Search and view missing art. Edit Hover, Icons, Accent and each surface and border separately. | No resting icon or placeholder takes Hover. Selection, keyboard focus and the playing mark remain distinct. Menu edits leave cards alone. |
-| [ ] | Album detail, Now Playing and Sound | Edit Headings, Accent and Playback accent in turn. Seek, adjust volume, toggle Shuffle and Repeat, open EQ, change tracks and try missing artwork. | Play, progress, volume and EQ follow playback. The two curves remain distinct. Active states retain shape. Album text and the full player band remain legible. |
-| [ ] | Title bar, Network, Settings and notices | Set all window buttons to one color. Show success, warning, error, Live, update and rule states in the demo. Tab through controls. | Button symbols remain readable. Status, focus and lighting do not follow the buttons. Network levels still differ in monochrome. |
-| [ ] | Mini, Midi, Max, full player and tray | Resize, switch surfaces, open the tray, update the same theme ID, reload and cold start. | No clipping or stale tint. Inspect the first visible frame as well as the settled view. |
-| [ ] | Theme picker, Rulez and schedules | Save, copy and update. Close with three edits, then four. Interrupt a draft with a scheduled or rule change. Cancel a rapid picker drag. | Only explicit edits count. Three edits clear and four persist on ordinary close. Cancel discards the draft. The effective look wins and references survive reload. |
-| [ ] | Skin switch and protected controls | Switch away and back with a decoration edited. Try both schemes, low contrast and reduced motion. | Decorations stay local. General edits follow the theme. Warnings remain readable and Reset works. No extra album request occurs. |
+| [x] | Max → pencil | Open at 1100 × 950 and wide. Increase text size. Scroll to the last field. Tab, arrow through the picker, Escape, enter invalid hex, correct it, reset one color and reset all. | Every field and Cancel remain reachable. Focus returns to the swatch. Invalid input blocks Save. Only Theme previews the draft. |
+| [x] | Library, Search, Queue and a grown card | Hover rows and tiles. Ctrl/Shift select, right-click, open Sort, focus Search and view missing art. Edit Hover, Icons, Accent and each surface and border separately. | No resting icon or placeholder takes Hover. Selection, keyboard focus and the playing mark remain distinct. Menu edits leave cards alone. |
+| [x] | Album detail, Now Playing and Sound | Edit Headings, Accent and Playback accent in turn. Seek, adjust volume, toggle Shuffle and Repeat, open EQ, change tracks and try missing artwork. | Play, progress, volume and EQ follow playback. The two curves remain distinct. Active states retain shape. Album text and the full player band remain legible. |
+| [x] | Title bar, Network, Settings and notices | Set all window buttons to one color. Show success, warning, error, Live, update and rule states in the demo. Tab through controls. | Button symbols remain readable. Status, focus and lighting do not follow the buttons. Network levels still differ in monochrome. |
+| [x] | Mini, Midi, Max, full player and tray | Resize, switch surfaces, open the tray, update the same theme ID, reload and cold start. | No clipping or stale tint. Inspect the first visible frame as well as the settled view. |
+| [x] | Theme picker, Rulez and schedules | Save, copy and update. Close with three edits, then four. Interrupt a draft with a scheduled or rule change. Cancel a rapid picker drag. | Only explicit edits count. Three edits clear and four persist on ordinary close. Cancel discards the draft. The effective look wins and references survive reload. |
+| [x] | Skin switch and protected controls | Switch away and back with a decoration edited. Try both schemes, low contrast and reduced motion. | Decorations stay local. General edits follow the theme. Warnings remain readable and Reset works. No extra album request occurs. |
 
 ### Skin close-ups
 
-- [ ] **Press and Cyber.** Compare print, dots, grid, storm and card edges
+- [x] **Press and Cyber.** Compare print, dots, grid, storm and card edges
   with album light off and on. Skip rapidly. The last cover wins.
-- [ ] **Ocean and Glass.** Drag color and opacity controls through their
+- [x] **Ocean and Glass.** Drag color and opacity controls through their
   extremes. Inspect ripples, waves, glow, frosted panels and open menus.
   Check Glass on Moonlight and Black & Red. Cancel restores every layer.
-- [ ] **Metal and Happy.** Check brass on Sepia and gold on Black & Yellow.
+- [x] **Metal and Happy.** Check brass on Sepia and gold on Black & Yellow.
   Switch between same-base drafts and inspect textures. Check the title bar
   and icons over day, dusk and night skies. No stale texture or lost halo.

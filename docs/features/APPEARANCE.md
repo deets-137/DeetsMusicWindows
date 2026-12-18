@@ -1,13 +1,13 @@
 ---
 status: built
-desk_test: open
+desk_test: passed 2026-12-18
 sources: [index.html, src/appearance-widget.ts, src/theme-editor.ts, src/custom-themes.ts, src/theme-picker.ts, src/styles/appearance-widget.css, src/styles/theme-editor.css, src/styles.css, src/styles/skin.css, src/styles/themes.css, src/look.ts, src/look-ids.ts, src/look-schedule.ts, src/theme.ts, src/skin.ts, src/settings-check.ts, src/settings-store.ts, src/main.ts, src/np-bus.ts, src/tray.ts, src/agent-settings.ts, tests/custom-themes.test.ts, docs/ops/checks/custom-theme.json, docs/ops/checks/appearance-widget.mjs]
 updated: 2026-12-18
 ---
 # Appearance in Max
 
-This is the local dev implementation. The [color verification checklist](../ideas/appearance-colors.md#desk-test-checklist)
-tracks the remaining checks. The
+This is the local dev implementation. The [color verification checklist](appearance-colors.md#desk-test-checklist)
+records the results. The
 [ideas page](../ideas/customization-widget.md) covers later work.
 
 ## Open the editor
@@ -147,6 +147,14 @@ against the five background swatches. It reports the first issue and a
 count of the rest. Low contrast enables readable fallback controls.
 The listener can still save. Translucent layers also need rendered tests.
 
+On the title bar, a custom ink below 3:1 against Background gets the
+same one-pixel edge and soft halo as [Happy](happy.md). The title uses
+4.5:1. The edge is black or white, whichever contrasts more with the ink.
+The ink itself stays as chosen. The pencil remains visible so the listener
+can get back to Reset. Happy retains its usual edge over a changing sky
+when the ink already reads against Background. The volume pill and
+window buttons have their own fills and do not get the edge.
+
 | Control | Token |
 |---|---|
 | Headings font | `--font-title` |
@@ -189,15 +197,15 @@ inherited radius such as a pill. Reset restores that inherited value.
   publishes the selected ID. `src/tray.ts` reads the same local list.
   `src/agent-settings.ts` omits custom IDs from usage reports.
 
-## Verification and remaining review
+## Verification
 
 Run `npm run check` and `npx vite build`. The pure tests in
 `tests/custom-themes.test.ts` cover the threshold, value validation,
 copy, update, collision and settings restore.
 
-Use a separate dev profile for the UI checks. The editor test saves an
-example theme and a copy there. The runner restores the selected look
-but leaves those example records. Keep the owner's themes intact.
+Use a separate dev profile for the UI checks. The editor tests use a
+random name for the test theme and its copy. After restoring the selected
+look they remove just those records. The clock test spans a minute boundary.
 
 ```powershell
 npm run dev:app -- --second --hidden --perf
@@ -223,14 +231,12 @@ Library choices use `--option-fill`. It starts at the original theme tint.
 An explicit Accent edit changes it to `--picked`. Reset restores the
 original tint. Hover changes pointer feedback independently.
 
-The [component and mosaic checks](../ideas/appearance-colors.md#component-colors-and-cached-playlist-mosaics)
+The [component and mosaic checks](appearance-colors.md#component-colors-and-cached-playlist-mosaics)
 cover the remaining shared color assignments and cached playlist images.
 Card background also colors the inset artist facts, presentation and
 open Rulez boxes. They retain the original surface until edited.
 
-The same saved ID updated both the main window and tray. An outside
-settings change interrupted a draft. A timed schedule and a Rulez change
-still need separate tests. The demo covered the settled player surfaces
-in seven looks. Cold startup, larger text and custom edits across surfaces
-remain open. See [remaining color work](../ideas/appearance-colors.md#remaining-color-work)
-for the order, evidence and retest instructions. The second app was closed.
+The [December 18 run](appearance-colors.md#december-18-verification)
+covered the same saved ID in both windows, a clock schedule, a timed
+Rulez change, larger text, cold startup and live playback across sizes.
+The visible tray kept the saved theme.

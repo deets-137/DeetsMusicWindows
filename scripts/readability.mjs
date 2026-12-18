@@ -238,6 +238,18 @@ function score(item, px, scale) {
  */
 export async function readStep(page, evaluate, step, ctx) {
   const pages = [];
+  // A paused ocean still fades in as each worker image becomes ready.
+  // Freezing partway through that fade compares two different backdrops.
+  if (step.settleOcean && ctx.look.endsWith("-ocean")) {
+    await evaluate(page, `(async () => {
+      for (let i = 0; i < 100; i++) {
+        const bands = document.querySelectorAll(".app-body > .ocean .ocean__train[data-on]");
+        if (bands.length === 3 && [...bands].every(b => getComputedStyle(b).opacity === "1")) return;
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      throw Error("Ocean bands did not finish fading in");
+    })()`);
+  }
   if (step.scroll) {
     await evaluate(page, `(() => { const s = document.querySelector(${JSON.stringify(step.scroll)}); if (s) s.scrollTop = 0; })()`);
     for (let n = 1; n <= (step.pages ?? 30); n++) {

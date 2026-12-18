@@ -5766,7 +5766,30 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--accent); }
 [data-hook-scene="on"] .app-body,
 [data-hook-scene="on"] .scene { overflow: clip; overflow-clip-margin: var(--titlebar-h); }
 [data-hook-scene="on"] .titlebar { z-index: 3; }
-[data-hook-scene="on"] .titlebar :is(.app-title, button:not(.vol__pill *, .light)) { filter: var(--scene-titlebar-halo); }
+/* Keep Happy's sky edge. A custom ink that would disappear against
+   Background takes a contrasting edge instead. Leave popovers alone. */
+:where([data-hook-scene="on"]) .titlebar :where(.app-title, button:not(.vol__pill *, .light)) {
+  --bar-edge: var(--scene-titlebar-edge);
+  filter: var(--scene-titlebar-halo);
+}
+.titlebar :is(.app-title, .cog__btn, .updates__btn, .donate__btn, .net__btn, .compass__btn, .rewind-top__btn,
+  .pin__btn, .ce-top__btn, .web-top__btn, .room__btn, .sound__btn, .sleep__btn) {
+  --bar-edge: var(--bar-muted-icon-edge, var(--scene-titlebar-edge));
+  filter: var(--scene-titlebar-halo, none);
+}
+.titlebar :is(.updates__btn, .donate__btn, .net__btn, .compass__btn, .pin__btn, .ce-top__btn) {
+  --bar-edge: var(--bar-subtext-edge, var(--scene-titlebar-edge));
+}
+.titlebar :is(.room__btn, .sound__btn, .sleep__btn, .web-top__btn, .ce-top__btn):hover {
+  --bar-edge: var(--bar-text-edge, var(--scene-titlebar-edge));
+}
+.titlebar .app-title, .titlebar .ce-top__btn[aria-pressed=true] {
+  --bar-edge: var(--bar-title-edge, var(--scene-titlebar-edge));
+}
+.titlebar :is(.updates__btn, .donate__btn, .net__btn, .compass__btn, .rewind-top__btn, .pin__btn):is(:hover, [aria-expanded=true]),
+.titlebar :is(.cog__btn:hover, .pin__btn[aria-pressed=true], .room__btn[data-in], .sleep__btn[data-armed], .sound__btn[data-armed]) {
+  --bar-edge: var(--bar-accent-edge, var(--scene-titlebar-edge));
+}
 .scene--back { z-index: 0; }
 .scene--front { z-index: 2; }   /* over .bento (z 1) */
 /* Deets and Happy over the grass (z 2, after the front layer); over the grand opening's card

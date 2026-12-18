@@ -110,37 +110,23 @@ extension's icons are LANCZOS resizes of the same file.
 
 ## Open now
 
-**Resume [Appearance in Max](features/APPEARANCE.md) · 2026-12-18.**
+**[Appearance in Max](features/APPEARANCE.md) · 2026-12-18.**
 The local editor has the 18 approved colors, automatic Light/Dark and
 a separate collapsible section for each skin with decorations.
-**Start with [remaining color work](ideas/appearance-colors.md#remaining-color-work).**
-The selected Filter row and three active Library pills matched 1.5.3
-on Lilac Press, Moonlight Glass and Sepia Metal. See the notes on
-More icon edges and Glass. Checked both playing marks, both EQ curves,
-Library artwork and open Quick settings on seven looks. Fixed Apple Music
-and Discord contrast on hover and selection in mixed custom themes.
-The [component and mosaic checks](ideas/appearance-colors.md#component-colors-and-cached-playlist-mosaics)
-matched the release paints across 42 looks. Next test the skin effects
-and Windows editor lifecycle, then finish the wider screenshot comparisons
-in batches. The [release comparison](ideas/appearance-colors.md#comparison-with-release-153)
-matched all 11,837 text readings in 204 paired captures. The original
-Sort difference only showed in the pictures. Aditya chose to keep
-Ocean colors exactly as shipped despite the documented contrast issue.
-Use 1100 × 950 for Max. Aditya excluded the 495 × 750 case.
-Keep Digital separate. Check the current diff first. Keep unrelated DeetsPod
-and Linux work separate. Leave the installed player and main dev profile
-alone. The latter has a saved theme with canvas, surface and font-title.
-The second profile is back on Cyber and Black & Red. The color isolation
-test saved no themes and the second app was closed. The owner is working
-elsewhere. Use the hidden second app and stop to notify him before any
-step that needs control of the desktop.
+See the [Windows checks and release comparison](features/appearance-colors.md#december-18-verification).
+The title bar uses Happy's outline on low-contrast custom inks.
+Keep the built-in Ocean colors as shipped. Sharing and Album theme
+are separate work. Use 1100 × 950 for Max. Aditya excluded
+495 × 750. Use the second profile for tests. Keep the installed player
+and main dev profile separate.
 
 Open the pencil to edit directly. Base skin keeps the original styling.
 Theme previews edits. Reset to default clears overrides. Cancel discards
 the draft. Other closes keep four or more changed settings for the session.
-The editor and skin section checks passed. See the [test notes](features/APPEARANCE.md#verification-and-remaining-review)
-for remaining review. [Sharing and Album theme](ideas/customization-widget.md)
-are future work.
+The color refactor passed its desk test. Next, discuss how to make the
+Appearance panel easier to use. No panel changes have been chosen.
+See the [test notes](features/APPEARANCE.md#verification)
+and the [planned additions](ideas/customization-widget.md).
 
 **Next release · Last.fm pause.** Replace the draft heading above 1.5.3 in
 [release notes](ops/RELEASE-NOTES.md) with the chosen version and release date

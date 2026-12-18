@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { wcag } from "../scripts/readability.mjs";
-import { schemeFor } from "../src/appearance-colors";
+import { schemeFor, titlebarEdge } from "../src/appearance-colors";
 import { activeEdits, builtins, decorations, palette, validTheme, type CustomTheme } from "../src/custom-themes";
 
 test("18 shared colors and only the selected skin's decorations apply, without discarding other edits", () => {
@@ -31,6 +31,14 @@ test("scheme matches the readability runner, including the two grays at the cros
     assert.equal(schemeFor(hex), expected);
     assert.equal(schemeFor(hex), wcag(rgb,[0,0,0]) > wcag(rgb,[255,255,255]) ? "light" : "dark");
   }
+});
+
+test("title bar edges protect dark and light ink only below the contrast threshold", () => {
+  assert.equal(titlebarEdge("#166688", "#132846", 3), "light");
+  assert.equal(titlebarEdge("#FFFFEE", "#FFFFFF", 3), "dark");
+  assert.equal(titlebarEdge("#FFFFFF", "#000000", 4.5), undefined);
+  assert.equal(titlebarEdge("#888888", "#FFFFFF", 3), undefined);
+  assert.equal(titlebarEdge("#888888", "#FFFFFF", 4.5), "dark");
 });
 
 test("drag holds the previous scheme near equal contrast, release uses the exact value", () => {
