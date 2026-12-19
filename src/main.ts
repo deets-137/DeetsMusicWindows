@@ -76,6 +76,7 @@ import { initSotd } from "./sotd";
 import { initQueuePersist } from "./queue-persist";
 import { initUpdater } from "./updater";
 import { initUpdatesButton } from "./updates-btn";
+import { initAnnouncements } from "./announcements";
 import { initRewindButton } from "./rewind-btn";
 import { initAppearanceWidget } from "./appearance-widget";
 import { initPin } from "./pin";
@@ -717,6 +718,7 @@ window.addEventListener("DOMContentLoaded", () => {
   later.push(["initRulesWindow", () => initRulesWindow()]); // RULEZ.md §10.1: the window's width and height, one recheck per settled resize
   later.push(["initGpu", () => initGpu()]); // GRAPHICS-FALLBACK.md: the `graphics` fact, the toast, the GPU-process watch
   later.push(["initUsage", () => initUsage()]); // USAGE-COUNTS.md: the notice once, then each report at its own random moment
+  later.push(["initAnnouncements", initAnnouncements]);
   window.addEventListener("deets:boot-done", () => boot("emitAppOpen", () => emitAppOpen()), { once: true });
 
   // ── Volume: the titlebar pill (NEXT-VERSION §20). A level meter when small; on hover it

@@ -26,6 +26,7 @@ import { currentSurface, onSurfaceChange } from "./surface";
 import { makeDropdown } from "./dropdown";
 import { enterRows } from "./pop";
 import { setting, effective, adaptiveUnhidden } from "./settings-store";
+import { countUse } from "./use-counts";
 import { settingsRows, type SettingEntry } from "./settings-card";
 import { tracks } from "./track-store";
 import { creditIndex } from "./artist-credit";
@@ -1496,6 +1497,7 @@ function runRow(i: number, alt = false): void {
   const r = rows[i];
   if (!r || r.disabled) return;
   diag.log("compass:run", { group: r.group, title: r.title, alt });
+  countUse("compass.run");
   if (alt && r.alt) {
     r.alt.run();
     went = true;

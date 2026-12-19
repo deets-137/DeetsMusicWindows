@@ -357,6 +357,7 @@ export interface Settings {
   addToQueueAt: "end" | "afterAdded";
   /** After a right-click Add to Queue, a notice gives the queue positions of the songs. */
   addToQueueToast: boolean;
+  announcementToasts: boolean;
   /** The wheel anywhere on the Now Playing card steps the volume (WHEEL-VOLUME.md). Off: the wheel
    *  passes through. The title bar pill always takes the wheel. */
   playerWheelVolume: boolean;
@@ -730,6 +731,7 @@ export const DEFAULTS: Settings = {
   dropPlayQueue: "keep", // user's call 2026-09-14: a drop on Now Playing keeps Up Next
   addToQueueAt: "end", // his call 2026-11-09: an existing install keeps what it does today; a new install is seeded "afterAdded" (seedOnboarding)
   addToQueueToast: true, // his call 2026-11-09: a success was silent, and the songs at the end of a long Up Next looked lost
+  announcementToasts: true,
   spacePlayPause: false, // his call 2026-11-16 (live ticket Ifdw99vR5TYBOeLY): off, so a user who presses a focused button with Space keeps it
   playerWheelVolume: true, // his call 2026-10-27: on; the card has nothing that scrolls, and the sound itself is the feedback
   previousReach: "lookback",

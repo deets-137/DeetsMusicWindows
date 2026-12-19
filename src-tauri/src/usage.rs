@@ -359,6 +359,23 @@ fn run_key(key: &str, v: &str) -> String {
 
 /// Counts since the last fold into the file.
 static NOW: Mutex<Option<Counts>> = Mutex::new(None);
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+static COLLECT: AtomicBool = AtomicBool::new(true);
+static GENERATION: AtomicUsize = AtomicUsize::new(0);
+
+/// Invalidate sends before waiting on disk. The page serializes re-enabling after this command.
+#[tauri::command]
+pub async fn usage_consent(enabled: bool) -> Result<(), String> {
+    GENERATION.fetch_add(1, Ordering::SeqCst);
+    COLLECT.store(enabled, Ordering::SeqCst);
+    if enabled { return Ok(()); }
+    tauri::async_runtime::spawn_blocking(|| {
+        let _one = FOLD.lock_or_recover();
+        *NOW.lock_or_recover() = None;
+        let path = path().ok_or("usage path unavailable")?;
+        crate::safe_file::write_atomic(&path, b"{}").map_err(|e| e.to_string())
+    }).await.map_err(|e| e.to_string())?
+}
 /// One fold at a time: the hourly line, quit and a front-end read may meet.
 static FOLD: Mutex<()> = Mutex::new(());
 
@@ -368,7 +385,9 @@ fn with_now(f: impl FnOnce(&mut Counts)) {
         Ok(g) => g,
         Err(p) => p.into_inner(),
     };
-    f(g.get_or_insert_with(Counts::default));
+    if COLLECT.load(Ordering::SeqCst) {
+        f(g.get_or_insert_with(Counts::default));
+    }
 }
 
 /// A WARN or ERROR line (log.rs `write`). `level` is "WARN " or "ERROR".
@@ -515,6 +534,7 @@ const RUNNING: &str = env!("CARGO_PKG_VERSION");
 /// (`WeekFile::fold_in`). Blocking file work: call it from a background thread or `spawn_blocking`.
 pub fn fold() {
     let _one = FOLD.lock_or_recover();
+    if !COLLECT.load(Ordering::SeqCst) { return; }
     let Some(path) = path() else { return };
     let fresh = {
         let mut g = match NOW.lock() {
@@ -600,6 +620,9 @@ pub async fn usage_health(app: tauri::AppHandle) -> Result<serde_json::Value, St
 /// send, or no worker for this build.
 #[tauri::command]
 pub async fn usage_send(kind: String, body: Option<serde_json::Value>, app: tauri::AppHandle) -> Result<bool, String> {
+    let generation = GENERATION.load(Ordering::SeqCst);
+    let allowed = || COLLECT.load(Ordering::SeqCst) && GENERATION.load(Ordering::SeqCst) == generation;
+    if !allowed() { return Ok(false); }
     let Some(base) = base() else {
         crate::log::info(&format!("usage: {kind} not sent: a dev build sends only to DEETS_USAGE_BASE"));
         return Ok(false);
@@ -683,7 +706,9 @@ pub async fn usage_send(kind: String, body: Option<serde_json::Value>, app: taur
         if let Some(key) = crate::apple::build_key() {
             req = req.header(crate::apple::BUILD_HEADER, key);
         }
+        if !allowed() { return Ok(false); }
         let response = req.body(text).send().await.map_err(|e| format!("usage: {kind} not sent: {e}"))?;
+        if !allowed() { return Ok(false); }
         let status = response.status();
         if status.is_success() && route == "day" {
             if let Some(header) = response.headers().get("X-Deets-Lastfm-Reads") {

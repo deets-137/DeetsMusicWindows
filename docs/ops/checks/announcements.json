@@ -1,0 +1,254 @@
+{
+  "shots": [
+    {
+      "id": "announcements-max",
+      "source": "dev",
+      "secondOnly": true,
+      "kind": "still",
+      "size": "max",
+      "settings": {
+        "surfaceAutoFlip": false,
+        "menuMode": "click",
+        "announcementToasts": true,
+        "toasts": "all"
+      },
+      "steps": [
+        {
+          "invoke": {
+            "public_config": {
+              "patch": {
+                "announcements": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "created": 1750000000000,
+                    "revision": 1,
+                    "signature": "xxhSZqVB8Cb1nZR6iaPN0DRrDw//f3vLcRgYBR3qmmC2tjGfrTAUktUuIJWSJWahZtstfM9nFRB6j8Id5CbtVA==",
+                    "expires": null,
+                    "toast": true,
+                    "text": "<b>Update</b> · Last.fm is back online."
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "eval": "window.newsAmbient=document.documentElement.dataset.ambient; window.__updates.news(true).then(()=>{delete document.documentElement.dataset.ambient;document.dispatchEvent(new Event('visibilitychange'))})"
+        },
+        {
+          "eval": "window.__updates.news()"
+        },
+        {
+          "wait": 180
+        },
+        {
+          "probe": "[...document.querySelectorAll('.toast__btn')].some(x=>x.textContent==='View')",
+          "expect": true,
+          "name": "One timed toast while visible"
+        },
+        {
+          "eval": "[...document.querySelectorAll('.toast__btn')].find(x=>x.textContent==='View')?.click()"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "eval": "window.__updates.news()"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "name": "Max announcements and panel state",
+          "probe": "[document.documentElement.dataset.surface,document.querySelector('#updates-panel').hidden,document.querySelector('#updates-bugs .news')?.outerHTML,document.querySelector('#quick-panel').hidden]"
+        },
+        {
+          "name": "Text only, above Bugs",
+          "probe": "(()=>{const el=document.querySelector('#updates-bugs .news');return !!el&&!el.hidden&&el.textContent.includes('<b>Update</b>')&&!el.querySelector('b')&&!!el.nextElementSibling?.matches('[data-qgroup]')})()",
+          "expect": true
+        },
+        {
+          "invoke": {
+            "public_config": {
+              "patch": {
+                "announcements": []
+              }
+            }
+          }
+        },
+        {
+          "eval": "window.__updates.news()"
+        },
+        {
+          "name": "Withdrawal",
+          "probe": "!document.querySelector('.news:not([hidden])')",
+          "expect": true
+        },
+        {
+          "invoke": "reset"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "eval": "if(window.newsAmbient) document.documentElement.dataset.ambient=window.newsAmbient;delete window.newsAmbient"
+        }
+      ]
+    },
+    {
+      "id": "announcements-midi",
+      "source": "dev",
+      "secondOnly": true,
+      "kind": "still",
+      "size": "midi",
+      "settings": {
+        "surfaceAutoFlip": false,
+        "menuMode": "click",
+        "announcementToasts": false
+      },
+      "steps": [
+        {
+          "invoke": {
+            "public_config": {
+              "patch": {
+                "announcements": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "created": 1750000000000,
+                    "revision": 1,
+                    "signature": "xxhSZqVB8Cb1nZR6iaPN0DRrDw//f3vLcRgYBR3qmmC2tjGfrTAUktUuIJWSJWahZtstfM9nFRB6j8Id5CbtVA==",
+                    "expires": null,
+                    "toast": true,
+                    "text": "<b>Update</b> · Last.fm is back online."
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "eval": "window.__updates.open()"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "eval": "window.__updates.news()"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "name": "Text only, above Bugs",
+          "probe": "(()=>{const el=document.querySelector('#quick-rows .news');return !!el&&!el.hidden&&el.textContent.includes('<b>Update</b>')&&!el.querySelector('b')&&!!el.nextElementSibling?.matches('[data-qgroup]')})()",
+          "expect": true
+        },
+        {
+          "invoke": {
+            "public_config": {
+              "patch": {
+                "announcements": []
+              }
+            }
+          }
+        },
+        {
+          "eval": "window.__updates.news()"
+        },
+        {
+          "name": "Withdrawal",
+          "probe": "!document.querySelector('.news:not([hidden])')",
+          "expect": true
+        },
+        {
+          "invoke": "reset"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 400
+        }
+      ]
+    },
+    {
+      "id": "announcements-mini",
+      "source": "dev",
+      "secondOnly": true,
+      "kind": "still",
+      "size": "mini",
+      "settings": {
+        "surfaceAutoFlip": false,
+        "menuMode": "click",
+        "announcementToasts": false
+      },
+      "steps": [
+        {
+          "invoke": {
+            "public_config": {
+              "patch": {
+                "announcements": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "created": 1750000000000,
+                    "revision": 1,
+                    "signature": "xxhSZqVB8Cb1nZR6iaPN0DRrDw//f3vLcRgYBR3qmmC2tjGfrTAUktUuIJWSJWahZtstfM9nFRB6j8Id5CbtVA==",
+                    "expires": null,
+                    "toast": true,
+                    "text": "<b>Update</b> · Last.fm is back online."
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "eval": "window.__updates.open()"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "eval": "window.__updates.news()"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "name": "Text only, above Bugs",
+          "probe": "(()=>{const el=document.querySelector('#quick-rows .news');return !!el&&!el.hidden&&el.textContent.includes('<b>Update</b>')&&!el.querySelector('b')&&!!el.nextElementSibling?.matches('[data-qgroup]')})()",
+          "expect": true
+        },
+        {
+          "invoke": {
+            "public_config": {
+              "patch": {
+                "announcements": []
+              }
+            }
+          }
+        },
+        {
+          "eval": "window.__updates.news()"
+        },
+        {
+          "name": "Withdrawal",
+          "probe": "!document.querySelector('.news:not([hidden])')",
+          "expect": true
+        },
+        {
+          "invoke": "reset"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 400
+        }
+      ]
+    }
+  ]
+}

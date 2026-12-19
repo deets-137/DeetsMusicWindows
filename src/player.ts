@@ -25,6 +25,7 @@ import { materializeTrack } from "./search";
 import { recordStationPlay, type Station } from "./radio";
 import * as diag from "./diag";
 import { countUse } from "./use-counts";
+import { cancelAttempt, failAttempt, interruption, startAttempt } from "./usage-activity";
 import { installLicenseWatch, licenseTrace, inFlightNow, openLicenseTimes, lastRenewAfter, onRenewal } from "./license-watch";
 import { nextRenewalAt, releaseAt } from "./idle-release";
 import { errorFields, compactEvent } from "./license-reply";
@@ -1004,6 +1005,8 @@ let pauseNote: { why: string; at: number } | null = null;
 let wasPlaying = false;
 
 function notePause(why: string): void {
+  // A load pauses the outgoing item before replacing MusicKit's queue.
+  if (why !== "load") cancelAttempt();
   pauseNote = { why, at: performance.now() };
 }
 
@@ -1117,6 +1120,7 @@ function endMidStall(end: string): void {
   const secs = (performance.now() - s.since) / 1000;
   if (secs >= 1 || end !== "played") diag.log("player:buffer", { id: s.id, at: Math.round(s.at), s: Math.round(secs), end, mode });
   if (secs >= 1) netNote({ kind: "stall", s: secs }); // a seek's short buffer is not a stall
+  if (secs >= 1) interruption(end === "played");
 }
 
 function checkMidStall(): void {
@@ -2091,7 +2095,12 @@ function loadFromModel(m: any, autoplay = true, opts: LoadOpts = {}): Promise<vo
       diag.log("player:loadSkip", { gen, superseded: loadGen });
       return; // a newer load was requested while this one waited — it covers the model's state
     }
-    return doLoadFromModel(m, autoplay, opts);
+    if (autoplay && queue.getCurrent()) startAttempt();
+    else cancelAttempt();
+    return doLoadFromModel(m, autoplay, opts).catch(e => {
+      if (gen === loadGen) failAttempt();
+      throw e;
+    });
   });
   loadChain = run.then(
     () => {},
@@ -3496,7 +3505,8 @@ export async function playPause(why = "button"): Promise<void> {
     // Armed BEFORE the await: on a song stuck in `waiting`, play() never settles, so a check
     // armed after it never ran (live, 2026-10-04: Play at 0:13 did nothing, no silentStart).
     watchForSound("play"); // a stuck song ignores play(): the check reloads it
-    await m.play();
+    startAttempt();
+    try { await m.play(); } catch (e) { failAttempt(); throw e; }
     scheduleGrow(); // a preloaded window is the small click window — grow it like any click
     return;
   }

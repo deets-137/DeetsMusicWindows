@@ -9,6 +9,7 @@ import { noticeOff, toast } from "./toast";
 import * as diag from "./diag";
 
 interface ReplyNews {
+  support: boolean;
   code: string;
   kind: string;
   title: string;
@@ -37,7 +38,7 @@ async function check(): Promise<void> {
     const what = n.kind === "issue" ? "bug report" : "suggestion";
     toast({
       kind: "info",
-      text: `Aditya replied to your ${what}: “${n.title}”`,
+      text: `${n.support ? "DeetsMusic Support" : "Aditya"} replied to your ${what} “${n.title}”`,
       dismissKey: NOTICE_KEY,
       actions: [{ label: "Open", run: () => void invoke("report_open", { code: n.code }).catch((e) => console.warn("[report] open", e)) }],
     });

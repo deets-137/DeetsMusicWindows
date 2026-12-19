@@ -20,6 +20,7 @@ import { makeDropdown, type DropdownHandle } from "./dropdown";
 import { enterRows } from "./pop";
 import { onUpdateStatus, updateStatus, updateStatusWords, isDevBuild, isRequiredUpdate, checkForUpdate, download, restartNow, type UpdateStatus } from "./updater";
 import { releaseLeads } from "./release-leads";
+import { forgetFixture, refreshAnnouncements } from "./announcements";
 import { mountSettingsParts, quickFoldOpen, toggleQuickFold, newMarkVersions } from "./settings-card";
 import { setting, ownSetting, isFreshInstall, DEFAULT_CHANGES, type Settings } from "./settings-store";
 import { opensWhatsNew, offeredDefaultVersions, compareVersions, assumedLastRun } from "./update-rules";
@@ -131,7 +132,7 @@ declare global {
      *  no download). `__updates.fake("downloading", 0.4)`, then `__updates.real()`.
      *  `asVersion("1.3.0")` runs the panel and the update card as that version, from its entry in
      *  RELEASE-NOTES.md, across reloads; `asVersion(null)` ends it (UPDATE-CARD.md §3.16). */
-    __updates?: { fake: (state: UpdateStatus["state"], got?: number) => void; real: () => void; asVersion: (v: string | null) => void };
+    __updates?: { fake: (state: UpdateStatus["state"], got?: number) => void; real: () => void; asVersion: (v: string | null) => void; news: (reset?: boolean) => Promise<void>; open: () => void };
   }
 }
 
@@ -410,6 +411,11 @@ export function initUpdatesButton(): void {
   onStatus(updateStatus());
   if (import.meta.env.DEV) {
     window.__updates = {
+      open: openUpdatesPanel,
+      news: (reset) => {
+        if (reset) forgetFixture();
+        return refreshAnnouncements(true);
+      },
       fake: (state, got = 0.4) => {
         const real = updateStatus();
         const next = "0.29.0";
@@ -445,6 +451,7 @@ export function initUpdatesButton(): void {
       } else forceOpen = openWhatsNew;
       openWhatsNew = false;
       mountBugs();
+      void refreshAnnouncements(true);
       mountRate();
       renderTop();
       keepRightInWindow(root, panel);

@@ -40,7 +40,7 @@ export const DAY_MINUTES = 1440;
 /** The day the day count's minutes describe (§17, his call 2026-11-01): the last day that sent a
  *  day count, now over. null: nothing sent before, or the last count was today. */
 export function listenDay(state: UsageState, now: Date): string | null {
-  return state.day && state.day !== utcDay(now) ? state.day : null;
+  return state.day && state.day > (state.excludedThrough ?? "") && state.day < utcDay(now) ? state.day : null;
 }
 
 /** The whole minutes listened on one UTC day: every play that started on it (Rewind's rule,
@@ -123,6 +123,12 @@ export interface OpenClock { id: string; at: number; ms: number }
 
 /** What this install last sent, kept in its own storage and never sent (§3.1). */
 export interface UsageState {
+  /** Never reconstruct listening from the play log across a break in consent. */
+  excludedThrough?: string;
+  resetHealth?: boolean;
+  cohort?: string;
+  returned?: boolean;
+  activitySince?: string;
   /** The UTC day, ISO week and month of the last day count that reached the worker. */
   day?: string;
   week?: string;

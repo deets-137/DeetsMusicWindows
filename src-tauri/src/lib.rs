@@ -420,6 +420,7 @@ pub fn run() {
             app_restart,
             apple::apple_remote_config,
             donate::donate_total,
+            csp::public_config,
             clipboard::clipboard_write,
             apple::apple_begin_auth,
             apple::apple_connection_status,
@@ -696,6 +697,7 @@ pub fn run() {
             report::report_close,
             report::report_clear,
             usage::usage_health,
+            usage::usage_consent,
             usage::usage_send,
         ]))
         .build(tauri::generate_context!())

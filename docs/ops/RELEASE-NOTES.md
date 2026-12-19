@@ -50,6 +50,14 @@ download page. Older entries stay as written: they were true for their version.
 
 ## Next release (draft)
 
+**Read announcements in Updates.** See news and service notices above Bugs and suggestions.
+Click View on a notice to read the message. To silence these notices, turn off Announcement
+toasts in Settings under Menus, hints and notices.
+
+**See what usage counts include.** Open Settings, About, What is sent. Daily reports now
+include activity, repeat use, playback outcomes and announcement views. The first report
+date helps measure returns within 30 days. Send usage counts still controls reporting.
+
 **Last.fm lookups temporarily paused.** Last.fm now requires a paid subscription for apps
 to retrieve listening statistics and music information. Previously saved information remains
 available for up to 30 days. Scrobbling continues as usual. You do not need to purchase a

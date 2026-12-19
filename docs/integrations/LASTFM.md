@@ -47,7 +47,7 @@ refresh is due. A failed refresh does not guarantee a stale value will show.
 
 ### Pausing and restoring lookups
 
-> **Part:** built · 2026-12-16 · pending app release and daily header deployment.
+> **Part:** built · 2026-12-16 · daily header deployed 2026-12-19, app release pending.
 
 Each process starts with reads off. Rust checks the six exemptions above before
 consulting the switch. Connect, Now Playing, radio, the saved session and the

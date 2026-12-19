@@ -69,6 +69,10 @@
 :root[data-motion="reduced"] .updates__up, :root[data-motion="reduced"] .updates__down, :root[data-motion="reduced"] .updates__bar, :root[data-motion="reduced"] .updates__got { transition: none; }
 
 /* ── The panel ── */
+.news { flex: none; min-width: 0; }
+.news article { padding-block: var(--space-2); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); font-size: var(--fs-subtext); }
+.news time { display: block; color: var(--subtext); margin-bottom: var(--space-1); }
+.news article + article { border-top: thin solid var(--border); }
 .updates__panel {
   position: absolute; top: 100%; left: 0;
   --pop-origin: top left;

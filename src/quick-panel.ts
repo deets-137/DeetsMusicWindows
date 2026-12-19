@@ -15,6 +15,7 @@ import { enterRows } from "./pop";
 import { mountSettingsParts, unseenNewIn, unseenNewAny, seedNewMarks, type SettingsPart } from "./settings-card";
 import { onSkinChange } from "./skin";
 import { APPLE_SIGIL } from "./apple-sigil";
+import { refreshAnnouncements } from "./announcements";
 import { requestCard, requestSetting } from "./layout-bus";
 import { setting, setSetting, onSettingsChange } from "./settings-store";
 import { isGrownCard, collapseGrow, onGrowChange } from "./card-grow";
@@ -185,6 +186,7 @@ export function initQuickPanel(): void {
     body.hidden = !part;
     acct.hidden = part !== "apple";
     if (part) {
+      if (part === "bugs") void refreshAnnouncements(true);
       // A group's fold (QUICK-SETTINGS.md §12) grows or shrinks the panel the same way.
       rows = mountSettingsParts(rowsHost, PARTS[part], "quick", (change) => {
         const from = panel.offsetHeight;

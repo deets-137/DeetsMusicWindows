@@ -63,6 +63,7 @@ import { mcpPanel, type McpPanel } from "./mcp-panel";
 import { takeSettingRequest, onSettingRequest } from "./layout-bus";
 import { takeReportDraft } from "./report-draft";
 import { whatIsSent } from "./usage";
+import { mountAnnouncements } from "./announcements";
 import { rowDrag } from "./row-drag";
 import { searchField, fieldClearHTML } from "./search-field";
 import { sharePauseLeft, pauseSharingForAnHour } from "./presence";
@@ -264,6 +265,7 @@ const NEW_MARKS: NewMark[] = [
   { since: "1.4.2", section: "Playback", row: "addqueuetoast" },
   { since: "1.5.0", section: "Playback", row: "spaceplay" }, // Play/Pause on Space, built 2026-11-16 (live ticket Ifdw99vR5TYBOeLY)
   { since: "1.5.3", section: "About", row: "storerate" }, // Rate DeetsMusic on the Microsoft Store, built 2026-12-02 (STORE.md)
+  { since: "1.6.0", section: "Menus, hints and notices", row: "announcementtoasts" },
 ];
 /** A choice or range row's hint: its words, or the function that gives them now. */
 const rowHint = (r: { hint?: string | (() => string | undefined) }): string | undefined =>
@@ -532,7 +534,7 @@ const RESET_GROUPS: ResetGroup[] = [
   {
     id: "menus", label: "Menus, hints and notices",
     hint: "Open menus on hover, the three hover-hint rows, Show notices, and the Compass outside-click rule",
-    keys: ["menuMode", "hoverHints", "hoverHintDelay", "hoverSongNames", "toasts", "goToTarget", "compassCloseAway"],
+    keys: ["menuMode", "hoverHints", "hoverHintDelay", "hoverSongNames", "toasts", "announcementToasts", "goToTarget", "compassCloseAway"],
   },
   { id: "window", label: "Window", hint: "Tray icon opens, Resize changes surface, the five open sizes, Layout for Max, the sides of Now Playing and the Queue in Max, Shade behind the title, Keep on top, the Growing and drilling rows, and Keep card places on restart. Not Close to tray or Start with Windows", keys: ["trayView", "surfaceAutoFlip", "volumeShrink", "sizeMini", "sizePlayer", "sizeCover", "sizeMidi", "sizeMax", "maxShortWindow", "maxCards", "maxStageSide", "fpQueueSide", "npShade", "alwaysOnTop", "cardGrow", "cardGrowOutside", "cardGrowPick", "cardGrowView", "drillGrow", "cardDrill", "cardDrillBring", "cardMemoryDisk", "moveSections"] },
   {
@@ -1674,6 +1676,7 @@ function mountSettings(
           hint: "Everything: confirmations too. Failures: only when an action couldn't do what it said",
           options: [{ value: "all", label: "Everything" }, { value: "failures", label: "Failures" }],
         },
+        storeToggle("announcementtoasts", "Announcement toasts", "announcementToasts", () => "Show a notice for new announcements. Show notices = Failures hides it. Read all current announcements in Updates"),
         {
           // RULEZ.md §10.1 (FUTURE-SETTINGS §20): a row that makes a rule (RULES.md §13).
           kind: "choice", id: "gototarget", label: "Go to opens", key: "goToTarget",
@@ -3000,7 +3003,7 @@ function mountSettings(
           const tail = p.rows ? "" : tailOf(s);
           if (!rows.length && !tail) return "";
           if (p.bare) return rows.map(rowHTML).join("") + tail;
-          return quickGroups(s.title, rows)
+          return (s.title === "Bugs" ? '<section class="news" hidden></section>' : "") + quickGroups(s.title, rows)
             .map((g, i) => ({ ...g, key: (p.fold ?? "") + g.key, label: i === 0 && p.label ? p.label : g.label }))
             .map((g, i, all) => {
               const open = quickFoldOpen(g.key);
@@ -3024,6 +3027,8 @@ function mountSettings(
             .join("");
         })
         .join("");
+      const news = body.querySelector<HTMLElement>(".news");
+      if (news) mountAnnouncements(news);
     } else {
     // The sections this render draws, in the user's own order (MOVABLE-ROWS.md §2): the
     // rank list sorts them, and a section it does not name keeps the built-in place and

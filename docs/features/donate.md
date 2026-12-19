@@ -2,7 +2,7 @@
 status: built
 desk_test: passed 2026-11-05
 sources: [src/donate-btn.ts, src/donate-rules.ts, src-tauri/src/donate.rs, src/styles/donate.css, src/styles/skin.css, src/main.ts, src/compass.ts, src/dropdown.ts, index.html]
-updated: 2026-11-05
+updated: 2026-12-19
 ---
 # The Donate button — a dollar sign in the Max title bar
 
@@ -59,10 +59,13 @@ updated: 2026-11-05
 - **The bar:** the song scrubber's track and fill with no handle. The marks are the sleep dial's
   major ticks, taller than the track.
 - **The total (built 2026-11-05, in 1.4; his calls: on the admin page, a new Donate tab, the fill
-  slides, bars only).** He sets whole dollars on the admin page's Donate tab. `POST /admin/donated`
-  (owner only) writes the `donated` row in DeetsSupport's D1 `config` table, and `GET /config`
-  returns it. The tab reads `GET /admin/donated`, not `/config`, which hides a database fault; on a
-  failed read Save stays off, so an unknown total is never saved over the real one. Each panel open calls `donate_total` (`donate.rs`, async, 5 s), which sends no user ID.
+  slides, bars only).** The new Publishing tab signs whole dollars and a revision with
+  [the announcement key](UpdatesButton.md#announcements). Read the previous total first.
+  Save stays off on a failed read. A conflicting edit requires a reload. The Worker keeps
+  the signature in a private publishing record and the number in the existing donated row.
+  Older clients still receive the number even if the Worker rolls back.
+  The new Donate panel reads public_config and checks the signature and revision before
+  updating. A missing or invalid signature leaves the last amount in place.
   The page cannot make the call: the CSP stays as it is (ideas/donations.md §5). The last amount is
   in `localStorage` (`deets.donateTotal`), so it shows at once. Only a new amount moves the bar:
   `--donate-fill-slide`, none under reduced motion. On a failure, or with no row, the panel keeps the

@@ -3,7 +3,7 @@ status: shipped
 shipped_in: 0.27.0
 desk_test: passed 2026-10-13
 sources: [src/usage.ts, src/usage-rules.ts, src/usage-keys.ts, src-tauri/src/usage.rs, scripts/usage-keys.mjs, scripts/usage-r2.mjs, docs/ops/checks/usage-worker.mjs, src/settings-store.ts, src/agent-settings.ts, src/settings-card.ts, src/updater.ts, src-tauri/src/apple_calls.rs, src-tauri/src/log.rs, src-tauri/src/watchdog.rs, src-tauri/src/dbhealth.rs, src-tauri/src/apple.rs, README.md, src/error-fp.ts, src/diag.ts, src-tauri/src/gpu.rs, src/license-watch.ts, scripts/errors-where.mjs, vite.config.ts, src/report-draft.ts, src/stats.ts, src/rewind.ts]
-updated: 2026-12-16
+updated: 2026-12-19
 ---
 # DeetsMusic — Usage counts: how many people use the app, and how
 
@@ -1580,4 +1580,32 @@ not on the allow-list. A source the worker does not know is dropped; so is a `.v
 - **Not built:** the Stats tab table (one row per setting; Onboarding · Tour · Settings · Quick
   panel · Other · Never changed, and onboarding by line). A draft for him; the data is readable
   through the two-setting view until then.
+
+## 23. Activity, returns and announcement counts
+
+> **Part:** built · 2026-12-19 · site and DeetsSupport live, app release and admin MCP deployment pending
+
+Keep the report schedule, original counters, settings rows, minutes, version runs and
+retention rules. Data from older versions stays visible. New daily fields are optional.
+The new metrics use the existing aggregate counts table. No schema migration is needed.
+
+- Running means a day report. Engaged means a trusted pointer, keyboard or wheel event in
+  the main app. Listening requires positive progress in the play log. These can overlap.
+  The dashboard shows report coverage. The final day remains missing without a later report.
+- A new installation sends the first reporting date at first report and on its first return
+  within 30 days. The server adds to that date's next-day, seven-day and 30-day totals.
+  No installation ID. Background launches count. Existing installations do not become new.
+- Count autoplay queue loads and resumes, starts with progress, failures or a 30-second
+  timeout, successful start delays by range, mid-song stalls of at least one second and
+  resumes. Replaced requests, exits and pauses can leave unresolved attempts. The warning
+  uses failed divided by resolved starts, with the previous 20% and 20 sample limits.
+  A zero-minute day remains in the minutes view. Health totals count reports per version.
+- Repeat counts mark the second distinct reported day for each feature in an ISO week.
+  New actions include Compass execution, EQ changes and opening or saving a theme.
+- Toast display, View click and visible panel article each count once per public message
+  on this installation. No message text. These counts wait for the daily report and can
+  arrive after withdrawal. Read the owner log for live totals during the retention period.
+- Turning reporting off invalidates pending work and clears local unsent health and
+  activity. Skip play-log reconstruction across consent changes. Requests already delivered
+  cannot be recalled. Temporary limits and database errors keep retries pending.
 

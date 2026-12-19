@@ -6,6 +6,36 @@ updated: 2026-12-18
 ---
 # DeetsMusic — Work log
 
+## 2026-12-19 — Signed donation verified
+
+- The app verifier accepted revision 1 from the primary publishing browser. The signed
+  amount matched the number served to older clients. Laptop pairing is deferred.
+
+## 2026-12-19 — Production support migration and deployment
+
+- Restored the full SQL export in memory and rehearsed the migration. The Git-ignored
+  backup is in DeetsSupport under `backups/20261219T023341Z-pre-publishing/`.
+  Applied six statements to production D1. The integrity check and record checks passed.
+- Deployed deets-support, then fixed weak ETag matching after a live check. Version
+  4cdab9b6-344e-46c4-9999-b164b0ac40fc serves both domains. The preceding pre-rollout
+  Worker was 5294285e-4cdb-49e5-9d59-2f4025964980. Verified the pinned public key,
+  Apple token, sign-in page, updates, public posts, configuration and anonymous denials.
+  No signed admin write or desktop release.
+
+## 2026-12-19 — Primary publishing key
+
+- Validated the browser's P-256 public key locally and verified the app and Worker
+  pins match it. The private key stays in the publishing browser. Production setup
+  still needs the database migration, Worker rollout and a signed save from the owner.
+
+## 2026-12-19 — Publishing and Owners
+
+- One key per browser signs announcements and Donate totals. The primary browser signs
+  device approvals and revocations. Tests cover retained content and stale key lists.
+- Owner replies show Aditya for the primary owner and DeetsMusic Support for other owners.
+  The app uses the author of the newest owner reply. Old installed versions still have
+  the previous fixed name in their toast.
+
 ## 2026-12-18 — Fetch launch and download commands
 
 - Recorded [the two Fetch commands](ideas/DeetsFetch.md#opening-and-installing-deetsmusic).
@@ -13,6 +43,13 @@ updated: 2026-12-18
 - Added the requirement to discover the current listener on each PC.
   Fetch verified Now Playing, queue, library and catalog reads against
   the installed CLI. Session identity and library revisions remain open.
+
+## 2026-12-19 — Announcements and usage reporting
+
+- Shared the startup configuration, added signed announcement display, expiry and toast
+  preferences. Added daily activity, return and playback counters. Kept the existing reports.
+- Local Worker tests use in-memory SQLite. The panel checks use a signed fixture in
+  [the second profile](ops/checks/announcements.json). Production signing setup remains open.
 
 ## 2026-12-18 — Metal Peek cover corners
 

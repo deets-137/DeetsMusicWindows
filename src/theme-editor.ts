@@ -3,6 +3,7 @@ import { pickLook } from "./look";
 import { syncThemes, THEME_OPTIONS } from "./look-schedule";
 import { enterRows } from "./pop";
 import { effective, onSettingsChange } from "./settings-store";
+import { countUse } from "./use-counts";
 import { currentSkin, paintSkin, type SkinName } from "./skin";
 import { paintTheme } from "./theme";
 import { makePicker } from "./theme-picker";
@@ -257,6 +258,7 @@ export function makeThemeEditor(panel: HTMLElement) {
     preview(true);
   }
   function open() {
+    countUse("appearance.open");
     const id = shownTheme();
     const saved = customTheme(id) ?? { id, base:id, skin:currentSkin(), name:"", edits:{} };
     const draft = { ...saved, skin: currentSkin(), edits: { ...saved.edits } };
@@ -318,6 +320,7 @@ export function makeThemeEditor(panel: HTMLElement) {
     const { draft, copy } = session;
     const t: CustomTheme = { ...draft, id:copy ? `custom-${crypto.randomUUID()}` : draft.id, name:name.value.trim() };
     try { saveTheme(t); } catch { error.textContent = "Could not save this theme. Your edits are still here."; return; }
+    countUse("appearance.saved");
     syncThemes();
     document.dispatchEvent(new Event("custom-themes-changed"));
     close(false,false);

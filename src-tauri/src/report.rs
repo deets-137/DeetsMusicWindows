@@ -167,6 +167,8 @@ struct Saved {
     #[serde(default)]
     owner_replies: u32,
     #[serde(default)]
+    last_support: bool,
+    #[serde(default)]
     seen_replies: u32,
     /// Owner replies a reply toast has already told the user about (`report_check`), so one
     /// reply is told once.
@@ -432,6 +434,7 @@ pub struct ReplyNews {
     code: String,
     kind: String,
     title: String,
+    support: bool,
 }
 
 /// The daily check (2026-10-26): read the open reports not read within CHECK_EVERY_S, and
@@ -469,17 +472,19 @@ fn take_news(list: &mut [Saved]) -> Vec<ReplyNews> {
         .filter(|s| !is_done(s) && s.owner_replies > s.told_replies.max(s.seen_replies))
         .map(|s| {
             s.told_replies = s.owner_replies;
-            ReplyNews { code: s.code.clone(), kind: s.kind.clone(), title: s.title.clone() }
+            ReplyNews { code: s.code.clone(), kind: s.kind.clone(), title: s.title.clone(), support: s.last_support }
         })
         .collect()
 }
 
 /// Store what the worker answered: each report's state and owner-reply count, and when.
-fn apply(list: &mut [Saved], found: Vec<(String, String, u32)>, now: i64) {
-    for (code, state, owner) in found {
+type ReplyState = (String, String, u32, bool);
+fn apply(list: &mut [Saved], found: Vec<ReplyState>, now: i64) {
+    for (code, state, owner, support) in found {
         if let Some(s) = list.iter_mut().find(|s| s.code == code) {
             if state != "gone" {
                 s.owner_replies = owner;
+                s.last_support = support;
             }
             s.state = Some(state);
             s.checked_at = Some(now);
@@ -490,21 +495,25 @@ fn apply(list: &mut [Saved], found: Vec<(String, String, u32)>, now: i64) {
 /// One `GET /t/<code>` per code, in turn: (code, state, owner replies) for each answer, and
 /// how many failed. A 404 is the state `gone`. Errors are logged `without_url`: the URL holds
 /// the code.
-async fn fetch_states(client: &reqwest::Client, codes: &[String]) -> (Vec<(String, String, u32)>, usize) {
-    let mut found: Vec<(String, String, u32)> = Vec::new(); // code, state, owner replies
+async fn fetch_states(client: &reqwest::Client, codes: &[String]) -> (Vec<ReplyState>, usize) {
+    let mut found: Vec<ReplyState> = Vec::new();
     let mut failed = 0;
     for code in codes {
         match client.get(format!("{}{code}", ticket_api())).send().await {
-            Ok(resp) if resp.status().as_u16() == 404 => found.push((code.clone(), "gone".into(), 0)),
+            Ok(resp) if resp.status().as_u16() == 404 => found.push((code.clone(), "gone".into(), 0, false)),
             Ok(resp) if resp.status().is_success() => {
                 let v: serde_json::Value = resp.json().await.unwrap_or_default();
                 match v.pointer("/post/state").and_then(|x| x.as_str()) {
                     Some(state) => {
-                        let owner = v
-                            .get("replies")
-                            .and_then(|r| r.as_array())
-                            .map_or(0, |r| r.iter().filter(|x| x.get("author").and_then(|a| a.as_str()) == Some("owner")).count());
-                        found.push((code.clone(), state.to_string(), owner as u32));
+                        let mut count = 0;
+                        let mut support = false;
+                        for reply in v["replies"].as_array().into_iter().flatten() {
+                            if reply["author"] == "owner" {
+                                count += 1;
+                                support = reply["support"] == true || reply["support"] == 1;
+                            }
+                        }
+                        found.push((code.clone(), state.to_string(), count, support));
                     }
                     None => failed += 1,
                 }
@@ -586,21 +595,22 @@ mod tests {
         let mut list = vec![saved(Some("open"), None), saved(Some("open"), None), saved(Some("closed"), Some(5))];
         list[1].code = "seen0000".into();
         list[2].code = "done0000".into();
-        apply(&mut list, vec![("c0de0000".into(), "planned".into(), 1), ("seen0000".into(), "open".into(), 1), ("done0000".into(), "closed".into(), 2)], 50);
+        apply(&mut list, vec![("c0de0000".into(), "planned".into(), 1, false), ("seen0000".into(), "open".into(), 1, false), ("done0000".into(), "closed".into(), 2, false)], 50);
         list[1].seen_replies = 1; // opened on the support page already
         let news = take_news(&mut list);
         assert_eq!(news.iter().map(|n| n.code.as_str()).collect::<Vec<_>>(), vec!["c0de0000"]);
         assert_eq!((list[0].state.as_deref(), list[0].checked_at), (Some("planned"), Some(50)));
         assert!(take_news(&mut list).is_empty());
-        apply(&mut list, vec![("c0de0000".into(), "planned".into(), 2)], 60);
-        assert_eq!(take_news(&mut list).len(), 1);
+        assert!(!news[0].support);
+        apply(&mut list, vec![("c0de0000".into(), "planned".into(), 2, true)], 60);
+        assert!(take_news(&mut list)[0].support);
     }
 
     #[test]
     fn gone_keeps_the_last_reply_count() {
         let mut list = vec![saved(Some("open"), None)];
         list[0].owner_replies = 3;
-        apply(&mut list, vec![("c0de0000".into(), "gone".into(), 0)], 9);
+        apply(&mut list, vec![("c0de0000".into(), "gone".into(), 0, false)], 9);
         assert_eq!((list[0].state.as_deref(), list[0].owner_replies), (Some("gone"), 3));
     }
 

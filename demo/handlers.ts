@@ -351,6 +351,7 @@ const H: Record<string, Handler> = {
   apple_restrict_state: () => ({ flag: false, storefront: "us" }),
   apple_check: () => ({ app: "ok", signin: "ok", healed: false }),
   apple_remote_config: () => ({}),
+  public_config: () => ({}),
   apple_dump_library: () => "",
   apple_add_to_library: () => null,
 
@@ -601,6 +602,7 @@ const H: Record<string, Handler> = {
 
   // The Donate panel's total: no number in the demo, so the bars stay at $0
   donate_total: () => null,
+  usage_consent: () => null,
   // The clipboard's fallback when the page refuses (src/clipboard.ts): no OS clipboard here
   clipboard_write: () => {
     throw new Error("no clipboard in the demo");

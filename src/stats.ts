@@ -10,6 +10,7 @@
 // (`stats:partial` / `stats:full`) so you can confirm events fire via __diag.dump().
 
 import { setting, setSetting, onSettingsChange } from "./settings-store";
+import { heardProgress } from "./usage-activity";
 import { invoke } from "@tauri-apps/api/core";
 import type { TrackHandle } from "./queue";
 import * as diag from "./diag";
@@ -332,7 +333,10 @@ export function recordProgress(cur: TrackHandle | null, progress: number, curren
     const last = openEvent.lastTickSec;
     if (last !== undefined) {
       const d = currentTime - last;
-      if (d > 0 && d < 2) openEvent.msListened += d * 1000;
+      if (d > 0 && d < 2) {
+        openEvent.msListened += d * 1000;
+        heardProgress();
+      }
     }
     openEvent.lastTickSec = currentTime;
     if (listenedThrough(progress, openEvent.msListened)) openEvent.completed = true;

@@ -27,7 +27,7 @@ export const REPORTED: readonly string[] = [
   // Sharing, Discord, Friends (on/off only)
   "shareActivityDiscord", "shareActivityApp", "discordRoomInvite", "friendsListenAlong", "friendsRoomInvite",
   // Menus, hints and notices
-  "compassCloseAway", "menuMode", "toasts", "hoverHints", "hoverHintDelay", "hoverSongNames", "goToTarget",
+  "compassCloseAway", "menuMode", "toasts", "announcementToasts", "hoverHints", "hoverHintDelay", "hoverSongNames", "goToTarget",
   // Sound (soundEqPreset: a built-in's id, or "user" for one the user named)
   "soundEq", "soundEqPreset", "soundEqMode", "soundEqPreamp", "soundEqPerOutput", "soundAdaptive",
   "soundMatch", "soundLoudTarget", "soundLoudAlbum", "soundLowVol",
@@ -75,6 +75,7 @@ export const REPORTED: readonly string[] = [
  *  day. `npm run usage:keys` copies this list too; the worker drops any other name. A new name
  *  is his call. */
 export const USE_COUNTS = [
+  "sound.changed", "appearance.open", "appearance.saved", "compass.run",
   // Listen Later (LISTEN-LATER.md, his call 2026-11-01): saves by where they came from, the
   // songs the setting took out after a full play, and Undo presses.
   "later.save.menu", "later.save.compass", "later.save.agent", "later.auto", "later.skip", "later.undo",

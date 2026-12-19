@@ -3,9 +3,48 @@ status: shipped
 shipped_in: 0.29.0
 desk_test: passed 2026-10-16
 sources: [index.html, src/updates-btn.ts, src/styles/updates.css, src/release-leads.ts, src/updater.ts, src/quick-panel.ts, src/settings-card.ts, src/compass.ts, vite.config.ts, scripts/docs-check.mjs, tests/release-leads.test.ts, docs/ops/RELEASE-NOTES.md]
-updated: 2026-11-01
+updated: 2026-12-19
 ---
 # The updates button — a Max title bar button for updates, what's new and bugs
+
+## Announcements
+
+> **Part:** built · 2026-12-19 · site and DeetsSupport live, first signed donation verified, app release pending
+
+The Max panel and the Quick panel's Updates and bugs part show current signed messages
+before Bugs. The app uses plain text and local dates. View on the timed notice opens the
+matching article. Only the newest eligible unseen message gets a toast. The local seen set
+includes quiet messages. An edit keeps its public ID. The Failures tier and Announcement
+toasts switch suppress the toast. A hidden or minimized window waits until it is visible.
+An expiry removes the article locally. Withdrawal takes effect on the next successful refresh.
+
+The Rust `public_config` command shares the startup request with Donate, policy checks,
+the signed Last.fm switch and the minimum version. It keeps one in-memory snapshot and ETag.
+Check every 15 minutes and on restore, reconnect and panel open with a one-minute minimum
+between successful revalidations. Existing signed update checks continue independently.
+No usage data travels with this request.
+
+**First publication.** Publish the admin page first. In the owner's usual browser open
+Publishing, Publishing browser, Set up or show public key. Keep the site data.
+Run `node scripts/pin-publishing-key.mjs <public-key-file>` to populate both empty
+NEWS_PUBLIC_KEY slots. Use `--check` before the path to verify them without writing.
+The script refuses to overwrite a different key. Test with a real signed
+preview before rollout. The private key stays in that browser. A replacement needs a new
+app trust key. Test and live keys are separate. Neither side accepts unsigned posts.
+Apply the DeetsSupport publishing migration before deploying its Worker. Save the current
+Donate total once in Publishing before releasing the new app so the total has a signature.
+On the laptop sign in to the same account and open Owners. Get an approval code and enter
+it on the first browser under Owners. Review the account and key, approve and reload the
+laptop. Codes expire after 15 minutes. The private keys never move between devices.
+Each approved key signs both types of content. Only the first browser on the primary
+account can add or remove owners and revoke delegated keys. The app verifies the signed
+key list and remembers its highest revision. Revocation retains only specific existing
+signatures from the removed key. It does not retract already published posts.
+The signature authenticates content. It cannot guarantee timely delivery or prevent a
+server from withholding a withdrawal or replaying an earlier signed message.
+
+Run `node scripts/shots.mjs --second --list docs/ops/checks/announcements.json` against
+the isolated second profile. The fixture key is for development only.
 
 > An idea (2026-10-16), not built. His ask, with a drawing of two arrows (a down arrow on the
 > left, an up arrow on the right): a new title bar button, Max only, right of the Compass. It

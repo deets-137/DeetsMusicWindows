@@ -112,25 +112,62 @@ pub fn hook(_req: tauri::http::Request<Vec<u8>>, res: &mut tauri::http::Response
     res.headers_mut().insert(name, value);
 }
 
-/// Fetch `/config` and save (or drop) the relaxation for the next launch. In the background.
+/// Startup and the page share a single in-flight read.
 pub fn refresh() {
     if cfg!(debug_assertions) {
         return; // a dev page never carries the bundle's policy (see the top of this file)
     }
-    tauri::async_runtime::spawn(async {
+    tauri::async_runtime::spawn(async { let _ = public_config(false).await; });
+}
+
+#[derive(Default)]
+struct Snapshot {
+    at: Option<std::time::Instant>,
+    tag: Option<String>,
+    data: serde_json::Value,
+}
+
+#[tauri::command]
+pub async fn public_config(revalidate: bool) -> Result<serde_json::Value, String> {
+    static CACHE: OnceLock<tokio::sync::Mutex<Snapshot>> = OnceLock::new();
+    let mut cache = CACHE.get_or_init(Default::default).lock().await;
+    let seconds = if revalidate { 60 } else { 15 * 60 };
+    if cache.at.is_some_and(|at| at.elapsed().as_secs() < seconds) {
+        return Ok(cache.data.clone());
+    }
+    let url = format!("{CONFIG_URL}&v={}", env!("CARGO_PKG_VERSION"));
+    let mut req = crate::apple::http_client().get(url).timeout(FETCH_TIMEOUT);
+    if let Some(tag) = &cache.tag { req = req.header("If-None-Match", tag); }
+    let resp = req.send().await.map_err(|e| e.to_string())?;
+    if resp.status().as_u16() == 304 && cache.tag.is_some() {
+        cache.at = Some(std::time::Instant::now());
+        return Ok(cache.data.clone());
+    }
+    if !resp.status().is_success() { return Err(format!("config: {}", resp.status())); }
+    let tag = resp.headers().get("etag").and_then(|t| t.to_str().ok()).map(str::to_owned);
+    let body: serde_json::Value = resp.json().await.map_err(|e| e.to_string())?;
+    let config = body.get("config").filter(|c| c.is_object()).ok_or("config missing")?;
+    crate::lastfm::configure_reads(&config["lastfmReads"]);
+    if !cfg!(debug_assertions) { apply_policy(config).await; }
+    cache.data = serde_json::json!({
+        "donated": config["donated"].as_u64(),
+        "donationProof": config.get("donationProof"),
+        "publishers": config.get("publishers"),
+        "minVersion": config["minVersion"].as_str(),
+        "announcements": config["announcements"].as_array(),
+    });
+    cache.tag = tag;
+    cache.at = Some(std::time::Instant::now());
+    Ok(cache.data.clone())
+}
+
+async fn apply_policy(config: &serde_json::Value) {
         let Some(dir) = DIR.get().cloned() else { return };
-        let url = format!("{CONFIG_URL}&v={}", env!("CARGO_PKG_VERSION"));
-        let body: serde_json::Value = match crate::apple::http_client().get(&url).timeout(FETCH_TIMEOUT).send().await {
-            Ok(r) if r.status().is_success() => match r.json().await {
-                Ok(v) => v,
-                Err(_) => return,
-            },
-            _ => return, // offline or a worker fault: keep what is saved
-        };
-        let Some(config) = body.get("config").filter(|c| c.is_object()) else { return };
-        crate::lastfm::configure_reads(&config["lastfmReads"]);
         let path = dir.join(FILE);
-        let saved: Option<Signed> = std::fs::read_to_string(&path).ok().and_then(|t| serde_json::from_str(&t).ok());
+        let file = path.clone();
+        let saved: Option<Signed> = tauri::async_runtime::spawn_blocking(move ||
+            std::fs::read_to_string(file).ok().and_then(|t| serde_json::from_str(&t).ok())
+        ).await.unwrap_or_default();
         match config.get("csp") {
             None => {
                 if saved.is_some() {
@@ -157,7 +194,6 @@ pub fn refresh() {
                 }
             }
         }
-    });
 }
 
 /// A block the page saw (`securitypolicyviolation`). One WARN line per block, in the area

@@ -10,6 +10,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { applyCss } from "./dom";
 import { fillGoals, keptTotal } from "./donate-rules";
+import { NEWS_PUBLIC_KEY, FIXTURE_PUBLIC_KEY, verifiedDonation, type Donation, type Publishers } from "./announcement-rules";
 import { makeDropdown, type DropdownHandle } from "./dropdown";
 import { enterRows } from "./pop";
 import { keepRightInWindow } from "./quick-panel";
@@ -163,7 +164,8 @@ export function initDonateButton(): void {
   let readSeq = 0;
   const readTotal = () => {
     const seq = ++readSeq;
-    invoke<number | null>("donate_total")
+    invoke<{donationProof?: Donation; publishers?: Publishers}>("public_config", {revalidate:true})
+      .then(config => verifiedDonation(config.donationProof, import.meta.env.DEV ? FIXTURE_PUBLIC_KEY : NEWS_PUBLIC_KEY, config.publishers))
       .then((dollars) => {
         if (seq !== readSeq) return diag.log("donate:staleReply", { dollars });
         takeTotal(dollars);

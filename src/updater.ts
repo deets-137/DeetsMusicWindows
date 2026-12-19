@@ -51,6 +51,12 @@ let checked = false; // a check answered this session, so "Up to date" means som
 let nextAt: number | null = null; // the next scheduled check (the updates panel shows it)
 let laterFor: string | null = null;
 let minVersion: string | null = null;
+let sharedMinimum = false;
+export function updateMinimum(value: unknown): void {
+  if (typeof value !== "string" || !/^\d+\.\d+\.\d+$/.test(value)) return;
+  sharedMinimum = true;
+  minVersion = value;
+}
 let offer: ToastHandle | null = null;
 let older: Promise<OlderVersion[]> | null = null;
 const subs = new Set<(s: UpdateStatus | null) => void>();
@@ -295,7 +301,7 @@ export function initUpdater(): void {
   invoke<UpdateStatus>("update_status").then(take).catch((e) => diag.warn("update:status", { error: String(e) }));
   invoke<{ minVersion?: unknown }>("apple_remote_config")
     .then((cfg) => {
-      if (typeof cfg?.minVersion === "string") minVersion = cfg.minVersion;
+      if (!sharedMinimum && typeof cfg?.minVersion === "string") minVersion = cfg.minVersion;
     })
     .catch(() => {});
   const tick = (): void => {

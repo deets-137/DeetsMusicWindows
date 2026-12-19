@@ -110,6 +110,14 @@ extension's icons are LANCZOS resizes of the same file.
 
 ## Open now
 
+- **Announcements and usage** · Local changes span Music, DeetsSupport, DeetsSolutions and
+  DeetsMusicAdminMCP. See [publishing setup](features/UpdatesButton.md#announcements)
+  and [reporting](features/USAGE-COUNTS.md#23-activity-returns-and-announcement-counts).
+  Site live at b269385. D1 backed up and migrated on 2026-12-19. DeetsSupport live at
+  4cdab9b6-344e-46c4-9999-b164b0ac40fc. The live key matches the app source.
+  Verified the first signed Donate total against production. Aditya will pair the laptop
+  later in Owners. The desktop release and DeetsMusicAdminMCP deployment remain pending.
+
 **[Appearance in Max](features/APPEARANCE.md) · 2026-12-18.**
 The local editor has the 18 approved colors, automatic Light/Dark and
 a separate collapsible section for each skin with decorations.
@@ -131,7 +139,7 @@ and the [planned additions](ideas/customization-widget.md).
 **Next release · Last.fm pause.** Replace the draft heading above 1.5.3 in
 [release notes](ops/RELEASE-NOTES.md) with the chosen version and release date
 when setting the version. Keep Start open and Show after update. App reads
-default off. The daily response header needs the owner's DeetsSupport deploy.
+default off. The daily response header went live with DeetsSupport on 2026-12-19.
 Launch and Donate use the existing route. See [restore steps](integrations/LASTFM.md#pausing-and-restoring-lookups).
 
 

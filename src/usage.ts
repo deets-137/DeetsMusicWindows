@@ -36,6 +36,7 @@ import {
 } from "./usage-rules";
 import { playEventsSince } from "./rewind";
 import { usesFor, usesSent, clearUses, reachFor } from "./use-counts";
+import { initActivity, activityFields, activitySent, resetActivity } from "./usage-activity";
 
 const STATE_KEY = "deets-usage";
 const LAST_KEY = "deets-usage-last";
@@ -105,6 +106,30 @@ let lastSent: number | undefined;
 /** When each kind last failed, this launch only: a new launch tries again at once (A5). */
 const failedAt = new Map<UsageKind, number>();
 let busy = false;
+let consentEpoch = 0;
+let consentReady = false;
+let consentWork = Promise.resolve();
+
+function syncConsent(enabled: boolean): void {
+  const epoch = ++consentEpoch;
+  consentReady = false;
+  pendingWeek = null;
+  if (!enabled) cancelAll("disabled");
+  consentWork = consentWork.then(async () => {
+    if (state.resetHealth) {
+      await invoke("usage_consent", { enabled: false });
+      if (epoch !== consentEpoch || !enabled) return;
+      setState({ ...state, resetHealth: false, excludedThrough: utcDay(new Date()) });
+    }
+    if (enabled && epoch === consentEpoch) {
+      await invoke("usage_consent", { enabled: true });
+      if (epoch === consentEpoch) {
+        consentReady = true;
+        await lookHealth();
+      }
+    }
+  }).catch((e) => diag.warn("usage:fail", { kind: "consent", err: String(e) }));
+}
 
 const told = () => noticeOff(NOTICE_KEY);
 const on = () => setting("usageReports") && told();
@@ -124,7 +149,8 @@ export function markUsageTold(why: string): void {
 /** Off at once (§2 rule 9): every report waiting for its moment is dropped, with its clock. */
 function cancelAll(why: string): void {
   const dropped = Object.keys(state.open ?? {});
-  setState({ ...state, open: {}, dl: undefined });
+  setState({ ...state, open: {}, dl: undefined, cohort: undefined, resetHealth: true, excludedThrough: utcDay(new Date()) });
+  resetActivity();
   clearUses(); // the use counts waiting for a day count go too (§18)
   diag.log("usage:off", { dropped, why });
 }
@@ -138,9 +164,11 @@ function newKey(): string {
 }
 
 async function lookHealth(): Promise<void> {
+  if (!consentReady) return;
+  const epoch = consentEpoch;
   try {
     const h = await invoke<{ pending: { week?: string } | null }>("usage_health");
-    pendingWeek = h.pending?.week ?? null;
+    if (epoch === consentEpoch) pendingWeek = h.pending?.week ?? null;
   } catch (e) {
     diag.warn("usage:fail", { kind: "health", err: String(e) });
   }
@@ -151,7 +179,7 @@ async function tick(): Promise<void> {
   const nowMs = performance.now();
   const elapsed = nowMs - lastTick;
   lastTick = nowMs;
-  if (!on() || !version || busy) return;
+  if (!on() || !version || busy || !consentReady) return;
   const now = new Date();
   const open = { ...state.open };
   for (const kind of ORDER) {
@@ -206,7 +234,7 @@ async function bodyOf(kind: UsageKind, now: Date, key: string): Promise<Record<s
   switch (kind) {
     case "day": {
       const flags = dayCount(state, now);
-      return flags && { ...flags, ...(await listened(now)), ...uses(now), day, key };
+      return flags && { ...flags, ...(await listened(now)), ...dailyFeatures(now, true), day, key };
     }
     case "settings":
       return { settings: await reportedSettings(REPORTED), day, key };
@@ -233,6 +261,21 @@ function afterSent(kind: UsageKind, now: Date): UsageState {
 }
 
 async function send(kind: UsageKind): Promise<void> {
+  if (busy || !consentReady) return;
+  const epoch = consentEpoch;
+  busy = true;
+  try {
+    await prepareAndSend(kind, epoch);
+  } catch (e) {
+    if (epoch !== consentEpoch) return;
+    failedAt.set(kind, performance.now());
+    diag.warn("usage:fail", { kind, err: String(e) });
+  } finally {
+    busy = false;
+  }
+}
+
+async function prepareAndSend(kind: UsageKind, epoch: number): Promise<void> {
   // Off means off, at once (§2 rule 9): a report whose moment came after the switch went off
   // sends nothing.
   if (!setting("usageReports")) return void diag.log("usage:skip", { kind, why: "off" });
@@ -253,10 +296,11 @@ async function send(kind: UsageKind): Promise<void> {
   const shown = kind === "health"
     ? healthShown(h?.pending ?? null, body.day as string)
     : { ...body, ...(kind === "applied" ? libraryField(h?.library) : {}), key: KEY_SHOWN };
-  busy = true;
+  if (!on() || epoch !== consentEpoch) return;
   lastSent = performance.now();
-  try {
+  {
     const sent = await invoke<boolean>("usage_send", { kind, body });
+    if (!on() || epoch !== consentEpoch) return;
     if (!sent) {
       failedAt.set(kind, performance.now());
       return void diag.log("usage:skip", { kind, why: "no worker for this build" });
@@ -267,6 +311,7 @@ async function send(kind: UsageKind): Promise<void> {
       usesSent(u.day, Object.keys(u.n));
     }
     const next = afterSent(kind, now);
+    if (kind === "day") activitySent(body, next);
     const keys = { ...next.keys };
     const open = { ...next.open };
     delete keys[kind];
@@ -276,24 +321,21 @@ async function send(kind: UsageKind): Promise<void> {
     failedAt.delete(kind);
     write(LAST_KEY, { ...read<Last>(LAST_KEY, {}), [kind]: { day: utcDay(now), body: shown } });
     diag.log("usage:send", { kind });
-  } catch (e) {
-    failedAt.set(kind, performance.now());
-    diag.warn("usage:fail", { kind, err: String(e) });
-  } finally {
-    busy = false;
   }
 }
 
 /** The boot part (main.ts, a late part). */
 export function initUsage(): void {
+  initActivity();
   let wasOn = setting("usageReports");
+  syncConsent(wasOn);
   onSettingsChange((k) => {
     if (k !== "usageReports") return;
     const now = setting("usageReports");
     if (now === wasOn) return;
     wasOn = now;
     if (now) markUsageTold("switched on");
-    else cancelAll("switched off");
+    syncConsent(now);
   });
   if (!setting("usageReports")) {
     diag.log("usage:off", { why: "switch off at launch" });
@@ -313,7 +355,6 @@ export function initUsage(): void {
   void getVersion().then((v) => {
     version = v;
   }).catch((e) => diag.warn("usage:fail", { kind: "version", err: String(e) }));
-  void lookHealth();
   lastTick = performance.now();
   ticker = window.setInterval(() => void tick(), TICK);
   healthLook = window.setInterval(() => void lookHealth(), HEALTH_LOOK);
@@ -353,8 +394,8 @@ export async function whatIsSent(): Promise<Sent[]> {
       kind: "day",
       title: "Once a day",
       last: last.day,
-      next: { v, channel: health.channel, ...flags, ...(await listened(now)), ...uses(now), day, key: KEY_SHOWN },
-      note: "listened: the minutes of music played on the last day this was sent (UTC), and that day's version. uses: how many times some features were used that day (Listen Later, the panels, the sleep timer, webs and more), as numbers only; firstWeek and firstMonth name the ones used for the first time this week or month, and reportWeek and reportMonth say whether these are the first counts sent this week or month.",
+      next: { v, channel: health.channel, ...flags, ...(await listened(now)), ...dailyFeatures(now), day, key: KEY_SHOWN },
+      note: "listened gives minutes on the last reported UTC day. uses counts actions and first uses each week and month. activity counts input days, listening days, playback outcomes, delays in ranges, stalls and repeat use. cohort gives the first reporting day for return counts. news identifies public messages shown in a toast or panel and View clicks. No songs, typed text or installation ID.",
     },
     {
       kind: "settings",
@@ -403,6 +444,11 @@ declare global {
   }
 }
 if (import.meta.env.DEV) window.__usage = { send, tick, state: () => state };
+
+function dailyFeatures(now: Date, sending = false) {
+  const u = uses(now);
+  return { ...u, ...activityFields(state, u.uses?.day ?? null, utcDay(now), Object.keys(u.uses?.n ?? {}), sending) };
+}
 
 /** Stop the clocks (tests and a hot reload). */
 export function stopUsage(): void {

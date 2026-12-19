@@ -200,6 +200,10 @@ DeetsMusic sends reports to `support.deets.solutions` at separate, randomized ti
 
 - **Daily** — app version, first use of the app or a feature that week or month, first-ever use
   of the app, total minutes played on the previous reporting day and counts of feature use.
+  New builds also count days with input or playback, repeat use, playback starts and
+  failures, start delays in ranges, stalls and recoveries. A first reporting date measures
+  returns within 30 days. Public announcement IDs count toast displays, View clicks and
+  panel views. No keys you pressed or message text are included.
 - **Weekly** — command counts by type for the CLI and AI apps, and selected on/off and choice
   settings. These exclude text you entered, names, times and slider values.
 - **Weekly health reports** — error counts and types, Apple response counts and library sync

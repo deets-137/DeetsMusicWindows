@@ -9,6 +9,7 @@ import { enterRows } from "./pop";
 import { makeSlider, type SliderHandle } from "./slider";
 import { ruleChip } from "./rule-chip";
 import { setting, setSetting, ownSetting, effective, onSettingsChange, adaptiveOn, adaptiveUnhidden, type Settings } from "./settings-store";
+import { countUse } from "./use-counts";
 import { bandBiquads, chainDb, logFreqs, lowVolumeShelves, rbj, LOW_SHELF_HZ, SUB_SHELF_HZ, HIGH_SHELF_HZ, type Band, type BandType } from "./sound-dsp";
 import { GRAPHIC_FREQS, MAX_BANDS, fitGraphic, isGraphic, parseApo, toApo, type EqPreset } from "./sound-presets";
 import * as sound from "./sound";
@@ -318,7 +319,10 @@ function build(panel: HTMLElement): void {
 
   // 2. Equalizer on/off
   eqPill = pill("Turns the equalizer on or off");
-  eqPill.addEventListener("click", () => setSetting("soundEq", !setting("soundEq"), "panel"));
+  eqPill.addEventListener("click", () => {
+    setSetting("soundEq", !setting("soundEq"), "panel");
+    countUse("sound.changed");
+  });
   resetBtn = el("button", "sound__chip", "Reset");
   resetBtn.type = "button";
   resetBtn.title = "Puts every band back to 0 dB (the Flat preset). Undo is offered for a moment";
@@ -864,6 +868,7 @@ function handleFor(i: number, b: Band): HTMLButtonElement {
 function commitFromScreen(next: Band[]): void {
   if (!setting("soundEq")) {
     setSetting("soundEqCustom", { name: "Custom", bands: next, design: "matched" }, "panel");
+    countUse("sound.changed");
     sound.selectPreset("custom", "panel");
     setSetting("soundEq", true, "panel");
     return;

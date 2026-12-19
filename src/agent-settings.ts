@@ -311,6 +311,7 @@ const SPECS: Spec[] = [
     set: (v) => setSetting("menuMode", v === "on" ? "hover" : "click", "agent"),
   },
   storeChoice("Menus, hints and notices", "toasts", "Show notices", [{ value: "all", label: "Everything" }, { value: "failures", label: "Failures" }]),
+  storeToggle("Menus, hints and notices", "announcementToasts", "Announcement toasts"),
   // The hover box (ONBOARDING.md §1a). Missing until 2026-09-27 (the consistency survey): the
   // three rows were built without a spec and without a reason, and they gate nothing.
   storeToggle("Menus, hints and notices", "hoverHints", "Show hover hints"),

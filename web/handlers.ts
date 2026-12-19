@@ -127,6 +127,7 @@ const H: Record<string, Handler> = {
   apple_check: () => ({ app: "ok", signin: music()?.isAuthorized ? "ok" : "none", healed: false }),
   apple_auth_status: () => ({ state: "idle" }),
   apple_remote_config: () => ({}),
+  public_config: () => ({}),
 
   // The catalog, for real
   catalog_search: (a) => catalogSearch(String(a?.term ?? ""), a?.types ?? null),
@@ -262,7 +263,7 @@ export const NULL_ON_PURPOSE = new Set([
   "lastfm_begin_auth", "lastfm_cancel_auth", "lastfm_disconnect", "lastfm_open_profile",
   // Updates (the site is the update), loudness memory, usage counts (USAGE-COUNTS.md: the app's)
   "update_status", "update_check", "update_download", "update_install", "update_discard", "loudness_forget", "loudness_save",
-  "usage_health", "usage_send",
+  "usage_health", "usage_send", "usage_consent",
 ]);
 
 /** Every command with a real answer above. */
