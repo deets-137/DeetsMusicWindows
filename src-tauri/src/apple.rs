@@ -1028,7 +1028,11 @@ fn accept_token(tok: &str, itre: Option<bool>, store: &Arc<Mutex<Option<String>>
         *auth.lock_or_recover() = AuthStatus::Failed { reason: "forbidden: Apple refused the new sign-in".into() };
         return false;
     }
-    *store.lock_or_recover() = Some(tok.to_string());
+    {
+        let mut user = store.lock_or_recover();
+        crate::library_export::signing_in();
+        *user = Some(tok.to_string());
+    }
     // Before the announce below: the page reads the flag when it hears `user-token-changed`.
     save_restrict_flag(itre);
     *auth.lock_or_recover() = AuthStatus::Captured;
@@ -1342,6 +1346,7 @@ pub async fn apple_disconnect(app: tauri::AppHandle) {
     use tauri::Manager;
     let _ = tauri::async_runtime::spawn_blocking(move || {
         *app.state::<AppleState>().user_token.lock_or_recover() = None;
+        crate::library_export::invalidate();
         let _ = std::fs::remove_file(user_token_path());
         *RESTRICT_FLAG.lock_or_recover() = None;
         let _ = std::fs::remove_file(restrict_flag_path());

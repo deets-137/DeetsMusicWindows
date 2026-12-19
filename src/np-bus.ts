@@ -234,7 +234,24 @@ const trackOf = (e: queue.QueueEntry): Track | { catalogId?: string; libraryId?:
 
 async function runAgent(kind: string, payload: any): Promise<unknown> {
   switch (kind) {
+    case "fetch-group": {
+      const worker = new Worker(new URL("./library-export-worker.ts", import.meta.url), { type: "module" });
+      return new Promise((resolve, reject) => {
+        const timeout = window.setTimeout(() => reject(new Error("Library grouping timed out")), 14000);
+        worker.onmessage = ({ data }) => {
+          window.clearTimeout(timeout);
+          if (data.error) reject(new Error(data.error));
+          else resolve(data);
+        };
+        worker.onerror = () => {
+          window.clearTimeout(timeout);
+          reject(new Error("Library worker failed"));
+        };
+        worker.postMessage(payload);
+      }).finally(() => worker.terminate());
+    }
     case "command": {
+      if (payload?.fetchGuard) await invoke("fetch_validate", payload.fetchGuard);
       const k = String(payload?.kind ?? "");
       const v = typeof payload?.value === "number" ? payload.value : undefined;
       switch (k) {
@@ -272,11 +289,13 @@ async function runAgent(kind: string, payload: any): Promise<unknown> {
     case "queue": {
       const given = (payload?.tracks ?? []) as Track[];
       if (!given.length) throw new Error("nothing to play");
+      if (payload?.fetchGuard) await invoke("fetch_validate", payload.fetchGuard);
       given.forEach(materializeTrack);
       // An agent's Play follows a playlist's saved sort too (PLAYLISTS.md §13).
       const tracks = payload?.playlist ? await inSavedOrder(String(payload.playlist), given) : given;
       const at = Number(payload?.at);
-      if (kind === "play") await (payload?.keepQueue ? playTracksKeepQueue(tracks, "agent") : playTracks(tracks, 0, "agent"));
+      if (payload?.fetchGuard) await invoke("fetch_validate", payload.fetchGuard);
+      if (kind === "play") await (payload?.keepQueue ? playTracksKeepQueue(tracks, "agent", !!payload?.fetchGuard) : playTracks(tracks, 0, "agent"));
       else if (Number.isInteger(at) && at >= 1) await queueTracksAt(at - 1, tracks, "agent"); // 1 = top of Up Next
       else if (payload?.mode === "later") await queueTracksLater(tracks, "agent");
       else await queueTracksNext(tracks, "agent");
@@ -333,6 +352,7 @@ const startsPlayback = (kind: string, payload: any): boolean =>
   (kind === "command" && ["next", "previous", "play", "play-pause"].includes(String(payload?.kind)));
 
 async function runAgentWithNotices(kind: string, payload: any): Promise<unknown> {
+  if (kind === "fetch-group") return runAgent(kind, payload);
   if (kind === "queue-get" || kind === "history-get" || kind === "update-get" || kind === "settings-get" || kind === "grow-get" || kind === "diag-get") return runAgent(kind, payload);
   const notices: { kind: ToastKind; text: string }[] = [];
   const off = onToast((t) => {

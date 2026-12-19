@@ -1319,6 +1319,8 @@ async fn library_sync_run(
         return Err("library sync already in progress".into());
     }
     let guard = SyncFlagGuard(app.clone());
+    let account_generation = crate::library_export::account_generation();
+    crate::library_export::sync_complete(false);
     // The sync's time, from here to the songs on screen (`done`), for the health report
     // (USAGE-COUNTS.md §20). The artist pass and the heal after `done` are not in it.
     let started = std::time::Instant::now();
@@ -1365,6 +1367,7 @@ async fn library_sync_run(
             crate::log::info("library: sign-in sync, same Apple account (or nothing cached)");
         }
         first = Some(page);
+        crate::library_export::account_checked(account_generation);
     }
 
     let (last_full, known_total): (Option<i64>, Option<u32>) = {
@@ -1418,6 +1421,7 @@ async fn library_sync_run(
                 let ms = started.elapsed().as_millis() as u64;
                 crate::log::info(&format!("library: quick sync took {ms} ms"));
                 crate::usage::note_sync(crate::usage::SyncKind::Quick, ms, 0);
+                crate::library_export::sync_complete(true);
                 // The songs are on screen: the lock goes, the tail follows (see SYNC_TAIL).
                 drop(guard);
                 let _tail = SYNC_TAIL.lock().await;
@@ -1534,6 +1538,7 @@ async fn library_sync_run(
     crate::log::info(&format!("library: full sync done, {} of {total} song(s), {changed} row(s) changed, {ms} ms", all.len()));
     let kind = if fell_back { crate::usage::SyncKind::Fallback } else { crate::usage::SyncKind::Full };
     crate::usage::note_sync(kind, ms, total);
+    crate::library_export::sync_complete(true);
     // `done` before the artist pass (2026-10-23): on a first sign-in the cards waited 24 s
     // for it, about half of that the artist pages. `artists: true` says the pass follows.
     app.emit(

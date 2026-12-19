@@ -2702,7 +2702,10 @@ export const queueTracksAdd = (tracks: Track[], context = "library"): Promise<vo
  * the player jumps to its first song: the song that was playing joins History, and the
  * rest of Up Next is untouched. Nothing playing: an ordinary play.
  */
-export async function playTracksKeepQueue(tracks: Track[], context = "library"): Promise<void> {
+export async function playTracksKeepQueue(tracks: Track[], context = "library", strict = false): Promise<void> {
+  if (strict && !queue.getCurrent() && queue.getUpcoming().length) {
+    throw new Error("Up Next is restored. Choose Play next or Add to end to keep it.");
+  }
   if (!queue.getCurrent()) return playTracks(tracks, 0, context);
   const playable = handlesFrom(tracks, context).filter((h) => playId(h));
   if (!playable.length) return;

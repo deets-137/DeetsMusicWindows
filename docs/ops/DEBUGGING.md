@@ -2,7 +2,7 @@
 status: sop
 desk_test: none
 sources: [src/ipc-timing.ts, src/ipc-core.ts, demo/latency.ts, scripts/latency-profile.mjs, docs/guide/loading.json, scripts/perf-report.mjs, scripts/heaviness-sample.ps1, src/page-sample.ts, src/page-counts.ts, src/source-map-lite.ts, scripts/webview-eval.mjs, scripts/shots.mjs, scripts/boot-log.mjs, scripts/webview-profile.mjs, scripts/frame-why.mjs, src/player.ts, src/diag.ts, src/launch-perf.ts, src/boot-prefetch.ts, src/main.ts]
-updated: 2026-10-21
+updated: 2026-12-19
 ---
 # DeetsMusic — Debugging tools
 
@@ -1903,6 +1903,7 @@ name shows in a debugger and in a crash dump.
 | `gpu.rs:app_restart_quiet` | none | 200 ms | The quiet graphics restart: lets the command's answer go out, then restarts the app (§10.5) |
 | `beta.rs:request_pull` | none | 400 ms | The same, for the Beta's data pull (BETA.md) |
 | `mosaic.ts:mosaic-worker.ts` | Web Worker | from the first mosaic | Draws a playlist's mosaic cover (PLAYLISTS.md §11) |
+| `np-bus.ts:library-export-worker.ts` | Web Worker | one Fetch snapshot, ends on reply, error or timeout | Groups saved albums and orders their tracks (LOCAL-DATA.md) |
 | `ocean.ts:ocean-worker.ts` | Web Worker | while Ocean draws | Paints the swell layers (OCEAN.md) |
 | `wallpaper.ts:wallpaper-worker.ts` | Web Worker | from the first soft copy | Bakes the soft copy of the Glass wallpaper (COVER-WALLPAPER.md §3.3) |
 | `sound.ts:sound-worklet.ts` | audio thread | while the Sound graph runs | The EQ bus, the meters and the AirPlay tap (SOUND.md); `offlineTest` loads it into a test context too |

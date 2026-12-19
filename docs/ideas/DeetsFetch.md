@@ -2,7 +2,7 @@
 status: idea
 desk_test: none
 sources: [cli/src/main.rs, src-tauri/src/bridge.rs, src-tauri/src/apple.rs, src-tauri/src/query.rs, src/library-model.ts, src/np-bus.ts]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # DeetsFetch library and Apple Music search
 
@@ -10,8 +10,9 @@ Fetch v1 in dev uses the existing CLI. The Apple Music action submits
 separate searches for songs, albums and playlists. Explicit library
 browsing uses bounded read-only pages. Fetch identifies the installed
 player by Windows listener ownership and passes its port to the CLI.
-The session checks, combined catalog request and revision-based local
-index below still need DeetsMusic changes.
+The [DM companion API](../integrations/AGENT.md#deetsfetch-companion)
+is built in dev. Fetch still needs to consume it and build the local index.
+The following sections preserve the original design.
 
 ## Opening and installing DeetsMusic
 

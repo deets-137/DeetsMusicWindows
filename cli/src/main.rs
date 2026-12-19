@@ -71,6 +71,24 @@ struct SearchArgs {
 enum Cmd {
     /// What's playing.
     Np,
+    /// Paired companion API. Start with fetch status, then pass --session.
+    Fetch {
+        #[arg(value_parser = ["status","catalog","library","np","queue","command","play","next","later","tracks"])]
+        op: String,
+        #[arg(long)]
+        session: Option<String>,
+        #[arg(long)]
+        revision: Option<String>,
+        #[arg(long)]
+        cursor: Option<String>,
+        #[arg(long)]
+        limit: Option<usize>,
+        /// Fraction for volume or seek.
+        #[arg(long)]
+        value: Option<f64>,
+        /// Search term, command name or returned ID.
+        target: Option<String>,
+    },
     /// Bridge status: port, version, Apple Music connection.
     Status,
     /// Search the catalog (songs by default). Prints ids for `play` / `queue`.
@@ -1747,6 +1765,11 @@ fn main() {
     };
     let res: Result<(String, Value), Failure> = match cli.cmd {
         Cmd::Np => op_np(&c),
+        Cmd::Fetch { op, session, revision, cursor, limit, value, target } => {
+            c.post("/fetch", json!({ "op":op, "session":session, "revision":revision,
+                "cursor":cursor, "limit":limit, "value":value, "target":target }))
+                .map(|v| (v.to_string(), v))
+        }
         Cmd::Status => c.get("/health").map(|v| {
             (
                 format!(

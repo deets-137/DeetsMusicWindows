@@ -2,7 +2,7 @@
 status: sop
 desk_test: none
 sources: [src/toast.ts, src/player.ts, scripts/shots.mjs, scripts/sign.mjs, src/perf.ts, src/room.ts, src/dropdown.ts]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # DeetsMusic — Handoff
 
@@ -109,6 +109,11 @@ extension's icons are LANCZOS resizes of the same file.
 ---
 
 ## Open now
+
+- **DeetsFetch companion**. [New route and CLI](integrations/AGENT.md#deetsfetch-companion)
+  built in dev. Fetch adoption is separate. Before release check restored
+  queues, account and permission changes, concurrent sync and large libraries
+  using the [verification list](ideas/DeetsFetch.md#verification-before-release).
 
 - **Announcements and usage** · Local changes span Music, DeetsSupport, DeetsSolutions and
   DeetsMusicAdminMCP. See [publishing setup](features/UpdatesButton.md#announcements)

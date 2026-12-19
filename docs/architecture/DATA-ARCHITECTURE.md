@@ -2,9 +2,16 @@
 status: foundation
 desk_test: none
 sources: [src/stats.ts, src-tauri/src/heal.rs, src-tauri/src/library.rs, src/track-store.ts, src/library-card.ts]
-updated: 2026-11-01
+updated: 2026-12-19
 ---
 # DeetsMusic — Data Architecture
+
+The [Fetch snapshot](../integrations/LOCAL-DATA.md#companion-library) uses
+temporary triggers on the shared SQLite connection after the first ready
+companion check. Edits and counter changes commit together. The session
+distinguishes restarts. A short-lived worker uses the Library model once
+per snapshot. The bridge checks the revision again before publishing.
+No persistent index, migration, scheduled refresh or Apple sync is needed.
 
 > The back-end half: how we authenticate, model music, fetch it, and cache it.
 > UI lives in [UI-ARCHITECTURE.md](UI-ARCHITECTURE.md). For "where are we / how do

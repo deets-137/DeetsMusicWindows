@@ -2,9 +2,25 @@
 status: sop
 desk_test: none
 sources: []
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # DeetsMusic — Work log
+
+## 2026-12-19 — DeetsFetch companion
+
+- Added opt-in session checks, combined catalog search, revision-based
+  pages, saved album actions and protected queue playback. See
+  [Agent](integrations/AGENT.md#deetsfetch-companion).
+- Added SQLite rollback, paging, playlist, edition, upload and privacy
+  tests. No changes to the Fetch client or installed builds.
+- Hidden second dev profile, paired CLI. The first page took 1,007 ms.
+  A second traversal of the warm snapshot took 1,982 ms across 35 pages
+  (4,261 songs, 2,680 albums and 50 playlists). One album resolved to
+  the same saved songs. Confirmed unchanged replies, stale session and
+  revision refusal, no queue history and no private artwork in the index.
+  Two combined searches made two Apple search calls. No playback writes.
+  Still to test live: restored queues, permission and account transitions,
+  edits across pages, sync overhead and playback responsiveness.
 
 ## 2026-12-19 — Signed donation verified
 

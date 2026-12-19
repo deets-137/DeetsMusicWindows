@@ -225,7 +225,7 @@ const AGENT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
 /// An export, Get New Songs, or an import makes one Apple call per 100 songs.
 const AGENT_LONG_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(90);
 
-async fn ask(app: &AppHandle, kind: &str, payload: serde_json::Value) -> Result<serde_json::Value, String> {
+pub(crate) async fn ask(app: &AppHandle, kind: &str, payload: serde_json::Value) -> Result<serde_json::Value, String> {
     ask_for(app, kind, payload, AGENT_TIMEOUT).await
 }
 
@@ -458,6 +458,123 @@ async fn cover_image(app: &AppHandle, value: &str) -> Result<Option<String>, Str
     Ok(Some(format!("data:{mime};base64,{}", base64::engine::general_purpose::STANDARD.encode(bytes))))
 }
 
+// Queue rows, player responses and track lists normally contain full
+// Track objects. Keep private covers, play parameters and history local.
+fn fetch_display(mut v: serde_json::Value) -> serde_json::Value {
+    use serde_json::Value;
+    fn trim(track: &mut Value) {
+        if let Some(obj) = track.as_object_mut() {
+            obj.retain(|key, _| matches!(key.as_str(), "catalogId" | "libraryId" | "title" |
+                "artistName" | "albumName" | "durationMs" | "trackNumber" | "discNumber"));
+        }
+    }
+    if let Some(obj) = v.as_object_mut() {
+        for key in ["history","coverUrl","artworkTemplate","loved","pinned"] { obj.remove(key); }
+        if let Some(url) = obj.get("artworkUrl").and_then(Value::as_str) {
+            let public = url.strip_prefix("https://").and_then(|s| s.split_once('/'))
+                .is_some_and(|(host, _)| host.ends_with(".mzstatic.com") && !host.contains('@') && !host.contains('\\'));
+            if !public { obj.remove("artworkUrl"); }
+        }
+        if let Some(cur) = obj.get_mut("current") { trim(cur); }
+        for k in ["tracks","upcoming"] {
+            if let Some(list) = obj.get_mut(k).and_then(Value::as_array_mut) {
+                list.iter_mut().for_each(trim);
+            }
+        }
+    }
+    v
+}
+
+#[derive(Deserialize)]
+struct FetchRequest {
+    op: String,
+    session: Option<String>,
+    revision: Option<String>,
+    cursor: Option<String>,
+    target: Option<String>,
+    limit: Option<usize>,
+    value: Option<f64>,
+}
+
+async fn fetch(app: &AppHandle, r: FetchRequest) -> Result<serde_json::Value, String> {
+    use crate::library_export as export;
+    use serde_json::json;
+    let session = export::session(app)?;
+    let connected = app.state::<crate::apple::AppleState>().user_token.lock_or_recover().is_some();
+    if r.op == "status" {
+        let revision = if connected { export::revision(app, &session).await? } else { None };
+        export::check(app, &session)?;
+        return Ok(json!({"schema":1,"session":session,"connected":connected,"revision":revision,
+            "port":*app.state::<Hub>().port.lock_or_recover(),
+            "features":["library","saved-album","catalog","strict-keep"]}));
+    }
+    let expected = r.session.as_deref().ok_or("Missing player session")?;
+    export::check(app, expected)?;
+    if !connected { return Err("Apple Music is not connected".into()); }
+    let revision = r.revision.as_deref();
+    let target = r.target.as_deref().unwrap_or("").trim();
+    if r.op == "library" {
+        return export::page(app, expected, revision, r.cursor.as_deref()).await;
+    }
+    export::validate(app, expected, revision).await?;
+    let guard = json!({"session":expected, "revision":revision});
+    let result = match r.op.as_str() {
+        "catalog" if !target.is_empty() => {
+            let limit = r.limit.unwrap_or(5).clamp(1,25);
+            let hits = crate::apple::catalog_search(target.into(),
+                Some(vec!["songs".into(),"albums".into(),"playlists".into()]), app.state(), app.state()).await?;
+            export::check(app, expected)?;
+            let songs: Vec<_> = hits.songs.into_iter().take(limit).collect();
+            let display: Vec<_> = songs.iter().map(|t| json!({"catalogId":t.catalog_id,"title":t.title,"artistName":t.artist_name,"albumName":t.album_name})).collect();
+            crate::db_thread::run(app, move |db| crate::library::materialize_many(&db.lock(), &songs)).await?;
+            // Only display fields and playable IDs cross the companion boundary.
+            json!({"songs":display,
+                "albums":hits.albums.iter().take(limit).map(|a| json!({"catalogId":a.catalog_id,"title":a.title,"artistName":a.artist_name})).collect::<Vec<_>>(),
+                "playlists":hits.playlists.iter().take(limit).map(|p| json!({"catalogId":p.catalog_id,"name":p.name,"curatorName":p.curator_name})).collect::<Vec<_>>()})
+        }
+        "np" => json!(app.state::<Hub>().np.lock_or_recover().clone()),
+        "queue" => ask(app,"queue-get",json!(null)).await?,
+        "command" if matches!(target,"play"|"pause"|"next"|"previous"|"mute"|"shuffle-on"|"shuffle-off"|
+            "repeat-one"|"repeat-all"|"repeat-off"|"volume"|"seek") => {
+            if matches!(target,"volume"|"seek") && !r.value.is_some_and(|v| (0.0..=1.0).contains(&v)) {
+                return Err("Expected a fraction from 0 to 1".into());
+            }
+            ask(app,"command",json!({"kind":target,"value":r.value,"fetchGuard":guard})).await?
+        }
+        "tracks" | "play" | "next" | "later" => {
+            let tracks = if let Some(id) = target.strip_prefix("saved-album:") {
+                export::album(app, expected, revision.ok_or("Missing library revision")?, id).await?
+            } else {
+                match resolve_id(app, target).await? {
+                    Target::Tracks(ts) => ts,
+                    Target::Station(_) => return Err("Stations do not support protected queue playback".into()),
+                }
+            };
+            export::validate(app, expected, revision).await?;
+            if r.op == "tracks" {
+                json!({"tracks":tracks})
+            } else {
+                if tracks.is_empty() { return Err("Empty collection".into()); }
+                let kind = if r.op == "play" { "play" } else { "queue" };
+                ask(app, kind, json!({"tracks":tracks,"mode":r.op,"keepQueue":true,
+                    "playlist":target.strip_prefix("playlist:"),"fetchGuard":guard})).await?
+            }
+        }
+        _ => return Err("Unknown Fetch request or missing target".into()),
+    };
+    export::check(app, expected)?;
+    Ok(fetch_display(result))
+}
+
+#[test]
+fn fetch_omits_history_and_private_covers() {
+    use serde_json::json;
+    let track = json!({"title":"A","artwork":{"urlTemplate":"private"},"playParams":"private"});
+    let result = fetch_display(json!({"current":track,"upcoming":[track],"tracks":[track],
+        "history":[track],"artworkUrl":"https://x.blobstore.apple.com/private","coverUrl":"private"}));
+    assert_eq!(result, json!({"current":{"title":"A"},"upcoming":[{"title":"A"}],"tracks":[{"title":"A"}]}));
+}
+
 enum Target {
     Tracks(Vec<Track>),
     Station(Station),
@@ -630,7 +747,7 @@ async fn handle(app: AppHandle, mut req: Request) {
     const AGENT_ROUTES: &[&str] = &[
         "/command", "/play", "/queue", "/queue/edit", "/history", "/stations", "/playlists",
         "/playlist", "/library", "/folder", "/update", "/settings", "/tracks", "/query", "/songs", "/grow", "/go",
-        "/picks", "/diag", "/diary", "/rules",
+        "/picks", "/diag", "/diary", "/rules", "/fetch",
     ];
     // `POST /airplay` hands a speaker to another app, which is control, not a
     // read; `GET /airplay` only says which speaker we hold, like /now-playing.
@@ -691,6 +808,15 @@ async fn handle(app: AppHandle, mut req: Request) {
         _ if !paired => json(req, 401, serde_json::json!({ "error": "unpaired" })),
         _ if agent_off => json(req, 403, serde_json::json!({ "error": "Agent control is off. Turn it on in DeetsMusic › Settings › Connections." })),
 
+        (Method::Post, "/fetch") => {
+            let Ok(request) = serde_json::from_str(&body) else {
+                return json(req, 400, serde_json::json!({"error":"Invalid Fetch request"}));
+            };
+            match fetch(&app, request).await {
+                Ok(value) => json(req, 200, value),
+                Err(error) => json(req, 409, serde_json::json!({"error":error})),
+            }
+        }
         // ── DeetsMusic Beta: take a fresh copy of the full app's data (beta.rs, BETA.md §2) ──
         // The CLI's token only, and never an agent route — it replaces this app's library and
         // settings, so the MCP has no tool for it. A full build has no such route.

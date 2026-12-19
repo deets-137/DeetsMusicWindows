@@ -3,9 +3,64 @@ status: shipped
 shipped_in: 0.5.0
 desk_test: passed 2026-09-14
 sources: [src/agent-writes.ts, src-tauri/src/bridge.rs, src/np-bus.ts, src/agent-settings.ts, src/agent-rules.ts, src/agent-rules-shape.ts, cli/src/main.rs]
-updated: 2026-11-11
+updated: 2026-12-19
 ---
 # Agent / CLI control — `deetsmusic`
+
+## DeetsFetch companion
+
+> **Part:** built · 2026-12-19
+
+The new CLI command uses paired POST `/fetch` with Agent control enabled.
+No changes to public health, ordinary search, MCP tools or ordinary play.
+Use the installed player's discovered port on every call. Examples in PowerShell
+assume `$port` identifies that player and `$s` is the returned session.
+
+```powershell
+deetsmusic --port $port --json fetch status
+deetsmusic --port $port --json fetch catalog --session $s --limit 5 -- "Dreams"
+deetsmusic --port $port --json fetch library --session $s
+deetsmusic --port $port --json fetch library --session $s --cursor $cursor
+deetsmusic --port $port --json fetch library --session $s --revision $revision
+deetsmusic --port $port --json fetch tracks --session $s --revision $revision -- $id
+```
+
+Status returns the port, schema, features, connection state, session and
+revision. A null revision means no ready library. Reconnect after restart,
+sign-in, sign-out or Agent control revocation. Never retry an uncertain write.
+Catalog returns separate songs, albums and playlists. It excludes personal
+playlists. Use the usual catalog ID prefixes. Library returns prefixed IDs.
+See [snapshot semantics](LOCAL-DATA.md#companion-library).
+
+Use `np` and `queue` for snapshots, `command` with a transport name (seek
+and volume take a fractional `--value`), or replace `tracks` above with
+`play`, `next` or `later`. Pass the revision for library selections.
+Protected play stops if Up Next exists without a current item. Stations
+still use the ordinary CLI. Fetch must check capabilities before enabling
+these operations. The installed Fetch client does not yet use this route.
+
+### When changing the player
+
+Treat schema 1 as a public contract with separately updated Fetch clients.
+Add fields compatibly. For incompatible changes keep this version working
+or advertise a new schema and refuse old writes. Check these dependencies.
+
+- Keep the CLI's `Cmd::Fetch` and the bridge's `FetchRequest` in sync.
+  Keep `/fetch` behind pairing and Agent control. Never publish the session
+  or revision on unpaired health. Keep the port dynamic.
+- In `apple.rs`, `settings.rs` and `library.rs`, keep the invalidation and
+  sync hooks alongside the state changes. If a writer moves off the shared
+  connection, update `library_export.rs` first. Its TEMP triggers see only
+  commits on that connection. Cover new tables and deletion paths in tests.
+- Keep `library-export.ts` on the Library card's grouping and ordering rules.
+  The worker's internal album membership must stay inside DM. Preserve the
+  display field allowlist and test uploads and same-name editions.
+- Keep the final `fetch_validate` after playlist sorting in `np-bus.ts`.
+  Keep the restored queue check beside the mutation in `player.ts`.
+  Normal CLI and MCP play must keep their existing defaults.
+
+Run the [companion checks](../ideas/DeetsFetch.md#verification-before-release)
+with both players running before shipping changes to this contract.
 
 > Design agreed 2026-09-09 (DESIGN.md X4). Playback control built and tested. **The write pass
 > (§5: library, playlists, folders, queue edits, updates) built 2026-09-14, desk-tested and shipped.**

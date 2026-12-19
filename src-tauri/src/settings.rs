@@ -239,7 +239,11 @@ impl Settings {
     pub fn update(&self, f: impl FnOnce(&mut SettingsData)) -> Result<SettingsData, String> {
         let out = {
             let mut d = self.data.lock_or_recover();
+            let was_enabled = d.agent_control;
             f(&mut d);
+            if was_enabled && !d.agent_control {
+                crate::library_export::invalidate();
+            }
             d.clone()
         };
         self.save()?;

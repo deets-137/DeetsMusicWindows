@@ -24,6 +24,7 @@ mod heal;
 mod identity;
 mod lastfm;
 mod library;
+mod library_export;
 mod lock;
 use lock::LockExt;
 mod log;
@@ -665,6 +666,7 @@ pub fn run() {
             log::log_open_folder,
             bridge::bridge_resolve,
             bridge::agent_reply,
+            library_export::fetch_validate,
             bridge::bridge_add,
             media::win_media_now_playing,
             media::win_media_transport,

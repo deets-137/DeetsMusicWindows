@@ -2,10 +2,24 @@
 status: shipped
 shipped_in: 0.8.0
 desk_test: passed 2026-09-19
-sources: [src-tauri/src/lib.rs, src-tauri/src/query.rs, src-tauri/src/bridge.rs, cli/src/main.rs]
-updated: 2026-09-20
+sources: [src-tauri/src/lib.rs, src-tauri/src/query.rs, src-tauri/src/bridge.rs, cli/src/main.rs, src-tauri/src/library_export.rs, src/library-export.ts, src/library-export-worker.ts, tests/library-export.test.ts]
+updated: 2026-12-19
 ---
 # Local data for agents and users — the library tool and read-only SQL
+
+## Companion library
+
+> **Part:** built · 2026-12-19
+
+[Fetch](AGENT.md#deetsfetch-companion) reads the synced songs, saved album
+groups and local and mirrored playlists without building a SQL copy. Follow
+the cursor until null. Publish the index only after every page has the same
+schema, session and revision. Discard partial results on any error. An empty
+rows array with no cursor is a valid completed library. A matching known
+revision returns unchanged without grouping. An unknown Apple track count
+is null. No catalog cache rows, history, file paths or raw artwork keys belong
+in the export. Album IDs are local to the revision. DM resolves them to
+saved tracks in disc and track order.
 
 Designed and **built 2026-09-16**, shipped in 0.8.0. Desk test (§11): steps 1–8 passed
 (with the history-off 403 fix, 6116286); step 9 (from an agent over MCP) is open. The guards have unit tests:
