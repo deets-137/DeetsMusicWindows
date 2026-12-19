@@ -11,6 +11,11 @@ updated: 2026-12-19
 
 > **Part:** built · 2026-12-19
 
+On sign-in, discard the old session and album map. Wait for the account
+check and sync. A late completion from an earlier account cannot make the
+new library ready. See the account transition test in `library_export.rs`
+and the account replacement test in `library.rs`.
+
 [Fetch](AGENT.md#deetsfetch-companion) reads the synced songs, saved album
 groups and local and mirrored playlists without building a SQL copy. Follow
 the cursor until null. Publish the index only after every page has the same

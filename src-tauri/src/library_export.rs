@@ -193,6 +193,36 @@ mod tests {
     use super::*;
 
     #[test]
+    fn account_switch_discards_old_snapshot_and_ignores_late_sync() {
+        // Only this test touches the process-local companion state. No
+        // player, Apple credentials or persistent database is involved.
+        let previous = account_generation();
+        *SESSION.lock_or_recover() = Some("previous".into());
+        *CACHE.lock_or_recover() = Some(Arc::new(Snapshot {
+            version: "previous.1".into(),
+            rows: vec![json!({"kind":"song","id":"song:1"})],
+            albums: vec![vec!["1".into()]],
+        }));
+        signing_in();
+        let next = account_generation();
+        assert!(next > previous);
+        assert!(SESSION.lock_or_recover().is_none());
+        assert!(CACHE.lock_or_recover().is_none());
+        assert!(!ready());
+
+        // Completion from the previous account must not unlock any data.
+        account_checked(previous);
+        sync_complete(true);
+        assert!(!ready());
+        sync_complete(false);
+        account_checked(next);
+        assert!(!ready());
+        sync_complete(true);
+        assert!(ready());
+        assert!(offset(Some("previous.1:200"), "next.1").is_err());
+    }
+
+    #[test]
     fn revision_follows_committed_library_changes_only() {
         let db = Connection::open_in_memory().unwrap();
         library::init_db(&db).unwrap();

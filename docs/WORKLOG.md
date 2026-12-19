@@ -6,6 +6,12 @@ updated: 2026-12-19
 ---
 # DeetsMusic — Work log
 
+## 2026-12-19 — Fetch account transition coverage
+
+- Added a regression test for sign-in during a library refresh. It checks
+  session and snapshot disposal, old cursors and out-of-order completion.
+  No Apple sign-in changed. A live two-account test remains separate.
+
 ## 2026-12-19 — DeetsFetch companion
 
 - Added opt-in session checks, combined catalog search, revision-based

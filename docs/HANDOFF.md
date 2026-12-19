@@ -111,8 +111,9 @@ extension's icons are LANCZOS resizes of the same file.
 ## Open now
 
 - **DeetsFetch companion**. [New route and CLI](integrations/AGENT.md#deetsfetch-companion)
-  built in dev. Fetch adoption is separate. Before release check restored
-  queues, account and permission changes, concurrent sync and large libraries
+  built in dev. Fetch tested restored queues and Agent control changes
+  against the primary dev player. Before release check a live account
+  switch, concurrent sync and large libraries
   using the [verification list](ideas/DeetsFetch.md#verification-before-release).
 
 - **Announcements and usage** · Local changes span Music, DeetsSupport, DeetsSolutions and
