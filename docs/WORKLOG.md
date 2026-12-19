@@ -6,12 +6,35 @@ updated: 2026-12-18
 ---
 # DeetsMusic — Work log
 
+## 2026-12-18 — Fetch launch and download commands
+
+- Recorded [the two Fetch commands](ideas/DeetsFetch.md#opening-and-installing-deetsmusic).
+  Fetch owns both actions. No player code changed.
+- Added the requirement to discover the current listener on each PC.
+  Fetch verified Now Playing, queue, library and catalog reads against
+  the installed CLI. Session identity and library revisions remain open.
+
 ## 2026-12-18 — Metal Peek cover corners
 
 - Clip the Now Playing image to its own rounded frame. The two side covers
   and the shadow stay outside that clip.
 - Added a [Max screenshot check](ops/checks/metal-peek-corners.json) with a
   large Controls radius to catch square corners over the rounded frame.
+
+## 2026-12-18 — Fetch sync decision
+
+- Recorded [revision-based library sync](ideas/DeetsFetch.md#revision-based-library-sync)
+  and the selection preference owned by Fetch. Documentation only.
+
+## 2026-12-18 — Fetch library refresh proposal
+
+- Added [revision checks on demand](ideas/DeetsFetch.md#proposed-refresh-policy)
+  and recorded the Apple Music provider boundary. Documentation only.
+
+## 2026-12-18 — DeetsFetch search scope
+
+- Scoped [library export and catalog search](ideas/DeetsFetch.md). Docs only.
+  No bridge, CLI or player changes. No live searches or playback.
 
 ## 2026-12-18 — Appearance color refactor passed
 

@@ -2,7 +2,7 @@
 status: idea
 desk_test: none
 sources: []
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 # Ideas and research
 
@@ -44,6 +44,8 @@ All three plans need [Pro for the API key owner](../integrations/LASTFM.md#api-a
 - [White label](whitelabel.md) — adapt the player to another brand or service.
 
 ## Engineering and research
+
+- [DeetsFetch](DeetsFetch.md) — library export, saved album playback and combined catalog search.
 
 - [Apple data](AppleData.md) — inventory of potential data sources. Check current use before adding calls.
 - [Apple calls](apple-calls.md) — call savings and measurements. Some changes are built.

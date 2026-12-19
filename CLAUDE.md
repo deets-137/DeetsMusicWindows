@@ -226,6 +226,7 @@ RELEASE.md's section numbers · `HOP-IN.md` the Cruisin / Pro welcome screen, ne
   `spacing.json`, `pull` from FontForge. Not part of the app.
 **`docs/ideas/`** — not built; never tell a user the app does these. Where he designs the
 picture, never write it for him.
+- `DeetsFetch.md` — library export and combined catalog search through `cli/src/main.rs`. Keep library album identity inside DM.
 - `customization-widget.md` — future theme sharing, Album theme and skin effects. See `features/APPEARANCE.md` for the built editor.
 - `SECRETS-AND-CSP.md` — DPAPI for the Apple token and Last.fm session (the CSP half is built: `architecture/CSP.md`).
 - `music-app-comp.md` — measure DeetsMusic against Apple's app and each release; §17 `deetsmeter`.
