@@ -5644,6 +5644,7 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--accent); }
   inset: var(--metal-peek-cover-inset);
   z-index: 1;
   border-radius: var(--radius-control);
+  overflow: clip; /* Clip each image to its own sleeve, including during a turn. */
   box-shadow: var(--metal-cover-shadow);   /* a soft edge where two covers meet */
 }
 /* a light rim, so the front cover reads as a sleeve, not a slab */

@@ -6,6 +6,13 @@ updated: 2026-12-18
 ---
 # DeetsMusic — Work log
 
+## 2026-12-18 — Metal Peek cover corners
+
+- Clip the Now Playing image to its own rounded frame. The two side covers
+  and the shadow stay outside that clip.
+- Added a [Max screenshot check](ops/checks/metal-peek-corners.json) with a
+  large Controls radius to catch square corners over the rounded frame.
+
 ## 2026-12-18 — Appearance color refactor passed
 
 - Verified the [saved colors at startup and during playback](features/appearance-colors.md#december-18-verification)

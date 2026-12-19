@@ -1,0 +1,17 @@
+{
+  "about": "Metal Peek with a large custom Controls radius. The current image must stay inside its own rounded frame while the side covers remain visible.",
+  "shots": [
+    {
+      "id": "metal-peek-corners", "kind": "picture", "source": "demo", "size": "max",
+      "looks": [{"theme":"lilac","skin":"metal"}],
+      "settings": {"metalCoverChange":"zoetrope","metalPeek":true,"afterUpdateShow":"off"},
+      "steps": [
+        { "wait": 4000 },
+        { "probe": "document.querySelector('.np__art').style.setProperty('--radius-control','24px')" },
+        { "wait": 300 },
+        { "probe": "(() => { const v = document.querySelector('.np__art > .vinyl:not(.vinyl--out)'), s = getComputedStyle(v), b = v.getBoundingClientRect(); return { image: v.querySelector('img')?.naturalWidth > 0, rounded: s.borderTopLeftRadius === '24px', clipped: s.overflow === 'hidden' || s.overflow === 'clip', sides: [...v.parentElement.querySelectorAll('.metal-peek')].filter(p => { const r = p.getBoundingClientRect(); return getComputedStyle(p).visibility === 'visible' && (r.left < b.left || r.right > b.right); }).length }; })()",
+          "expect": {"image":true,"rounded":true,"clipped":true,"sides":2} }
+      ]
+    }
+  ]
+}
