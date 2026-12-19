@@ -30,6 +30,18 @@ export function rowsPlace(cardW: number, cardH: number, wideW: number, controlsH
 
 export type ClosePlace = "above" | "side";
 
+/** Width left for the player must preserve both the unpartitioned cover and its
+ * off-cover button. Keep extra clearance only when re-entering after a resize. */
+export function fullColumns(width: number, side: number, share: number, closeRoom: number,
+  column: number, limit: number, previous: number | null, band: number): number {
+  const required = Math.max(side / share, side + 2 * closeRoom);
+  for (let n = limit; n > 0; n--) {
+    const extra = previous !== null && n > previous ? band : 0;
+    if (width - n * column >= required + extra) return n;
+  }
+  return 0;
+}
+
 /** The close square off the cover (Title under the cover, §17; his call 2026-10-26: above the
  *  cover where there is room, else beside it). The cover and the rows under it are one block,
  *  centered in the card's box (`cardW` × `cardH`); `side` is the cover's side and `blockH` the

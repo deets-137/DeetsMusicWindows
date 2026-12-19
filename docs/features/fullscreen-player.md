@@ -3,7 +3,7 @@ status: shipped
 shipped_in: 0.26.1
 desk_test: passed 2026-10-11
 sources: [src/full-player.ts, src/full-player-layout.ts, src/now-playing-card.ts, src/styles.css, src/styles/skin.css, src/queue-rows.ts, src/card-grow.ts, src/player.ts, src/album-color.ts, src/layout.ts, src/rulez-words.ts, src/compass.ts, src-tauri/tauri.conf.json]
-updated: 2026-11-02
+updated: 2026-12-19
 ---
 # Full player — grow the Now Playing card
 
@@ -1316,3 +1316,28 @@ the columns, as the strip does; the source of a strip press is `"app"`.
 4. Ask the agent `settings set fpQueueSide right`: the same as step 1.
 5. An install that had flipped the Queue with the strip before this build opens with the Queue
    on the right and the row on *Right*.
+
+## 19. Wide Midi in the full player
+
+> **Part:** built · 2026-12-19
+
+Windows Snap can leave a wide, short Midi window on a portrait monitor.
+Open **Expand Player** there. Now Playing keeps its cover size and the position
+of its controls. The first spare column shows Queue. The next shows the same
+card as the Max full player (History by default). The Queue follows **Settings
+› Window › Queue in the full player**. The handle and side picker work as in Max.
+
+The width test counts the panel gaps, the cover share and space for **Back to
+the cards** beside the cover. A column goes away as soon as it no longer fits.
+After a resize it needs one extra panel gap to come back. A fresh open uses
+the exact fit. Max still reserves its stage column. Tall windows retain the
+band under the player.
+
+Midi uses the live Queue in either slot. Its title picker and grow controls
+are inactive while it is a side column. If neither slot holds Queue, the
+player mounts it in the unused stage host until the column goes away.
+Closing leaves the two original cards in their slots.
+
+Run `node scripts/shots.mjs --second --list docs/ops/checks/wide-player.json`
+on the second dev profile. The resize steps emulate the viewport in WebView2.
+The normal Midi and Max window minimum sizes are unchanged.

@@ -1,7 +1,21 @@
 // full-player-layout.ts: the full player's pure rules (features/fullscreen-player.md §12.2).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rowsPlace, coverSide, closePlace, fullArtPx, fullClipFrom, flightFrom, stillCutRight, stillCutLeft } from "../src/full-player-layout.ts";
+import { rowsPlace, coverSide, closePlace, fullColumns, fullArtPx, fullClipFrom, flightFrom, stillCutRight, stillCutLeft } from "../src/full-player-layout.ts";
+
+test("wide player reserves the close button and keeps the Queue first", () => {
+  const fit = (w: number, prev: number | null = null) => fullColumns(w, 312, 1, 32, 352, 2, prev, 12);
+  assert.equal(fit(1028), 1);
+  assert.equal(fit(1080), 2);
+  assert.equal(fit(1079, 2), 1);
+  assert.equal(fit(1080, 1), 1);
+  assert.equal(fit(1092, 1), 2);
+  assert.equal(fit(727, 1), 0);
+  assert.equal(fit(728, 0), 0);
+  assert.equal(fit(740, 0), 1);
+  assert.equal(fullColumns(1028, 312, 1, 0, 352, 2, null, 12), 2);
+  assert.equal(fullColumns(1028, 312, .72, 0, 352, 2, null, 12), 1);
+});
 
 test("2026-10-26 Title under the cover: the close square goes above the cover, else beside it", () => {
   // A narrow card: the cover takes the width, room over the block.

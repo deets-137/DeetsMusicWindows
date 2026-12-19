@@ -4941,6 +4941,23 @@ button.lib-cols__cell:hover, .lib-cols__cell.is-active { color: var(--accent); }
 :where(:root)[data-surface="midi"] .bento[data-player="full"] .panel[data-slot="np"]    { grid-area: 1 / 1 / 3 / 3; }
 :where(:root)[data-surface="midi"] .bento[data-player="full"] .panel[data-slot="left"]  { grid-area: 2 / 1 / 3 / 2; }
 :where(:root)[data-surface="midi"] .bento[data-player="full"] .panel[data-slot="right"] { grid-area: 2 / 2 / 3 / 3; }
+/* Wide Midi keeps its resting grid. The Queue can be either content slot
+   or the otherwise empty stage host. Both columns span the full grid. */
+:root[data-surface="midi"] .bento[data-player="full"][data-fp-queue-on]:not([data-fp-stack]) {
+  --fp-column: calc(var(--full-history-w) + var(--panel-gap));
+  & .panel[data-fp-queue], &[data-fp-history] .panel.fp-history {
+    display: flex;
+    grid-area: 1 / 1 / -1 / -1;
+    width: var(--full-history-w);
+    z-index: 2;
+  }
+  & .panel[data-fp-queue], &[data-fp-flip] .panel.fp-history { justify-self: start; }
+  & .panel.fp-history, &[data-fp-flip] .panel[data-fp-queue] { justify-self: end; }
+  & .panel[data-slot="np"] { margin-left: var(--fp-column); }
+  &[data-fp-flip] .panel[data-slot="np"] { margin-left: 0; margin-right: var(--fp-column); }
+  &[data-fp-history="on"] .panel[data-slot="np"] { margin-inline: var(--fp-column); }
+  & .panel[data-fp-queue] :is(.grow-btns, .grow-zone[data-slot]) { display: none; }
+}
 /* Max (§12.1.1): the stage stops being a box, so its two cards are bento items placed by hand:
    Now Playing over the four content cards, the Queue the whole left column. */
 :where(:root)[data-surface="max"] .bento[data-player="full"] .stage { display: contents; }

@@ -2,7 +2,7 @@
 status: sop
 desk_test: none
 sources: []
-updated: 2026-12-16
+updated: 2026-12-19
 ---
 # Release notes
 
@@ -57,6 +57,11 @@ toasts in Settings under Menus, hints and notices.
 **See what usage counts include.** Open Settings, About, What is sent. Daily reports now
 include activity, repeat use, playback outcomes and announcement views. The first report
 date helps measure returns within 30 days. Send usage counts still controls reporting.
+
+**Queue beside the expanded player in Midi.** Expand the player in a wide,
+short window to see the Queue beside Now Playing. If there’s room for a third
+card, History or your chosen card appears on the other side. Both cards only
+appear when they fit without shrinking the cover.
 
 **Last.fm lookups temporarily paused.** Last.fm now requires a paid subscription for apps
 to retrieve listening statistics and music information. Previously saved information remains

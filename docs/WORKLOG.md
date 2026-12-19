@@ -6,6 +6,21 @@ updated: 2026-12-19
 ---
 # DeetsMusic — Work log
 
+## 2026-12-19 — Queue and optional side card in wide Midi
+
+The [full player](features/fullscreen-player.md) now gives spare width to
+Queue first, then the remembered side card. A resize cannot use a wrapped
+transport row to justify a smaller cover. Hidden menus in the theme editor
+no longer block Escape. The [desk test](ops/checks/wide-player.json) runs
+in the second dev app and includes populated demo previews.
+
+At 1080 × 625 the Metal test showed Queue and Now Playing. At 1240 × 625
+it added History. The cover stayed 314 px wide through a jump to 690 and
+back. These were emulated viewport sizes, not a physical Windows Snap test.
+The clip missed 251 ms between changes during the first open. The page
+logged 51 animation frames in the surrounding 275 ms, at most 13 ms apart.
+The motion monitor checks the cards around the existing cover flight.
+
 ## 2026-12-19 — Fetch account transition coverage
 
 - Added a regression test for sign-in during a library refresh. It checks

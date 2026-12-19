@@ -1,6 +1,6 @@
 // The full player (features/fullscreen-player.md): Now Playing grows so the cover is as large as
-// the window allows. Midi: over the Library and Queue cards, the rows over the cover on a dark
-// band. Max: over the four content cards, the Queue takes the whole stage column. In both, the
+// the window allows. Midi: over the two cards, with Queue then the side card when they fit.
+// Max: over the content cards, the Queue takes the whole stage column. In both, the
 // controls go under the cover when there is room or the card is wide, else over it on the band;
 // never beside it (2026-10-11). Mini: not in the test version (§12.9: Mini's player view stays
 // as it is until he says).
@@ -34,7 +34,7 @@ import { TELEMETRY } from "./telemetry-on";
 import { registerAction, registerFact } from "./rules";
 import { refreshPlayerState } from "./player";
 import { setFullArtPx, stageArtPx } from "./queue-rows";
-import { rowsPlace, coverSide, closePlace, fullArtPx, fullClipFrom, flightFrom, stillCutRight, stillCutLeft, type Box, type ClosePlace, type RowsPlace } from "./full-player-layout";
+import { rowsPlace, coverSide, closePlace, fullColumns, fullArtPx, fullClipFrom, flightFrom, stillCutRight, stillCutLeft, type Box, type ClosePlace, type RowsPlace } from "./full-player-layout";
 import {
   clipBetween, clipOpen, clipPad, cover, uncover, collapseGrow, grownState, onGrowChange, refreshGrowZones, setPlayerHooks, stageGapShared, type Slot,
 } from "./card-grow";
@@ -46,6 +46,7 @@ interface Opts {
   /** The content slots of the live composition (the cards the player covers). */
   slots: () => Slot[];
   bento: HTMLElement;
+  mountQueue: (host: HTMLElement) => { destroy(): void };
   /** Mount the side column's card (`id`, History by default) and its title picker into the
    *  host; a pick calls `onPick` (layout.ts holds the registry and the picker). */
   mountSide?: (host: HTMLElement, id: string, onPick: (id: string) => void) => { destroy(): void };
@@ -117,6 +118,13 @@ const offCover = (): boolean => root.dataset.npOffCover === "on";
  *  setting). */
 const metaBelow = (): boolean => offCover() || pxToken("--fp-meta-below") > 0;
 
+/** One-row transport width, independent of its current wrapping. */
+export function transportWidth(bottom: HTMLElement): number {
+  const gap = parseFloat(getComputedStyle(bottom).getPropertyValue("--np-bottom-gap")) || 0;
+  return [...bottom.querySelectorAll<HTMLElement>(".np__left, .np__controls, .np__right")]
+    .reduce((sum, cluster) => sum + cluster.offsetWidth, 2 * gap);
+}
+
 /** Write the close square's place on the card (null: back on the cover). */
 function markClose(panel: HTMLElement, c: { place: ClosePlace; room: number } | null): void {
   if (c) panel.dataset.npClose = c.place;
@@ -138,13 +146,48 @@ let openedOn: "midi" | "max" | null = null;
 const coveredHosts = (): HTMLElement[] =>
   stack && (full ? openedOn : surfaceNow()) === "midi" ? [] :(opts?.slots() ?? []).map((s) => opts!.hosts[s]).filter((h): h is HTMLElement => !!h);
 
-/** The room the History column takes from Now Playing now: its width and the panel gap. */
-const historyRoom = (): number => (fp().dataset.fpHistory === "on" && !stack ? pxToken("--full-history-w") + pxToken("--panel-gap") : 0);
+/** A wide Midi can use its existing Queue or the unoccupied stage host. */
+let midiQueue: HTMLElement | null = null;
+let temporaryQueue: { destroy(): void } | null = null;
+let previousColumns: number | null = null;
+
+// Reuse the live card (including scroll and picks). Only borrow Max's empty
+// host when neither Midi slot holds the Queue.
+function setMidiQueue(on: boolean): void {
+  if (!!midiQueue === on || !opts) return;
+  if (on) {
+    const existing = midiCards().find(c => c.dataset.mounted === "queue");
+    midiQueue = existing ?? opts.hosts.queue;
+    if (!midiQueue) return;
+    if (!existing) temporaryQueue = opts.mountQueue(midiQueue);
+    const title = midiQueue.querySelector<HTMLElement>(".panel__title.is-pickable");
+    if (title) title.inert = true;
+    uncover(midiQueue);
+    midiQueue.dataset.fpQueue = "";
+    fp().dataset.fpQueueOn = "";
+  } else if (midiQueue) {
+    const title = midiQueue.querySelector<HTMLElement>(".panel__title.is-pickable");
+    if (title) title.inert = false;
+    midiQueue.getAnimations().forEach(a => {
+      if (a.id === "side-swap" || a.id === "side-queue" || a.id === "player-column") a.cancel();
+    });
+    delete midiQueue.dataset.fpQueue;
+    delete fp().dataset.fpQueueOn;
+    if (!temporaryQueue && full && !stack) cover(midiQueue);
+    temporaryQueue?.destroy();
+    temporaryQueue = null;
+    swapZones.queue?.remove();
+    swapZones.queue = null;
+    midiQueue = null;
+  }
+  paintZones();
+}
 
 /** The full player's layout now. */
 interface Layout {
+  midiQueue?: boolean;
   place: RowsPlace;
-  /** The side column shows (Max only, his calls 2026-10-11: when a --full-history-w column
+  /** The side column shows (when a --full-history-w column
    *  fits beside the cover without making it smaller, or always when stacked). */
   history: boolean;
   /** Stacked: the player across the top, the cards in the band under it. */
@@ -187,6 +230,26 @@ function setStack(on: boolean, h: number): void {
 const midiCards = (): HTMLElement[] =>
   (opts?.slots() ?? []).map((s) => opts!.hosts[s]).filter((h): h is HTMLElement => !!h);
 
+/** A borrowed Queue stays visible as it moves between its slot and column.
+ * A temporary column has no resting box and fades with the other cards. */
+function midiColumnMotion(rest: DOMRect | null, duration: number, easing: string, closing: boolean): Animation[] {
+  if (!midiQueue) return [];
+  const anims: Animation[] = [];
+  for (const card of [midiQueue, fp().dataset.fpHistory && historyHost()]) {
+    if (!card) continue;
+    const box = rect(card);
+    const frames: Keyframe[] = rest && card === midiQueue && box.width && box.height
+      ? [{ transform: `translate(${flipped() ? rest.right - box.right : rest.left - box.left}px, ${rest.top - box.top}px)`,
+           width: `${rest.width}px`, height: `${rest.height}px` },
+         { transform: "none", width: `${box.width}px`, height: `${box.height}px` }]
+      : [{ opacity: 0 }, { opacity: 1 }];
+    const a = card.animate(closing ? frames.reverse() : frames, { duration, easing, fill: "both" });
+    a.id = "player-column";
+    anims.push(a);
+  }
+  return anims;
+}
+
 /** Where everything goes in the card's full box. Called with the full layout on and no paint
  *  between: the controls are measured as they sit on the band (stacked, at the cover's width);
  *  then stacked (a tall window), or the rows' place (§7.3, rowsPlace) and whether the side
@@ -201,8 +264,13 @@ function layoutNow(panel: HTMLElement): Layout {
   // The CSS reads the place from the card (styles.css, the full player's rows below); it applies
   // only with the rows below, so the measure on the band below is not touched by it.
   panel.toggleAttribute("data-np-meta-below", measuredMeta);
+  const column = pxToken("--full-history-w") + pxToken("--panel-gap");
+  const midi = surfaceNow() === "midi";
+  // A snap can make the old two margins wider than the window. Measure
+  // controls at the original width before deciding which columns still fit.
+  if (midiQueue) panel.style.marginInline = "0";
   const r = rect(np);
-  const w = r.width + historyRoom();
+  const w = r.width + (!midi && !stack && fp().dataset.fpHistory === "on" ? column : 0);
   const gap = parseFloat(getComputedStyle(np).rowGap) || 0;
   const was = panel.dataset.npRows;
   panel.dataset.npRows = "over";
@@ -211,7 +279,18 @@ function layoutNow(panel: HTMLElement): Layout {
   const meta = panel.querySelector<HTMLElement>(".np__meta");
   // With the title block under the cover, it is one more row of the controls' height.
   const metaH = measuredMeta && meta ? rect(meta).height + gap : 0;
-  const h = scrub && vol ? rect(vol).bottom - rect(scrub).top + metaH : Infinity;
+  // A wrapped row takes height from the square, which in turn makes the
+  // row narrower. Start from one line to avoid getting stuck in that state.
+  const bottom = panel.querySelector<HTMLElement>(".np__bottom");
+  bottom?.classList.remove("np__bottom--stacked");
+  const measure = () => scrub && vol ? rect(vol).bottom - rect(scrub).top + metaH : Infinity;
+  let h = measure();
+  const place = rowsPlace(w, r.height, pxToken("--full-wide-w"), h, gap, measuredShare, measuredMeta);
+  if (bottom && Math.round(coverSide(w, place === "below" ? r.height - h - gap : r.height, measuredShare)) < transportWidth(bottom)) {
+    bottom.classList.add("np__bottom--stacked");
+    h = measure();
+  }
+  if (midiQueue) panel.style.removeProperty("margin-inline");
   if (was) panel.dataset.npRows = was;
   else delete panel.dataset.npRows;
   if (Number.isFinite(h)) panel.style.setProperty("--fp-controls-h", `${h}px`);
@@ -223,22 +302,28 @@ function layoutNow(panel: HTMLElement): Layout {
   // in the band beside the Queue whatever the width.
   const st = stackNow(panel, h + need, gap);
   if (st.on) {
+    previousColumns = null;
     measuredClose = close ? closePlace(0, 0, 0, 0, need, true) : null;
     markClose(panel, measuredClose);
     return { place: "below", history: surfaceNow() === "max" && !!opts?.mountSide, stack: true, stackH: st.h };
   }
   const share = measuredShare;
-  const place = rowsPlace(w, r.height, pxToken("--full-wide-w"), h, gap, share, measuredMeta);
   const side = coverSide(w, place === "below" ? r.height - h - gap : r.height, share);
-  // The column shows when the card beside it still gives the cover the same side.
-  const history = surfaceNow() === "max" && !!opts?.mountSide && coverSide(w - pxToken("--full-history-w") - pxToken("--panel-gap"), Infinity, share) >= side;
+  // Max already reserves its anchored Queue in the grid. Midi starts with the
+  // entire player and assigns its first spare column to Queue.
+  const block = side + gap + h;
+  const beside = need && share >= 1 && (r.height - block) / 2 < need ? need : 0;
+  const count = fullColumns(w, side, share, beside, column, midi ? 2 : 1,
+    previousColumns, pxToken("--panel-gap"));
+  previousColumns = count;
+  const history = count === (midi ? 2 : 1);
   // The close square's room is read in the card as it will be: without the side column's width
   // while that column shows. Metal's peek (a share under 1) fills the room beside the cover with
   // the side covers, so the square never goes there: no room beside.
-  const cardW = share < 1 ? side : history ? w - pxToken("--full-history-w") - pxToken("--panel-gap") : w;
+  const cardW = share < 1 ? side : w - count * column;
   measuredClose = close ? closePlace(cardW, r.height, side, side + gap + h, need) : null;
   markClose(panel, measuredClose);
-  return { place, history, stack: false, stackH: st.h };
+  return { place, history, midiQueue: midi && count > 0, stack: false, stackH: st.h };
 }
 
 // ── the side column (Max, a wide card) ──────────────────────────────────────────
@@ -277,7 +362,7 @@ const queueCrosses = (): boolean => flipped() !== stageRight();
 let historyInst: { destroy(): void } | null = null;
 let historyGen = 0;
 const historyHost = (): HTMLElement | null => opts?.bento.querySelector<HTMLElement>(".panel.fp-history") ?? null;
-const queuePanel = (): HTMLElement | null => opts?.hosts.queue ?? null;
+const queuePanel = (): HTMLElement | null => midiQueue ?? queueHost();
 /** The side column slides in and out at its own edge: the right, or the left when flipped. */
 const awayX = (): string => (flipped() ? `translateX(calc(-100% - ${pxToken("--panel-gap")}px))` : `translateX(calc(100% + ${pxToken("--panel-gap")}px))`);
 
@@ -361,7 +446,7 @@ function applyFlip(): void {
  *  content when they mount (qcard.ts). `paintZones` shows and places them. */
 const swapZones: Record<"queue" | "side", HTMLElement | null> = { queue: null, side: null };
 function ensureSwap(which: "queue" | "side"): void {
-  const host = which === "queue" ? queueHost() : historyHost();
+  const host = which === "queue" ? queuePanel() : historyHost();
   if (!host) return;
   const had = swapZones[which];
   if (had && had.parentElement === host) return;
@@ -372,7 +457,7 @@ function ensureSwap(which: "queue" | "side"): void {
   el.innerHTML = `<span class="grow-zone__bar" aria-hidden="true"></span>`;
   el.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (!full || busy || stack || surfaceNow() !== "max" || !zonesOn()) return;
+    if (!full || busy || stack || !queuePanel() || !zonesOn()) return;
     flipSides(which === "queue" ? "handle" : "side-handle");
   });
   host.appendChild(el);
@@ -470,6 +555,7 @@ function slideRows(panel: HTMLElement, next: Layout): void {
   const columns = restack ? [queuePanel(), historyHost()].filter((p): p is HTMLElement => !!p && !!p.offsetParent) : [];
   const colsBefore = m ? columns.map(rect) : [];
   setStack(next.stack, next.stackH);
+  setMidiQueue(!!next.midiQueue);
   if (place !== from) {
     panel.dataset.npRows = place;
     diag.log("player:rows", { from: from ?? "", to: place, motion: !!m });
@@ -971,6 +1057,8 @@ export async function openFullPlayer(cause: string): Promise<void> {
     const fromArt = rect(art);
     const queue = queueHost();
     const fromQueue = queue ? rect(queue) : null;
+    const borrowed = surface === "midi" && midiCards().find(c => c.dataset.mounted === "queue");
+    const midiRest = borrowed ? rect(borrowed) : null;
     const restStill = m && queue ? restCopy(panel) : null; // Max: the resting place stays filled
     const row1 = surface === "midi" ? from.height : undefined;
     // Max: the content cards keep their boxes while the player is open (§14 N1), measured now,
@@ -980,6 +1068,7 @@ export async function openFullPlayer(cause: string): Promise<void> {
     // Measure the full layout once, with no paint between: the rows' place, then the cover box.
     apply(true, undefined, row1);
     // Stacked or not is decided here too (a tall window), before the cover box is measured.
+    previousColumns = null;
     const first = layoutNow(panel);
     stack = first.stack;
     fp().toggleAttribute("data-fp-stack", stack);
@@ -1015,13 +1104,18 @@ export async function openFullPlayer(cause: string): Promise<void> {
     full = true;
     openedOn = surface;
     apply(true, place, row1);
-    const covered = coveredHosts();
+    setMidiQueue(!!first.midiQueue);
+    // Both Midi columns enter with the player. The cover flies directly to
+    // its final position, with no second move after landing.
+    if (first.midiQueue && first.history) setHistory(true, null);
+    const covered = coveredHosts().filter(h => h !== midiQueue);
     covered.forEach((h) => (m ? h.classList.add("is-covering") : cover(h)));
     diag.log("player", { on: true, cause, surface, rows: place, px });
     emit();
     watchSize(panel);
     if (!m) {
       covered.forEach(cover);
+      if (wantHistory && !first.midiQueue) setHistory(true, null);
       return;
     }
 
@@ -1046,6 +1140,7 @@ export async function openFullPlayer(cause: string): Promise<void> {
           }),
         ];
     if (fly) anims.push(flyAnim(fly, fromArt, toArt, m.dur, m.ease, false));
+    anims.push(...midiColumnMotion(midiRest, m.dur, m.ease, false));
     // The Queue on the other side of the cover from its stage column (not stacked; §18): it
     // crosses the cover, so it moves as the stacked Queue does, in the skin's own way (slide or
     // fade), with no side card.
@@ -1109,7 +1204,7 @@ export async function openFullPlayer(cause: string): Promise<void> {
       // 12 ms on the landing frame, frame-why.mjs, 2026-10-18): once the rows and the band
       // have come in, in a frame where nothing moves.
       window.setTimeout(() => {
-        if (full && my === gen) covered.forEach(cover);
+        if (full && my === gen) coveredHosts().filter(h => h !== midiQueue).forEach(cover);
       }, m.dur);
       rows();
       if (move === "fade" && queue) {
@@ -1163,12 +1258,13 @@ export async function closeFullPlayer(cause: string, withMotion = true): Promise
   const stacked = !!m && stack && surface === "max";
   // The Queue on the other side from its stage column (§18) crosses back as the stacked Queue does.
   const across = !!m && !stack && surface === "max" && queueCrosses();
-  if (!stacked) dropHistory();
+  if (!stacked && !midiQueue) dropHistory();
   panel?.getAnimations({ subtree: true }).forEach((a) => a.id === "rows-slide" && a.cancel());
   busy = true;
-  const covered = coveredHosts();
+  const covered = coveredHosts().filter(h => h !== midiQueue);
   const end = () => {
     full = false;
+    setMidiQueue(false);
     dropGhost();
     dropHistory(cause !== "surface" && cause !== "layout"); // those remount the slots
     dropStackBits();
@@ -1213,6 +1309,7 @@ export async function closeFullPlayer(cause: string, withMotion = true): Promise
   const rest = rect(panel);
   const restArt = rect(art);
   const restQueue = queue ? rect(queue) : null;
+  const midiRest = midiQueue && !temporaryQueue ? rect(midiQueue) : null;
   const restCards = cards.map(rect);
   const restStill = queue ? restCopy(panel) : null; // Max: the resting place fills as the Queue goes
   apply(true, place, row1 ? parseFloat(row1) : undefined);
@@ -1249,6 +1346,7 @@ export async function closeFullPlayer(cause: string, withMotion = true): Promise
         }),
       ];
   if (fly) anims.push(flyAnim(fly, restArt, toArt, m.collapseDur, m.ease, true));
+  anims.push(...midiColumnMotion(midiRest, m.collapseDur, m.ease, true));
   if ((stacked || across) && queue && toQueue && restQueue) {
     // Stacked (§14.4): the Queue goes back to its column, held at its resting box, so the grid's
     // change at the end moves nothing. A still of the band's Queue fades where it was.
@@ -1352,10 +1450,10 @@ function refit(panel: HTMLElement): void {
   const next = layoutNow(panel);
   const histNow = fp().dataset.fpHistory === "on";
   if (busy) {
-    if (next.stack !== stack || panel.dataset.npRows !== next.place || next.history !== wantHistory) resizedInMotion = true;
+    if (next.stack !== stack || panel.dataset.npRows !== next.place || next.history !== wantHistory || !!next.midiQueue !== !!midiQueue) resizedInMotion = true;
     setStack(next.stack, next.stackH);
     if (panel.dataset.npRows !== next.place) panel.dataset.npRows = next.place;
-  } else if (panel.dataset.npRows !== next.place || next.history !== histNow || next.stack !== stack) {
+  } else if (panel.dataset.npRows !== next.place || next.history !== histNow || next.stack !== stack || !!next.midiQueue !== !!midiQueue) {
     slideRows(panel, next);
   } else {
     setStack(stack, next.stackH); // the same layout: only the player's height follows the window
@@ -1437,7 +1535,7 @@ function paintZones(): void {
   }
   // The columns' strips (§18): each on its column's side that faces the cover. The side
   // column's only while it shows ("on"; not while it slides out).
-  const swapOn = on && full && !stack && surfaceNow() === "max";
+  const swapOn = on && full && !stack && !!queuePanel();
   const cols: ["queue" | "side", boolean, Side, string][] = [
     ["queue", swapOn, flipped() ? "left" : "right", "Move the Queue to the other side"],
     ["side", swapOn && fp().dataset.fpHistory === "on", flipped() ? "right" : "left", "Move this card to the other side"],
@@ -1535,7 +1633,8 @@ export function initFullPlayer(o: Opts): void {
     if (e.key !== "Escape" || !full || busy || e.defaultPrevented) return;
     const t = e.target;
     if (t instanceof Element && t.closest("input, textarea, [contenteditable]")) return;
-    if (document.querySelector(".ctx-menu, .lib-pop:not([hidden]), .slot-picker__menu:not([hidden]), .pop:not([hidden])")) return;
+    const menus = document.querySelectorAll<HTMLElement>(".ctx-menu, .lib-pop:not([hidden]), .slot-picker__menu:not([hidden]), .pop:not([hidden])");
+    if ([...menus].some(menu => menu.getClientRects().length)) return;
     void closeFullPlayer("esc");
   });
   paintZones();

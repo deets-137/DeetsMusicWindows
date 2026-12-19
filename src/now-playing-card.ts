@@ -27,7 +27,7 @@ import { addTrackToLibrary, libraryAddOffered, libraryAddEnabled, onLibraryAddCh
 import { favoriteOffered, isLoved, toggleLoved, onFavoritesChange } from "./favorites";
 import { songMenu } from "./media-menu";
 import { ICON_SHRINK } from "./card-grow";
-import { closeFullPlayer, fullPlayerAvailable, isFullPlayer, openFullPlayer } from "./full-player";
+import { closeFullPlayer, fullPlayerAvailable, isFullPlayer, openFullPlayer, transportWidth } from "./full-player";
 
 const ICON_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>';
 const ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>';
@@ -628,9 +628,7 @@ export const nowPlayingCard: CardDef = {
     let stackObserver: ResizeObserver | undefined;
     if (bottom && leftCluster && controls && rightCluster) {
       const fit = () => {
-        const gap = parseFloat(getComputedStyle(bottom).getPropertyValue("--np-bottom-gap")) || 0;
-        const needed = leftCluster.offsetWidth + controls.offsetWidth + rightCluster.offsetWidth + gap * 2;
-        bottom.classList.toggle("np__bottom--stacked", bottom.clientWidth < needed);
+        bottom.classList.toggle("np__bottom--stacked", bottom.clientWidth < transportWidth(bottom));
       };
       stackObserver = new ResizeObserver(fit);
       stackObserver.observe(bottom);

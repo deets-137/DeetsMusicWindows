@@ -426,7 +426,10 @@ export function initLayout(): void {
       },
     };
   };
-  if (bento) initFullPlayer({ hosts, bento, slots: () => comp.slots, mountSide });
+  if (bento) initFullPlayer({
+    hosts, bento, slots: () => comp.slots, mountSide,
+    mountQueue: (host) => registry.queue!.mount(host),
+  });
   // A slot that shows its card: on screen and not under a grown card.
   const shown = (s: Slot): boolean => onScreen(hosts[s]) && !isCovered(s);
   // The one content card you can see: Mini, Max with one card, or a grow over every other
